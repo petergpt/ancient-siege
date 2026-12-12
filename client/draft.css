@@ -1,0 +1,284 @@
+/* Keep the first HTML form and the hydrated lobby in exactly the same place.
+   The selected still is replaced by its matching live hero camera. */
+html[data-entry-default=solo] {
+  --side:#7de4cf;--side-rgb:72 206 185;
+  --fountain-first-view:radial-gradient(ellipse at 73% 30%,#447480,#0d1f2e 46%,#080f17);
+  --draft-axis:73%;
+}
+html[data-deployment-team=dire] {
+  --side:#ffac88;--side-rgb:228 101 59;
+  --fountain-first-view:radial-gradient(ellipse at 73% 30%,#8a4231,#291923 46%,#0a0a10);
+}
+html[data-entry-default=solo] #starter-shop::before {
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,#070e16 0%,#0a141ef7 20%,#0a1421d9 36%,#09142055 51%,transparent 64%),
+    linear-gradient(0deg,#050b13 0%,#060c14fa 12%,#060c14e5 23%,#060d165c 35%,transparent 48%);
+}
+#starter-shop,#ui #lobby>#starter-shop {
+  --u:clamp(.95,var(--starter-scale,1),1.14);--starter-type:var(--u);
+  --menu-rule:#a9c4d53c;--menu-gold:#f3cf8b;--menu-muted:#b6c7d6;
+  --gutter:clamp(24px,5.7vw,146px);--rail:min(39.5vw,64vh,630px);
+  --space:clamp(10px,2.05vh,23px);
+  --label:clamp(13px,1.75vh,18px);
+  --button:clamp(16px,2.25vh,24px);
+  position:fixed;inset:0;transform:none;width:auto;max-height:100dvh;
+  padding:12px var(--gutter);overflow:auto;overscroll-behavior:contain;
+  gap:calc(var(--space)*1.35);justify-content:safe center;align-items:start;
+  color:#f2f2eb;background:none;border:0;box-shadow:none;scrollbar-width:thin;
+}
+#starter-shop>.rack-width,#starter-shop>[data-chooser-page] {width:var(--rail);max-width:100%}
+#starter-shop .starter-head {gap:12px;padding-bottom:var(--space);border-bottom:1px solid #dbbd7d59}
+#starter-shop .starter-brand {
+  display:flex;align-items:center;gap:.34em;max-width:none;white-space:nowrap;
+  color:#f8e8c3;font:800 clamp(24px,min(2.9vw,5.2vh),53px)/1 var(--hero);
+  letter-spacing:.015em;text-transform:uppercase
+}
+html[data-deployment-team] #starter-shop .starter-brand img {width:1.05em;height:1.2em;opacity:1;filter:brightness(1.12)}
+#starter-shop .draft-roster-head {display:flex;justify-content:space-between;align-items:center;gap:6px}
+#starter-shop .draft-roster-head>strong,#starter-shop .hero-rack-title,#starter-shop .draft-plan>span,
+#starter-shop .deployment-home-nav>button>span {
+  color:#c2cfda;font:600 var(--label)/1.12 var(--cond);text-transform:uppercase;letter-spacing:.12em
+}
+#starter-shop .draft-sides {display:flex;align-items:center;gap:clamp(10px,1.3vw,24px)}
+#starter-shop .draft-sides button {
+  display:flex;align-items:center;gap:6px;padding:5px 0 7px;
+  color:#aab7c2;border-bottom:2px solid transparent;text-transform:uppercase;
+  font:700 var(--label)/1 var(--cond);letter-spacing:.12em
+}
+#starter-shop .draft-sides button svg {width:1.26em;fill:currentColor}
+#starter-shop .draft-sides [data-team="0"] {--ink:#7de4cf}
+#starter-shop .draft-sides [data-team="1"] {--ink:#ffac88}
+#starter-shop .draft-sides button[aria-pressed=true],#starter-shop .draft-sides button:hover {color:var(--ink);border-color:currentColor}
+#starter-shop[data-hero-assigned=true] .draft-sides {display:none}
+#starter-shop .draft-lineup {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,.55vw,10px);
+  margin-top:calc(-.45 * var(--space))
+}
+#starter-shop .draft-lineup button {
+  position:relative;isolation:isolate;overflow:hidden;padding:0;container-type:inline-size;
+  height:clamp(76px,min(9.2vw,15vh),155px);border:1px solid #93b4c54f;
+  background:radial-gradient(ellipse at center 23%,#384858,#101c28);color:#d8e2e7;
+  transition:border-color .18s
+}
+#starter-shop .draft-lineup button i {position:absolute;z-index:-2;inset:0;display:block;transition:transform .2s}
+#starter-shop .draft-lineup button i::before {
+  content:"";position:absolute;top:1%;left:50%;transform:translateX(-50%);height:88%;aspect-ratio:1;
+  background:var(--rampart-portraits) var(--portrait) var(--deployment-operator-y)/500% 200% no-repeat
+}
+#starter-shop .draft-lineup button span {
+  position:absolute;inset:auto 0 0;padding:32% 0 8%;
+  background:linear-gradient(transparent,#060d17ee 58%);font:600 clamp(14px,min(1.35vw,2.25vh),21px)/1 var(--cond)
+}
+#starter-shop .draft-lineup button:hover {border-color:var(--menu-gold)}
+#starter-shop .draft-lineup button:hover i {transform:scale(1.05)}
+#starter-shop .draft-lineup button[aria-pressed=true] {
+  border-color:var(--side);background:radial-gradient(ellipse at center 28%,rgb(var(--side-rgb)/.58),#0c1b24);
+  box-shadow:0 0 21px rgb(var(--side-rgb)/.12)
+}
+#starter-shop .draft-lineup button[aria-pressed=true] span {color:var(--side);box-shadow:inset 0 -3px var(--side)}
+#starter-shop .draft-lineup button[aria-pressed=true]::after {
+  content:"";position:absolute;top:5px;left:5px;width:7px;height:7px;
+  transform:rotate(45deg);background:var(--side);border:1px solid #13252b;box-shadow:0 0 0 1px var(--side)
+}
+#starter-shop .deployment-operator-choice {
+  display:flex;flex-direction:column;align-items:center;gap:calc(.85 * var(--space));
+  background:none;border:0;padding:0;min-height:0;text-align:center;text-shadow:inherit
+}
+#starter-shop .hero-home-copy {padding:0;gap:calc(.45 * var(--space))}
+#starter-shop #hero-home-identity {display:flex;flex-direction:column-reverse;align-items:center;gap:6px}
+/* Give the selected name its own layout box. WebKit can leave a newly
+   revealed inline profile at zero size when switching heroes. */
+#starter-shop .hero-home-name {display:flex;justify-content:center;font:800 clamp(46px,min(6vw,9.3vh),102px)/1.05 var(--hero);letter-spacing:.045em;color:#fff3d8}
+#starter-shop [data-starter-role] {display:flex;align-items:center;gap:14px;font:700 var(--label)/1.1 var(--cond);color:var(--side);letter-spacing:.19em;text-transform:uppercase}
+#starter-shop [data-starter-role]::before,#starter-shop [data-starter-role]::after {content:"";width:clamp(18px,4.2vw,80px);height:1px;background:linear-gradient(90deg,transparent,currentColor)}
+#starter-shop [data-starter-role]::after {transform:scaleX(-1)}
+#starter-shop[data-hero-assigned=true] [data-starter-role] {
+  font:800 clamp(19px,2.7vw,40px)/1.06 var(--hero);letter-spacing:.035em;gap:.32em
+}
+#starter-shop #hero-home-ability {color:#e5eaeb;font:500 clamp(14px,1.95vh,21px)/1.35 var(--text);text-wrap:balance}
+#starter-shop #hero-home-ability [data-hero-profile] {color:inherit}
+#starter-shop .deployment-home-nav>button:hover b {color:#ffdc99}
+#starter-shop .draft-plan:not([hidden],[data-fixed-lane]) {
+  overflow:visible;display:grid;align-items:center;gap:5px;padding:0;margin:0 0 calc(.38*var(--space));
+  border:0;grid-template-columns:1.4fr repeat(3,minmax(0,1fr))
+}
+#starter-shop .draft-plan[hidden],#starter-shop .draft-plan[data-fixed-lane] {display:none}
+#starter-shop .draft-plan label {
+  position:relative;display:flex;align-items:center;justify-content:center;gap:6px;
+  background:#14212ead;border:1px solid #94adc044;min-width:0;min-height:clamp(34px,5vh,51px);
+  color:#d4dee5;font:600 var(--button)/1 var(--cond);cursor:pointer
+}
+#starter-shop .draft-plan label:has(input:checked) {background:rgb(var(--side-rgb)/.14);color:var(--side);border-color:var(--side);box-shadow:inset 0 -2px var(--side)}
+#starter-shop .draft-plan label:hover {border-color:var(--menu-gold)}
+#starter-shop .draft-plan label:has(:focus-visible) {outline:2px solid #fff;outline-offset:1px}
+#starter-shop .draft-plan input {position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+#starter-shop .draft-plan svg {fill:none;stroke:currentColor;stroke-width:3;width:1em;pointer-events:none}
+#starter-shop .starter-actions {gap:12px}
+#starter-shop .starter-actions button[type=button],#starter-shop button[data-join-existing] {
+  min-height:clamp(48px,7.1vh,81px);margin:0;padding:8px;
+  font:700 clamp(18px,2.55vh,28px)/1.12 var(--cond);text-transform:uppercase;letter-spacing:.07em
+}
+#starter-shop .starter-actions [data-starter-buy],#starter-shop button[data-join-existing] {
+  flex:1.85;background:linear-gradient(110deg,#cca161,#f5d899 49%,#d0a05a);
+  border:1px solid #ffe0a2;color:#1c1913;box-shadow:inset 0 0 0 3px #21190830,0 4px 20px #c98c411e;
+}
+#starter-shop .starter-actions [data-starter-buy] {display:flex;align-items:center;justify-content:center;gap:.78em}
+#starter-shop .starter-actions svg {width:1.05em;flex:none;stroke:currentColor;stroke-width:1.8;fill:none}
+#starter-shop .starter-actions button[data-starter-free] {background:#101c29aa;color:#f2e8d5;border:1px solid #b9c4cd61;letter-spacing:.035em;font-size:clamp(15px,2vh,21px)}
+#starter-shop .starter-actions button:hover {filter:brightness(1.13)}
+#starter-shop .starter-meta {color:#d9e3e8;margin:0;justify-content:space-between;font-size:16px}
+#starter-shop .starter-meta button {color:var(--menu-gold)}
+@media(prefers-reduced-motion:reduce){#starter-shop .draft-lineup button,#starter-shop .draft-lineup button i {transition:none}}
+#starter-shop :is([data-mode-choice],[data-friends-action],[data-chooser-back],.starter-card,[data-friends-code]),#starter-shop [data-chooser-page=view] .deployment-choice {background:#102031da;color:#edf2f3;border:1px solid #97b3c351;border-radius:0}
+#starter-shop :is([data-mode-choice],[data-friends-action],.starter-card):hover,#starter-shop .starter-card:has(input:checked),#starter-shop [data-chooser-page=view] .deployment-choice:has(input:checked),#starter-shop [data-mode-choice][aria-pressed=true],#starter-shop [data-friends-action][aria-pressed=true] {background:#223647;border-color:#d6b677;box-shadow:inset 3px 0 #edca84;color:#ffe5b0}
+#starter-shop [data-mode-choice] strong {font-size:clamp(17px,2.4vh,23px)}
+#starter-shop [data-mode-choice] span {color:#adbfcc;font-size:clamp(14px,1.7vh,17px)}
+#starter-shop .deployment-chooser-list {gap:7px}
+#starter-shop #deployment-kit fieldset {grid-template-columns:1fr 1fr;gap:6px}
+#starter-shop #deployment-kit .starter-card {grid-template-columns:1fr auto;grid-template-rows:minmax(28px,6vh) auto;gap:3px;min-height:0;padding:7px 9px}
+#starter-shop #deployment-kit .starter-card .fountain-gun {grid-column:1/-1;width:90%;max-height:6vh;justify-self:center}
+#starter-shop #deployment-kit .starter-card b {font-size:clamp(14px,1.9vh,20px)}
+#starter-shop #deployment-kit .starter-card small {font-size:clamp(13px,1.7vh,18px);color:#f1cf95}
+#starter-shop #deployment-kit .starter-card:has(input:disabled) {opacity:.5}
+#starter-shop #deployment-kit .starter-card:has(input:checked) {padding:7px 9px}
+#starter-shop .deployment-chooser {max-height:76dvh}
+#starter-shop .deployment-chooser-head h2 {font-size:clamp(21px,3.3vh,32px)}
+#starter-shop #deployment-kit .starter-card .fountain-gun {max-width:160px;width:auto;height:100%;aspect-ratio:2.69;grid-area:1/1/2/-1}
+#starter-shop #deployment-kit .starter-card b {grid-area:2/1;font-size:clamp(14px,1.9vh,19px);align-self:center}
+#starter-shop #deployment-kit .starter-card small {grid-area:2/2;max-width:6.4em}
+#starter-shop #deployment-kit .starter-card {grid-template-columns:minmax(0,1fr) auto}
+#starter-shop #deployment-kit .starter-card:has(input:disabled) small {max-width:5em}
+#starter-shop .draft-plan legend,#starter-shop #deployment-kit legend {overflow:hidden;clip-path:inset(50%);width:1px;height:1px}
+#starter-shop #deployment-kit fieldset {margin:0;border:0;grid-auto-rows:1fr;overflow:visible}
+#starter-shop #deployment-kit .starter-card {margin:0;overflow:hidden;align-content:center;grid-template-rows:minmax(0,6vh) auto}
+#starter-shop #deployment-kit .starter-card .fountain-gun {max-width:100%;width:min(100%,16.15vh);height:auto;scale:none;margin:0;filter:brightness(1.22) drop-shadow(0 3px 2px #0006)}
+#starter-shop #deployment-kit .starter-card::before {display:none}
+#starter-shop #deployment-kit .starter-card:has(input:checked) {border:1px solid #edca84;box-shadow:inset 3px 0 #edca84}
+#starter-shop #deployment-kit .starter-card b {min-width:0}
+#starter-shop #deployment-kit .starter-card small {justify-self:end}
+#starter-shop .kit-balance {font-size:1em}
+#starter-shop .kit-balance b {color:var(--menu-gold)}
+#starter-shop .deployment-chooser {max-height:85dvh}
+#starter-shop [data-mode-choice] {grid-template-columns:32px minmax(0,1fr);column-gap:12px}
+#starter-shop [data-mode-choice] svg {width:27px;height:27px;grid-row:1/3;justify-self:center;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;color:#9dbccd}
+#starter-shop [data-mode-choice][aria-pressed=true] svg {color:var(--menu-gold)}
+#starter-shop [data-mode-choice] strong {line-height:1.1}
+#starter-shop [data-friends-code] {text-transform:uppercase;letter-spacing:.15em}
+#starter-shop [data-friends-code]::placeholder {font-size:.9em;letter-spacing:0}
+#starter-shop [data-friends-action=join] {color:var(--menu-gold);border-color:#e0bd7d96;background:#302b2280}
+#starter-shop .deployment-view-options .deployment-choice {align-content:start;align-items:center;grid-template-columns:16px minmax(0,1fr);gap:10px}
+#starter-shop .deployment-view-options strong {font-size:clamp(15px,min(1.7vw,2.4vh),22px)}
+#starter-shop .deployment-view-options input[type=radio] {margin-inline-start:8px}
+#starter-shop .deployment-view-options .deployment-choice-art {aspect-ratio:1.7}
+/* Keep the profile, preferences and bindings on the same visual system as
+   the draft. Long lists scroll independently of the close and back controls. */
+#modal .modalbox:has(:is(.preferences,.settings-cols,.doc-grid)) {
+  --soft:#bed0dc;--line:#afbed12e;--gold:#f2ce88;
+  background:linear-gradient(142deg,#142537fa,#091520fc);border-color:#948671;border-top:2px solid #ecc881;
+  display:flex;flex-direction:column;overflow:hidden;padding:clamp(11px,2.1vw,24px);
+  max-height:calc(100dvh - 36px);color:#f3f0e4
+}
+#modal .modalbox:has(:is(.preferences,.settings-cols,.doc-grid)) .modal-head {
+  background:none;position:static;flex:none;padding-bottom:10px;margin-bottom:8px;
+}
+#modal .modalbox:has(:is(.preferences,.settings-cols,.doc-grid)) #panel-tag {display:none}
+#modal .modalbox:has(:is(.preferences,.settings-cols,.doc-grid)) #panel-title {margin:0;font-size:clamp(20px,3.6vh,32px);line-height:1.15}
+#modal #panel-body:has(:is(.settings-cols,.doc-grid)) {min-height:0;overflow-y:auto;scrollbar-width:thin}
+#modal :is(.preferences,.settings-cols,.role-preferences) :is(.bind-button,select,input[type=text],#operator-handle) {background:#0d1a28;border:1px solid #94b6d348;color:#f0efdd}
+#modal .preferences :is(.camera-choice label,.menu-row) {background:#152637;border-color:#93abbe40}
+#modal .preferences :is(.camera-choice label:has(:checked),.menu-row:hover) {color:var(--gold);background:#cfaa5b17;border-color:#e8c079b0}
+#modal .pref-tabs button[aria-selected=true] {color:var(--gold)}
+#modal .preferences .setting-row {min-height:34px;padding-block:6px}
+#modal .preferences .setting-row select {max-width:50%;min-width:0}
+#modal .preferences .pref-range input {min-width:0}
+#modal .settings-cols .setting-row {font:600 16px/1.16 var(--cond);padding:5px 1px}
+#modal .settings-cols .bind-button {font-size:13px;padding:4px 6px}
+#modal .settings-cols .bind-button:hover {border-color:var(--gold)}
+#modal #panel-body:has(.settings-cols) .copy {margin:0 0 8px;color:#b6c7d8;font:600 14px/1.25 var(--cond)}
+@media (max-height:640px),(max-width:570px) {
+  #modal:has(:is(.preferences,.settings-cols,.doc-grid)) {padding:8px 10px}
+  #modal .modalbox:has(:is(.preferences,.settings-cols,.doc-grid)) {max-height:calc(100dvh - 16px);padding:10px 14px}
+  #modal .modalbox:has(.preferences) {height:min(505px,calc(100dvh - 16px))}
+  #modal .modalbox:has(:is(.preferences,.settings-cols,.doc-grid)) .modal-head {margin:0 0 5px;padding-bottom:6px}
+  #modal .modalbox:has(:is(.preferences,.settings-cols,.doc-grid)) .modal-head .keyicon {height:32px}
+  #modal .pref-tabs {padding:4px 0}
+  #modal .pref-tabs button {padding:5px 2px}
+  #modal .preferences .setting-row {min-height:29px;padding-block:4px;font-size:15px}
+  #modal .preferences [role=tabpanel] {padding-block:3px}
+  #modal .preferences .camera-choice {padding-block:4px}
+  #modal .operator-ability {margin:0 0 6px}
+  #modal .role-preferences .form-line {padding-block:5px}
+}
+@media(max-width:550px) {
+  #modal .preferences .setting-row {gap:5px}
+  #modal .preferences .pref-range {gap:2px}
+  #modal .pref-tabs button {font-size:14px}
+}
+
+@media (max-height:410px) {
+  #modal .preferences .setting-row {min-height:24px;padding-block:2px}
+  #modal .preferences .camera-choice {padding:0}
+  #modal .preferences .camera-choice label {min-height:30px;padding-block:3px}
+  #modal .preferences .menu-row {min-height:31px;padding-block:4px}
+  #modal .preferences .pref-tabs {padding-top:0}
+  #modal .preferences .pref-tabs button {padding-block:3px}
+  #modal .preferences [role=tabpanel] {padding-block:0}
+}
+/* Keep both assignments beside each action in short landscape windows. */
+@media (min-width:650px) and (max-height:640px) {
+  #modal .settings-cols {columns:2;column-gap:16px}
+  #modal .settings-cols .setting-row {font-size:15px;padding-block:3px;gap:5px}
+  #modal .settings-cols .bind-button {min-height:27px}
+}
+@media(max-height:600px) {
+  #starter-shop #deployment-kit .starter-card,#starter-shop #deployment-kit .starter-card:has(input:checked) {grid-template-rows:clamp(20px,5vh,30px) auto;padding:3px 6px}
+  #starter-shop #deployment-kit .starter-card .fountain-gun {width:min(100%,13.45vh)}
+  #starter-shop .deployment-chooser-head {padding-bottom:6px;margin-bottom:6px}
+  #starter-shop .deployment-chooser-list {gap:5px}
+  #starter-shop [data-mode-choice] {padding-block:5px}
+}
+@media(max-height:490px) {
+  #starter-shop .deployment-chooser {max-height:calc(100dvh - 58px)}
+  #starter-shop .deployment-chooser-head {padding-block:0 5px}
+  #starter-shop [data-chooser-back] {min-height:28px;padding:4px 8px}
+  #starter-shop .deployment-chooser-list[data-local-modes] {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
+  #starter-shop [data-mode-choice] {grid-template-columns:22px minmax(0,1fr);grid-template-rows:auto 1fr;gap:5px 7px;min-height:clamp(65px,18vh,88px);padding:6px 8px}
+  #starter-shop [data-mode-choice] svg {width:20px;height:20px;grid-row:1}
+  #starter-shop [data-mode-choice] span {grid-column:1/-1;align-self:start;line-height:1.1}
+  #starter-shop [data-mode-choice] strong {font-size:16px}
+  #starter-shop [data-mode-choice][aria-pressed=true]::after {display:none}
+}
+/* The still comes from the same scene as the live preview. Only the selected
+   optional image loads. WebGL replaces it as soon as the first frame arrives. */
+html[data-deployment-team=radiant][data-deployment-role=scout] {--still:url('/assets/materials/draft/radiant-scout.webp')}
+html[data-deployment-team=radiant][data-deployment-role=warden] {--still:url('/assets/materials/draft/radiant-warden.webp')}
+html[data-deployment-team=radiant][data-deployment-role=medic] {--still:url('/assets/materials/draft/radiant-medic.webp')}
+html[data-deployment-team=radiant][data-deployment-role=quartermaster] {--still:url('/assets/materials/draft/radiant-quartermaster.webp')}
+html[data-deployment-team=radiant][data-deployment-role=trickster] {--still:url('/assets/materials/draft/radiant-trickster.webp')}
+html[data-deployment-team=dire][data-deployment-role=scout] {--still:url('/assets/materials/draft/dire-scout.webp')}
+html[data-deployment-team=dire][data-deployment-role=warden] {--still:url('/assets/materials/draft/dire-warden.webp')}
+html[data-deployment-team=dire][data-deployment-role=medic] {--still:url('/assets/materials/draft/dire-medic.webp')}
+html[data-deployment-team=dire][data-deployment-role=quartermaster] {--still:url('/assets/materials/draft/dire-quartermaster.webp')}
+html[data-deployment-team=dire][data-deployment-role=trickster] {--still:url('/assets/materials/draft/dire-trickster.webp')}
+/* world-shop-art.css clears these backgrounds only when the submitted frame
+   matches the selected faction. A slow faction change still gets a portrait. */
+html[data-entry-default=solo] body:has(>#starter-shop:not([hidden]))>.operations-backdrop,
+html[data-entry-default=solo] #ui #lobby.has-starter:not([hidden]) {
+  background:var(--still) var(--still-frame,73% 20% / cover) no-repeat,var(--fountain-first-view)
+}
+/* On a narrow screen the camera frames the bust above the draft. A single
+   scrolling column keeps the primary action reachable on very short screens. */
+@media(max-width:900px) and (orientation:portrait),(max-width:535px) {
+  html[data-entry-default=solo] {--draft-axis:50%;--still-frame:calc(50% - 18.768dvh) 0 / 81.6dvh 51dvh}
+  #starter-shop #deployment-kit .starter-card,#starter-shop #deployment-kit .starter-card:has(input:checked) {
+    grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(30px,5dvh) auto auto;gap:3px;padding:5px
+  }
+  #starter-shop #deployment-kit .starter-card .fountain-gun {height:auto;width:min(100%,13.45dvh);grid-row:1}
+  #starter-shop #deployment-kit .starter-card b {grid-area:2/1;justify-self:center;text-align:center;font-size:16px}
+  #starter-shop #deployment-kit .starter-card small,#starter-shop #deployment-kit .starter-card:has(input:disabled) small {grid-area:3/1;max-width:none;justify-self:center;text-align:center;font-size:13px}
+}
+@media(max-height:405px) and (min-width:536px) {
+  #starter-shop [data-mode-choice] {min-height:0;padding:4px 6px;gap:3px 5px;grid-template-columns:18px minmax(0,1fr)}
+  #starter-shop [data-mode-choice] strong {font-size:15px}
+  #starter-shop [data-mode-choice] span {font-size:13px}
+}

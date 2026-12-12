@@ -1,0 +1,486 @@
+/* The roster is the illustration. Keep the five faces in the same order and
+   leave the comparison at the same height when a different role is selected. */
+#modal:has(.profile-layout) {
+  padding:clamp(8px,2.5vmin,32px);
+  background:#03090dc2;
+}
+#modal .modalbox:has(.profile-layout) {
+  --inset:clamp(18px,2.6vw,42px);
+  --space:clamp(16px,2.45vh,28px);
+  --head:44px;
+  --rule:var(--as-line);
+  --brass:var(--as-gold);
+  --muted:var(--as-muted);
+  --copy:clamp(15px,1.9vh,18px);
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  padding:var(--space) var(--inset);
+  width:min(1150px,100%);
+  max-height:95dvh;
+  color:var(--as-text);
+  border:1px solid #e9be7359;
+  border-top:2px solid var(--brass);
+  background:linear-gradient(135deg,var(--as-panel),var(--as-ink) 67%);
+  box-shadow:0 22px 80px #0009;
+  scrollbar-color:#647573 var(--as-ink);
+  scrollbar-width:thin;
+  font:500 var(--copy)/1.45 var(--text);
+}
+#modal .modalbox:has(.profile-layout) .modal-head {
+  position:static;
+  /* Faction buttons share this line on wide screens. Leave them clickable. */
+  z-index:auto;
+  flex:none;
+  min-height:var(--head);
+  margin:0 0 var(--space);
+  padding:0;
+  background:none;
+  border:0;
+}
+#modal .modalbox:has(.profile-layout) #panel-title {
+  margin:0;
+  color:var(--as-text);
+  font:800 clamp(26px,3vw,38px)/1.15 var(--hero);
+}
+#modal:has(.role-preferences:not([open])) .preferences-title,
+#modal:has(.role-preferences[open]) .profile-title {display:none}
+#modal .modalbox:has(.profile-layout) .keyicon {
+  height:var(--head);
+  min-width:var(--head);
+  margin:0;
+  border:1px solid var(--rule);
+  background:none;
+}
+#modal .modalbox:has(.profile-layout) .keyicon:hover {color:var(--brass);border-color:currentColor}
+#modal #panel-body:has(.profile-layout) {
+  display:grid;
+  min-height:0;
+  overflow:auto;
+  scrollbar-width:thin;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:0 12px;
+  align-items:center;
+}
+#modal .profile-layout {
+  --tint:var(--as-teal);
+  grid-column:1/-1;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:var(--space);
+  padding-bottom:var(--space);
+  margin-bottom:calc(var(--space) * .7);
+  border-bottom:1px solid var(--rule);
+}
+#modal .profile-layout[data-faction=dire] {--tint:var(--as-red)}
+#modal .profile-layout[data-faction=both] {--tint:var(--brass)}
+#modal .operator-factions,#modal .operator-faction-note {
+  position:absolute;
+  top:var(--space);
+  right:calc(var(--inset) + var(--head) + 24px);
+  display:flex;
+  align-items:center;
+  margin:0;
+  min-height:var(--head);
+  color:var(--muted);
+  font:500 var(--copy)/1.3 var(--text);
+}
+#modal .operator-factions {gap:4px}
+#modal .operator-factions button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-height:var(--head);
+  padding:4px clamp(12px,1.45vw,23px);
+  border:0;
+  border-bottom:2px solid transparent;
+  font:500 var(--copy)/1.2 var(--text);
+}
+#modal .operator-factions button i {
+  width:17px;height:18px;
+  background:var(--as-teal);
+  clip-path:polygon(50% 0,100% 100%,68% 80%,50% 39%,32% 80%,0 100%);
+}
+#modal .operator-factions [data-team="1"] i {
+  background:var(--as-red);
+  clip-path:polygon(50% 100%,0 27%,35% 44%,50% 0,65% 44%,100% 27%);
+}
+#modal .operator-factions button:hover {color:var(--as-text);border-color:var(--muted)}
+#modal .operator-factions button[data-team][aria-pressed=true] {color:var(--tint);border-color:currentColor;background:none}
+#modal .operator-grid {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:clamp(6px,1.1vw,16px);
+  margin:0;
+}
+#modal .operator-grid .operator-row {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  min-width:0;
+  min-height:0;
+  padding:0;
+  margin:0;
+  gap:0;
+  border:0;
+  border-bottom:2px solid var(--rule);
+  border-radius:0;
+  background:transparent;
+  color:var(--as-text);
+}
+#modal .operator-grid .operator-portrait {
+  display:flex;
+  width:100%;
+  height:clamp(116px,24dvh,252px);
+  flex:none;
+  align-items:stretch;
+  border:0;
+  background:var(--as-ink);
+  filter:saturate(.93) brightness(.96);
+}
+/* A square atlas tile can bleed within each crop, including half of a
+   paired portrait. Its neighbour can never bleed into the same tile. */
+#modal .operator-grid .portrait-cut {
+  --mist:#459787;
+  --sky:#152c39;
+  container-type:size;
+  flex:1;
+  display:flex;
+  justify-content:center;
+  overflow:hidden;
+  background:url('/assets/hero-arch.svg') center top / auto 100% no-repeat,
+    radial-gradient(ellipse at 50% 48%,#ebd392 0%,var(--mist) 45%,var(--sky) 84%);
+}
+#modal [data-faction=dire] .portrait-cut,
+#modal [data-faction=both] .portrait-cut:last-child {--mist:#b05c38;--sky:#391c27}
+#modal .operator-grid .portrait-cut::before {
+  content:"";
+  flex:none;
+  width:clamp(89cqh,100cqw,127cqh);
+  margin-top:11cqh;
+  aspect-ratio:1;
+  align-self:flex-start;
+  background:var(--rampart-portraits) no-repeat;
+  background-size:500% 200%;
+  background-position:var(--face);
+  filter:drop-shadow(0 -1px 1px #ffde9c8a) drop-shadow(-3px 4px 8px #07131c66);
+}
+@container (aspect-ratio > 1.27) {
+  #modal .operator-grid .portrait-cut::before {
+    mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent);
+  }
+}
+/* The faces sit just left of centre in the atlas. Keep both eyes in frame
+   when the queue shows each faction in half a portrait. */
+@container (aspect-ratio < .72) {
+  #modal [data-faction=both] .portrait-cut::before {transform:translateX(8%)}
+}
+#modal .operator-grid .operator-name {
+  padding:10px 2px 12px;
+  text-align:center;
+  font:500 clamp(18px,2.6vh,25px)/1.16 var(--text);
+  letter-spacing:0;
+}
+#modal .operator-grid .operator-name small {
+  display:block;
+  margin-top:4px;
+  color:var(--muted);
+  font:600 clamp(14px,1.75vh,17px)/1.16 var(--cond);
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  overflow-wrap:normal;
+}
+#modal .operator-grid .operator-row:hover {border-color:var(--as-text)}
+#modal .operator-grid .operator-row:is(:hover,[aria-pressed=true]) .operator-portrait {filter:none}
+#modal .operator-grid .operator-row[aria-pressed=true] {
+  color:var(--brass);
+  border-color:var(--brass);
+  background:linear-gradient(0deg,#e9be7318,transparent 40%);
+}
+#modal .operator-grid .operator-row[aria-pressed=true] .operator-portrait {
+  outline:1px solid var(--brass);
+  outline-offset:-1px;
+}
+#modal .operator-grid .tick {
+  position:absolute;
+  top:8px;left:8px;right:auto;
+  width:27px;height:27px;
+  padding:6px;
+  transform:none;
+  color:var(--as-ink);
+  background:var(--brass);
+  stroke-width:3;
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+}
+#modal #operator-ability {
+  display:grid;
+  grid-template-columns:minmax(0,30fr) minmax(0,70fr);
+  gap:var(--inset);
+  padding-block:calc(var(--space) * .3);
+}
+#modal .profile-intro {min-width:0}
+#modal .profile-intro:only-child {grid-column:1/-1}
+#modal .profile-identity {
+  display:flex;
+  gap:9px;
+  align-items:center;
+  color:var(--tint);
+  font:600 clamp(15px,1.85vh,18px)/1.2 var(--cond);
+  text-transform:uppercase;
+  letter-spacing:.1em;
+}
+#modal .profile-identity .icon {width:1.35em;height:1.35em;flex:none}
+#modal .profile-intro h3 {
+  color:var(--as-text);
+  margin:15px 0 8px;
+  font:500 clamp(22px,2.8vh,29px)/1.2 var(--text);
+}
+#modal .profile-intro p {margin:0;color:var(--muted);text-wrap:pretty}
+#modal #operator-ability kbd {
+  display:inline-block;
+  min-width:1.55em;
+  margin-right:.18em;
+  padding:.1em .27em;
+  border:1px solid #e9be7385;
+  border-bottom-width:2px;
+  border-radius:3px;
+  color:var(--brass);
+  font:700 max(14px,.8em)/1.1 var(--cond);
+  vertical-align:.08em;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+#modal .hero-book {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  align-content:start;
+  min-width:0;
+  min-height:clamp(225px,27vh,267px);
+  padding:0 0 0 var(--inset);
+  margin:0;
+  border:0;
+  border-left:1px solid var(--rule);
+  color:var(--as-text);
+  font:inherit;
+}
+#modal .hero-book :is(legend,input) {
+  position:absolute;
+  clip-path:inset(50%);
+  width:1px;height:1px;
+  padding:0;
+  margin:0;
+  border:0;
+  overflow:hidden;
+  white-space:nowrap;
+}
+#modal .hero-book label {
+  position:relative;
+  padding:5px 0 9px;
+  text-align:center;
+  cursor:pointer;
+  border-bottom:1px solid var(--rule);
+  color:var(--muted);
+  background:none;
+  font:600 clamp(16px,2.05vh,20px)/1.15 var(--cond);
+}
+#modal .hero-book label>span {margin-right:.2em}
+#modal .hero-book .level-word {font-size:.84em}
+#modal .hero-book label small {display:block;margin-top:4px;color:var(--muted);font:500 .77em/1.2 var(--text)}
+#modal .hero-book label:hover {color:var(--as-text);border-color:currentColor;background:#ffffff06}
+#modal .hero-book input:checked+label {color:var(--brass);border-color:currentColor;background:none}
+#modal .hero-book input:checked+label small {color:var(--brass)}
+#modal .hero-book input:checked+label::after {
+  content:"";
+  position:absolute;
+  bottom:-5px;left:calc(50% - 4px);
+  width:8px;height:8px;
+  background:currentColor;
+  transform:rotate(45deg);
+}
+#modal .hero-book>div {
+  display:none;
+  grid-column:1/-1;
+  align-items:center;
+  gap:clamp(12px,1.65vw,24px);
+  margin-top:var(--space);
+}
+#modal .hero-book:has(#preview-1:checked) .play-1,
+#modal .hero-book:has(#preview-3:checked) .play-3,
+#modal .hero-book:has(#preview-4:checked) .play-4,
+#modal .hero-book:has(#preview-5:checked) .play-5 {display:flex}
+#modal .hero-book:has(#preview-2:checked) .play-2 {display:block}
+#modal .hero-book svg {
+  width:min(24%,148px);
+  flex:none;
+  border:0;
+  background:radial-gradient(ellipse,#24363b,transparent 71%);
+}
+#modal .hero-book p {margin:0;text-wrap:pretty}
+#modal .hero-book p strong {
+  display:block;
+  margin-bottom:6px;
+  font:500 1.2em/1.2 var(--text);
+  color:var(--brass);
+}
+#modal .hero-book p strong small {color:var(--muted);font:600 .78em var(--cond);letter-spacing:.06em;text-transform:uppercase}
+#modal .hero-book table {width:100%;margin-top:7px;border-collapse:collapse;font:inherit;font-variant-numeric:tabular-nums}
+#modal .hero-book :is(th,td) {padding:3px 0;text-align:right;border:0;border-bottom:1px solid var(--rule);font:inherit}
+#modal .hero-book th:first-child {text-align:left}
+#modal .hero-book thead th {color:var(--brass);font:600 1.05em var(--cond)}
+#modal .hero-book tbody tr:last-child>* {border:0}
+#modal .role-preferences {margin:0;padding:0;border:0}
+#modal .role-preferences summary {
+  width:fit-content;
+  padding:9px 0;
+  color:var(--muted);
+  font:500 var(--copy)/1.3 var(--text);
+  cursor:pointer;
+  list-style:none;
+}
+#modal .role-preferences summary::-webkit-details-marker {display:none}
+#modal .role-preferences summary b {color:var(--brass);font-size:1.4em;line-height:0;vertical-align:-.07em}
+#modal .role-preferences summary:hover {color:var(--as-text)}
+#modal .role-preferences:not([open]) summary span:last-child,
+#modal .role-preferences[open] summary span:first-child,
+#modal #panel-body:has(.role-preferences[open]) .profile-layout {display:none}
+#modal .role-preferences[open] {grid-column:1/-1;border-top:1px solid var(--rule)}
+#modal .role-preferences[open]+.operator-finish {grid-column:2}
+#modal .profile-options {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);
+  gap:var(--inset);
+  padding-block:var(--space);
+  margin-bottom:var(--space);
+  border-bottom:1px solid var(--rule);
+}
+#modal .profile-options h3 {margin:0;font:500 1.22em/1.2 var(--text)}
+#modal .profile-options p {margin:.35em 0 1em;color:var(--muted)}
+#modal .profile-options label {display:grid;gap:5px}
+#modal .profile-options>div>label+label {margin-top:1em}
+#modal .profile-options :is(select,input) {
+  width:100%;
+  min-width:0;
+  padding:8px;
+  border:1px solid #bad0cc70;
+  border-radius:0;
+  background:var(--as-ink);
+  color:var(--as-text);
+  font:inherit;
+}
+#modal .profile-ranks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9em}
+#modal .operator-finish {margin:0}
+#modal .operator-finish .primary {
+  min-height:44px;
+  min-width:148px;
+  color:var(--as-ink);
+  background:var(--brass);
+  border:1px solid #f4d398;
+  box-shadow:none;
+  font:500 18px/1.1 var(--text);
+  text-transform:none;
+  letter-spacing:0;
+}
+#modal .operator-finish .primary:hover {background:#f7d79e}
+#modal .modalbox:has(.profile-layout) :is(button,select,input,summary):focus-visible,
+#modal .hero-book input:focus-visible+label {
+  outline:2px solid var(--as-text);
+  outline-offset:-2px;
+}
+
+@media (min-width:601px) and (max-width:1060px) {
+  #modal [data-faction=both] .operator-grid .operator-name {font:600 18px/1.1 var(--cond)}
+}
+@media (max-width:900px),(max-height:720px) {
+  #modal .modalbox:has(.profile-layout) {--space:12px;--inset:18px;--head:36px;--copy:15px}
+  #modal .modalbox:has(.profile-layout) #panel-title {font-size:26px}
+  #modal .operator-grid .operator-portrait {height:clamp(92px,21dvh,170px)}
+  #modal .operator-grid .operator-name {padding:6px 1px 8px;font-size:17px}
+  #modal .operator-grid .operator-name small {font-size:14px;letter-spacing:.035em}
+  #modal .hero-book {min-height:208px}
+  #modal .hero-book label {font-size:16px}
+  #modal .hero-book .level-word {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #modal .hero-book :is(th,td) {padding-block:2px}
+  #modal #operator-ability {padding:0;grid-template-columns:minmax(0,27fr) minmax(0,73fr)}
+  #modal .profile-intro h3 {font-size:20px}
+}
+@media (min-width:601px) and (max-height:575px),
+       (min-width:601px) and (max-width:760px) and (max-height:635px) {
+  #modal:has(.profile-layout) {padding:5px}
+  #modal .modalbox:has(.profile-layout) {--space:8px;--inset:13px;--head:32px;--copy:14px;max-height:calc(100dvh - 10px);line-height:1.32}
+  #modal .modalbox:has(.profile-layout) #panel-title {font-size:22px}
+  #modal .operator-grid {gap:6px}
+  #modal .operator-grid .operator-portrait {height:clamp(63px,17dvh,107px)}
+  #modal .operator-grid .operator-name {padding:3px 1px 4px;font-size:16px}
+  #modal .operator-grid .operator-name small {margin-top:1px;font-size:13px}
+  #modal .operator-grid .tick {width:20px;height:20px;padding:4px;left:3px;top:3px}
+  #modal .profile-identity {font-size:14px;letter-spacing:.055em;gap:5px}
+  #modal .profile-intro h3 {font-size:17px;margin:8px 0 4px}
+  #modal .hero-book {min-height:169px}
+  #modal .hero-book label {font-size:15px;padding:1px 0 5px}
+  #modal .hero-book label small {font-size:12px;margin-top:1px}
+  #modal .hero-book>div {gap:8px;margin-top:10px}
+  #modal .hero-book p strong {font-size:16px;margin-bottom:3px}
+  #modal .hero-book table {margin-top:3px}
+  #modal .hero-book :is(th,td) {padding-block:1px}
+  #modal .operator-finish .primary {min-height:32px;min-width:100px;font-size:15px}
+  #modal .role-preferences summary {padding:6px 0}
+  #modal .profile-options :is(select,input) {padding:5px}
+}
+@media (min-width:601px) and (max-width:688px) and (min-height:480px) {
+  #modal .hero-book label>span {display:block;margin:0 0 2px}
+}
+@media (min-width:601px) and (max-height:412px) {
+  #modal .modalbox:has(.profile-layout) {--space:6px;--inset:12px}
+  #modal .operator-grid .operator-row {display:grid;grid-template-columns:41% minmax(0,1fr);align-items:center}
+  #modal .operator-grid .operator-portrait {height:54px}
+  #modal .operator-grid .operator-name {font:600 16px/1.14 var(--cond)}
+  #modal [data-faction=both] .operator-grid .operator-row {display:flex}
+  #modal [data-faction=both] .operator-grid .operator-portrait {height:39px}
+  #modal [data-faction=both] .operator-grid .operator-name {font:600 15px/1.05 var(--cond);padding:1px}
+  #modal [data-faction=both] .operator-grid .tick {top:1px;bottom:auto}
+  #modal .operator-grid .operator-name small {font-size:13px;letter-spacing:0;text-transform:none}
+  #modal .operator-grid .tick {top:auto;bottom:0;left:0;width:17px;height:17px;padding:3px}
+}
+@media (max-width:600px) {
+  #modal:has(.profile-layout) {padding:7px}
+  #modal .modalbox:has(.profile-layout) {--inset:12px;--space:14px;max-height:calc(100dvh - 14px)}
+  #modal .modalbox:has(.profile-layout) .modal-head {margin-bottom:6px}
+  #modal .modalbox:has(.profile-layout) #panel-title {font-size:24px}
+  #modal .operator-factions,#modal .operator-faction-note {position:static;justify-content:center;text-align:center}
+  #modal .operator-factions button {flex:1}
+  #modal .operator-grid {grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  #modal .operator-grid .operator-row {grid-column:span 2}
+  #modal .operator-grid .operator-row:nth-child(4) {grid-column:2/span 2}
+  #modal .operator-grid .operator-portrait {height:clamp(60px,17vw,92px)}
+  #modal .operator-grid .operator-name,#modal [data-faction=both] .operator-grid .operator-name {
+    padding:3px 1px 4px;font:600 17px/1.15 var(--cond)
+  }
+  #modal .operator-grid .operator-name small {
+    font:600 14px/1.1 var(--cond);letter-spacing:0;text-transform:none;margin:1px 0 0
+  }
+  #modal .operator-grid .tick {width:20px;height:20px;left:1px;top:1px;padding:4px}
+  #modal #operator-ability {grid-template-columns:minmax(0,1fr);gap:var(--space)}
+  #modal .profile-intro h3 {margin:7px 0 4px}
+  #modal .hero-book {padding:0;border:0;min-height:224px}
+  #modal .hero-book label {font-size:15px}
+  #modal .hero-book label>span {display:block;margin:0 0 2px}
+  #modal .hero-book label small {font-size:12px}
+  #modal .hero-book>div {align-items:start;gap:9px}
+  #modal .hero-book svg {width:20%}
+  #modal .hero-book table {font-size:14px}
+  #modal .hero-book :is(th,td) {padding:5px 2px}
+  #modal .operator-finish .primary {min-width:83px;padding:5px 12px;font-size:16px}
+  #modal .operator-finish .primary .icon {margin:0}
+  #modal .profile-options,#modal .profile-ranks {grid-template-columns:minmax(0,1fr)}
+}
+@media (forced-colors:active) {
+  #modal .modalbox:has(.profile-layout) {background:Canvas}
+  #modal .hero-book svg {forced-color-adjust:none;background:#111e24}
+  #modal .operator-grid .operator-row[aria-pressed=true],
+  #modal .operator-factions [aria-pressed=true],
+  #modal .hero-book input:checked+label {border-bottom:3px solid Highlight}
+  #modal .operator-grid .tick {forced-color-adjust:none;color:Canvas;background:CanvasText}
+}

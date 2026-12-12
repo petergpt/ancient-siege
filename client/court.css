@@ -1,0 +1,548 @@
+/* The frame stays put from the first HTML paint through the live 3D draft.
+   Only the lower strip changes with the kind of match being assembled. */
+#starter-shop,#ui #lobby>#starter-shop {
+  --edge:clamp(22px,4.4vw,110px);
+  --cast:clamp(340px,min(37vw,65vh),690px);
+  --order-pad:clamp(10px,1.4vw,32px);
+  --order-type:clamp(17px,1.39vw,26px);
+  --caption:clamp(13px,1vw,17px);
+  --menu-gold:var(--as-gold);
+  --menu-muted:var(--as-muted);
+  --menu-rule:var(--as-line);
+  inset:0;max-width:none;width:auto;height:100dvh;max-height:none;
+  padding:0;align-items:stretch;justify-content:flex-start;gap:0;
+  color:var(--as-text);font:500 16px/1.35 var(--text);scroll-padding-block:12px
+}
+html[data-entry-default=solo] #starter-shop::before {
+  background:linear-gradient(90deg,#051015fc,#07141cef 15%,#07151cb3 34%,#07151c21 56%,transparent 67%),
+    linear-gradient(0deg,#061014 0%,#061014ea 12%,transparent 37%)
+}
+#starter-shop .court-icon {
+  fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+  flex:none;width:1.28em;height:1.28em
+}
+#starter-shop .starter-head.rack-width {
+  z-index:4;width:100%;height:var(--entry-head-height);padding:0 var(--edge);
+  align-items:center;flex-wrap:nowrap;gap:8px;background:#081216ec;border-bottom:1px solid #dab97542
+}
+#starter-shop .starter-head .starter-brand {
+  gap:.56em;font:700 clamp(21px,1.83vw,34px)/1 var(--hero);letter-spacing:.085em;color:#f7e7c0
+}
+html[data-deployment-team] #starter-shop .starter-head .starter-brand img {width:1.26em;height:1.42em}
+#starter-shop .starter-head .starter-nav {display:flex;position:static;flex-flow:row;align-items:center;gap:clamp(16px,2.5vw,48px);margin:0;padding:0;border:0;background:none;box-shadow:none}
+#starter-shop .starter-head .starter-nav button {
+  display:flex;align-items:center;gap:.65em;padding:5px 0;min-height:40px;
+  background:none;border:0;color:#d3dfdf;font:550 clamp(15px,1.05vw,19px)/1.25 var(--text)
+}
+#starter-shop .starter-head .starter-nav button:hover {color:#ffdb93}
+#starter-shop > [data-chooser-page=home]:not([hidden]) {
+  display:flex;flex:1 0 auto;flex-direction:column;width:100%;max-width:none;
+  margin:0;gap:0;justify-content:space-between
+}
+#starter-shop .court-cast {
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;flex:1;
+  gap:clamp(28px,6vh,90px);width:var(--cast);margin-left:calc(var(--edge) + 1.6vw);
+  padding-block:clamp(22px,4vh,68px)
+}
+#starter-shop .court-cast .hero-home-heading {order:-1;position:static;transform:none;width:auto;max-width:100%;margin:0;text-shadow:0 2px 20px #05101566}
+#starter-shop .court-cast .deployment-operator-choice {display:flex;align-items:start;gap:clamp(14px,2.4vh,34px);text-align:left;background:none;width:auto;max-width:100%}
+#starter-shop .court-cast .hero-home-copy {gap:clamp(7px,1.4vh,22px);padding:0}
+#starter-shop .court-cast #hero-home-identity {align-items:flex-start;flex-flow:column-reverse;gap:clamp(7px,1.35vh,18px)}
+#starter-shop .court-cast .hero-home-name {
+  font:700 clamp(66px,min(7.75vw,13vh),165px)/.98 var(--hero);
+  letter-spacing:.035em;color:#fff4dc;text-transform:uppercase
+}
+#starter-shop .court-cast [data-starter-role] {font:650 clamp(16px,1.42vw,25px)/1.16 var(--cond);letter-spacing:.23em;color:var(--side);gap:12px}
+#starter-shop .court-cast [data-starter-role]::before {width:.57em;height:.57em;background:currentColor;transform:rotate(45deg);margin-inline:3px}
+#starter-shop .court-cast [data-starter-role]::after {transform:none;width:clamp(48px,6vw,115px);background:linear-gradient(90deg,currentColor,transparent)}
+#starter-shop[data-hero-assigned=true] .court-cast [data-starter-role] {font:700 clamp(27px,min(4.1vw,8vh),88px)/1.1 var(--hero);letter-spacing:0;color:#fff4dc;overflow-wrap:anywhere}
+#starter-shop[data-hero-assigned=true] .court-cast [data-starter-role]::before,
+#starter-shop[data-hero-assigned=true] .court-cast [data-starter-role]::after {display:none}
+#starter-shop .court-cast #hero-home-ability {
+  max-width:34ch;text-wrap:pretty;font:450 clamp(17px,1.4vw,25px)/1.42 var(--text);color:#d6e1df
+}
+#starter-shop .court-cast .deployment-change {
+  padding:6px 0;border:0;gap:.55em;background:none;
+  font:600 clamp(15px,1.09vw,20px)/1.25 var(--text);letter-spacing:0;text-transform:none;color:#f1cd88
+}
+#starter-shop .court-cast .deployment-operator-choice:hover .deployment-change {color:#ffedba;text-decoration:underline;text-underline-offset:5px}
+#starter-shop .court-roster {width:100%}
+#starter-shop .court-roster .draft-roster-head {margin-bottom:12px;border-bottom:1px solid var(--as-line)}
+#starter-shop .court-roster .draft-roster-head>strong {font:600 var(--caption)/1.2 var(--cond);letter-spacing:.17em;color:#bac7c8}
+#starter-shop .draft-roster-head small {display:none;color:var(--as-muted)}
+#starter-shop[data-hero-assigned=true] .draft-roster-head small {display:block;padding:6px 0}
+#starter-shop .court-roster .draft-sides {gap:clamp(12px,1.6vw,30px)}
+#starter-shop .court-roster .draft-sides button {font:600 clamp(16px,1.24vw,22px)/1.1 var(--cond);text-transform:none;letter-spacing:.025em;padding:7px 3px 10px;margin-bottom:-1px}
+#starter-shop .court-roster .draft-lineup {margin:0;gap:clamp(6px,.76vw,15px)}
+#starter-shop .court-roster .draft-lineup button {height:clamp(86px,min(8.55vw,15.5vh),168px);background:linear-gradient(145deg,#28404a,#11252d);border-color:#91b1b64a}
+#starter-shop .court-roster .draft-lineup button i::before {height:82%;top:3%}
+#starter-shop .court-roster .draft-lineup button span {padding:20% 1px 9%;font:600 clamp(12px,19cqw,22px)/1.2 var(--cond);color:#edf4ee;background:linear-gradient(transparent,#061014f7 49%)}
+#starter-shop .court-roster .draft-lineup button:hover {border-color:#ffe8b5}
+#starter-shop .court-roster .draft-lineup [aria-pressed=true] {border-color:#f1ca7e;background:radial-gradient(ellipse at 50% 25%,rgb(var(--side-rgb)/.5),#16292e);box-shadow:0 0 0 1px #e4b568}
+#starter-shop .court-roster .draft-lineup [aria-pressed=true] span {color:#ffdc97;box-shadow:inset 0 -2px #efc67e}
+#starter-shop .court-roster .draft-lineup [aria-pressed=true]::after {background:#ffde93;border-color:#211e14;box-shadow:0 0 0 1px #ffde93;top:7px;left:7px}
+
+/* Match choices share one row. The primary action is always at its end. */
+#starter-shop .court-order {
+  display:grid;grid-template-columns:minmax(0,2.85fr) minmax(0,2fr);align-items:center;
+  padding:clamp(16px,2.8vh,44px) var(--edge) max(clamp(16px,2.8vh,44px),env(safe-area-inset-bottom));
+  border-top:1px solid #e6c78863;background:linear-gradient(115deg,#0f1c22,#091216 78%);box-shadow:0 -14px 42px #030c1133
+}
+#starter-shop .court-order .deployment-home-nav,#starter-shop .court-order .starter-content {
+  display:flex;flex-direction:row;align-items:center;gap:0;padding:0;margin:0;min-width:0;width:auto;border:0
+}
+#starter-shop .court-order .deployment-home-nav>* {flex:1 1 0;min-width:0}
+#starter-shop .court-order .deployment-home-nav>[data-choose=mode] {flex-grow:1.15}
+#starter-shop .court-order .deployment-home-nav>[data-choose=friends] {flex-grow:1.05}
+#starter-shop .court-order .starter-content>* {flex:1 1 0;min-width:0}
+#starter-shop .court-order .draft-plan:not([hidden],[data-fixed-lane]) {display:block;position:relative;padding:0;margin:0}
+#starter-shop .court-order :is(.deployment-home-nav>button,.draft-plan summary,.starter-kit-choice) {
+  display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;
+  align-items:center;justify-items:start;align-content:center;text-align:left;
+  padding:6px var(--order-pad);min-height:0;gap:5px .8vw;background:none;
+  border:0;border-left:1px solid var(--as-line);cursor:pointer;list-style:none;color:var(--as-text)
+}
+#starter-shop .court-order summary::-webkit-details-marker {display:none}
+#starter-shop .court-order .deployment-home-nav>button:first-child {border:0;padding-left:0}
+#starter-shop .court-order :is(.deployment-home-nav>button,.draft-plan summary,.starter-kit-choice):hover {background:#d5be8410;color:#ffdc94}
+#starter-shop .court-order .court-icon {grid-area:1/1/3/2;color:var(--as-gold);width:clamp(22px,2vw,40px);height:auto;stroke-width:1.35}
+#starter-shop .court-order :is(.deployment-home-nav>button>span,summary>span,.kit-label) {
+  display:flex;gap:.55em;align-items:center;color:var(--as-muted);grid-area:1/2;
+  font:600 var(--caption)/1.16 var(--cond);letter-spacing:.12em;text-transform:uppercase
+}
+#starter-shop .court-order :is(.deployment-home-nav>button>span,summary>span,.kit-label)::after {
+  content:"";width:.41em;height:.41em;margin-top:-.23em;transform:rotate(45deg);border:solid var(--as-gold);border-width:0 1.5px 1.5px 0
+}
+#starter-shop .court-order :is(.deployment-home-nav b,[data-starter-title]) {
+  grid-area:2/2;color:inherit;font:600 var(--order-type)/1.16 var(--cond);overflow-wrap:anywhere
+}
+#starter-shop .court-order .starter-kit-choice>span:has([data-starter-title]) {grid-area:2/2;color:inherit}
+#starter-shop .court-order .starter-kit-choice :is(.fountain-gun,.starter-handling,[data-starter-spec]) {display:none}
+#starter-shop .court-order .starter-kit-choice .draft-price {grid-area:3/2;text-align:left;font:500 var(--caption)/1.2 var(--cond);color:var(--as-muted)}
+#starter-shop .court-order .draft-price :is(b,small) {display:inline;font:inherit}
+#starter-shop .court-order .draft-price small::before {content:" · "}
+#starter-shop .court-order .starter-actions {display:flex;flex-direction:column;align-items:center;gap:4px}
+#starter-shop .court-order .starter-actions [data-starter-buy],#starter-shop .court-order button[data-join-existing] {
+  padding:10px;gap:.52em;min-height:clamp(48px,7vh,82px);font:700 clamp(17px,1.43vw,26px)/1.12 var(--cond);
+  color:#1d1a12;letter-spacing:.075em;background:linear-gradient(107deg,#c89449,#f6d58b 53%,#e0af60);
+  border:1px solid #ffdb92;box-shadow:inset 0 0 0 3px #8b612f5c,0 4px 26px #ebae4621
+}
+#starter-shop .court-order .starter-actions button[data-starter-free] {
+  flex:none;width:auto;border:0;background:none;min-height:26px;padding:4px 14px;
+  font:500 clamp(14px,1vw,18px)/1.15 var(--text);text-transform:none;letter-spacing:0;
+  text-decoration:underline;text-decoration-color:#a7b7b78a;text-underline-offset:3px;color:#c6d4d5
+}
+#starter-shop .court-order .starter-actions button[data-starter-free]:hover {color:#ffe7b5}
+#starter-shop[data-join-existing=true] .court-order {grid-template-columns:2.4fr 1fr}
+#starter-shop[data-join-existing=true] .court-order .starter-content {display:none}
+#starter-shop .court-order .lane-list {
+  position:absolute;bottom:calc(100% + 14px);z-index:3;display:grid;
+  margin:0;max-width:90vw;border:1px solid #ab9567;box-shadow:0 8px 32px #000a
+}
+#starter-shop .court-order .draft-plan summary:focus-visible {outline:2px solid white;outline-offset:1px}
+#starter-shop .starter-meta:not(:has([data-starter-status]:empty)),#starter-shop .starter-meta:has([data-starter-cancel]:not([hidden])) {
+  position:fixed;inset:auto 0 0;z-index:5;justify-content:center;align-items:center;background:#102128fa;
+  border-top:1px solid var(--as-line);color:var(--as-text);font:500 16px var(--text);padding:14px;gap:20px
+}
+@media(max-width:1260px) {
+  #starter-shop,#ui #lobby>#starter-shop {--edge:3.3vw;--order-pad:1.25vw}
+  #starter-shop .court-order .court-icon {display:none}
+  #starter-shop .court-order :is(.deployment-home-nav>button,.draft-plan summary,.starter-kit-choice) {grid-template-columns:0 minmax(0,1fr);column-gap:0}
+}
+@media(max-width:930px),(max-height:600px) {
+  #starter-shop,#ui #lobby>#starter-shop {--cast:44vw;--caption:12px;--order-type:16px}
+  #starter-shop .court-cast {gap:clamp(10px,3vh,26px);padding-block:12px;margin-left:var(--edge)}
+  #starter-shop .court-cast .hero-home-name {font-size:clamp(40px,10vh,80px)}
+  #starter-shop .court-cast .hero-home-copy,#starter-shop .court-cast #hero-home-identity {gap:5px}
+  #starter-shop .court-cast .deployment-operator-choice {gap:6px}
+  #starter-shop .court-cast [data-starter-role] {font-size:14px}
+  #starter-shop .court-cast #hero-home-ability {font-size:15px;line-height:1.25}
+  #starter-shop .court-cast .deployment-change {font-size:14px;padding-block:4px}
+  #starter-shop .court-roster .draft-roster-head {margin-bottom:6px}
+  #starter-shop .court-roster .draft-sides button {font-size:15px;padding:4px 1px 6px}
+  #starter-shop .court-roster .draft-lineup button {height:clamp(56px,min(9.5vw,15vh),95px)}
+  #starter-shop .court-roster .draft-lineup button span {font-size:clamp(11px,20cqw,16px);padding-bottom:6%}
+  #starter-shop .court-roster .draft-lineup [aria-pressed=true]::after {width:5px;height:5px;top:4px;left:4px}
+  #starter-shop .court-order {padding-block:10px;grid-template-columns:1.38fr 1fr}
+  #starter-shop .court-order .starter-actions [data-starter-buy],#starter-shop .court-order button[data-join-existing] {font-size:16px;letter-spacing:.025em;min-height:40px;padding:7px}
+  #starter-shop .court-order .starter-actions button[data-starter-free] {font-size:13px;padding:3px;min-height:22px}
+  #starter-shop .court-order .draft-price small {display:block}
+  #starter-shop .court-order .draft-price small::before {content:none}
+  #starter-shop .court-order .starter-actions svg {display:none}
+}
+@media(max-height:430px) and (min-width:536px) {
+  :root {--entry-head-height:42px}
+  #starter-shop .starter-head .starter-brand {font-size:17px}
+  #starter-shop .starter-head .starter-nav button {font-size:14px}
+  #starter-shop .court-cast {gap:2px;padding-block:4px;width:48vw}
+  #starter-shop .court-cast .hero-home-name {font-size:32px}
+  #starter-shop .court-cast .deployment-operator-choice {gap:3px}
+  #starter-shop .court-cast .hero-home-copy {gap:3px}
+  #starter-shop .court-cast #hero-home-ability {font-size:13px;max-width:100%}
+  #starter-shop .court-cast [data-starter-role] {font-size:12px}
+  #starter-shop .court-cast .deployment-change {font-size:13px}
+  #starter-shop .court-roster .draft-lineup button {height:50px}
+  #starter-shop .court-order {padding-block:4px}
+  #starter-shop .court-order .starter-actions {gap:0}
+  #starter-shop .court-order .starter-actions [data-starter-buy] {min-height:32px;font-size:14px}
+}
+@media(max-width:900px) and (orientation:portrait),(max-width:535px) {
+  #starter-shop,#ui #lobby>#starter-shop {--edge:clamp(12px,4.6vw,36px);--cast:min(100% - 2 * var(--edge),550px);--order-pad:9px;--order-type:17px}
+  html[data-entry-default=solo] #starter-shop::before {background:linear-gradient(0deg,#081419 0%,#081419 54%,#081419ed 59%,transparent 77%)}
+  #starter-shop .starter-head .starter-brand {font-size:clamp(16px,4.3vw,26px)}
+  #starter-shop .starter-head .starter-nav {gap:5px}
+  #starter-shop .starter-head .starter-nav button {width:36px;justify-content:center;font-size:17px}
+  #starter-shop .starter-head .starter-nav span {display:none}
+  #starter-shop .court-cast {width:var(--cast);gap:clamp(10px,2vh,24px);margin:auto;justify-content:end;padding:clamp(120px,26dvh,360px) 0 20px}
+  #starter-shop .court-cast .hero-home-heading {width:100%}
+  #starter-shop .court-cast .deployment-operator-choice {position:relative;width:100%;gap:6px}
+  #starter-shop .court-cast .hero-home-name {font-size:clamp(34px,6.5dvh,62px)}
+  #starter-shop .court-cast #hero-home-ability {max-width:100%;font-size:15px}
+  #starter-shop .court-cast .deployment-change {font-size:14px}
+  #starter-shop .court-roster .draft-lineup button {height:clamp(67px,18vw,112px)}
+  #starter-shop .court-order,#starter-shop[data-join-existing=true] .court-order {grid-template-columns:1fr;gap:12px;padding:14px var(--edge) max(14px,env(safe-area-inset-bottom))}
+  #starter-shop .court-order .deployment-home-nav {align-items:start}
+  #starter-shop .court-order .starter-content {border-top:1px solid var(--as-line);padding-top:12px}
+  #starter-shop .court-order .starter-kit-choice {padding-left:0;border-left:0}
+  #starter-shop .court-order .draft-price small {display:inline}
+  #starter-shop .court-order .draft-price small::before {content:" · "}
+  #starter-shop .court-order .starter-actions [data-starter-buy] {min-height:47px}
+}
+@media(forced-colors:active) {
+  #starter-shop .court-roster .draft-lineup [aria-pressed=true],#starter-shop .draft-sides [aria-pressed=true] {outline:3px solid Highlight}
+  #starter-shop .court-order button,#starter-shop .court-order summary {outline:1px solid ButtonText}
+}
+#starter-shop .court-order .starter-content {align-self:center;min-height:0}
+#starter-shop .court-order .starter-kit-choice :is(#starter-smg-handling,#starter-rifle-handling) {display:none}
+#starter-shop .court-order .starter-kit-choice {width:auto;align-self:center}
+#starter-shop .court-order .starter-actions {align-self:center}
+#starter-shop .court-order .deployment-home-nav>.draft-plan {flex-grow:1.14}
+/* Line up all five settings even when only the loadout has a price. */
+@media(min-width:931px) and (min-height:601px) {
+  #starter-shop .court-order,#starter-shop .court-order .starter-content {align-items:start}
+  #starter-shop .court-order .deployment-home-nav,#starter-shop .court-order .starter-kit-choice {margin-top:6px;align-self:start}
+  #starter-shop .court-order .deployment-home-nav {align-items:start}
+  #starter-shop .court-order .starter-kit-choice .draft-price {font-size:clamp(15px,1.07vw,20px)}
+}
+@media(max-width:535px) and (max-height:710px) {
+  #starter-shop .court-cast {padding:clamp(62px,16dvh,112px) 0 8px;gap:3px}
+  #starter-shop .court-cast .hero-home-name {font-size:30px}
+  #starter-shop .court-cast #hero-home-ability {font-size:13px;line-height:1.15}
+  #starter-shop .court-cast .deployment-operator-choice {gap:1px}
+  #starter-shop .court-roster .draft-lineup button {height:52px}
+  #starter-shop .court-order {padding-block:6px;gap:5px}
+  #starter-shop .court-order .starter-content {padding-top:5px}
+  #starter-shop .court-order .starter-actions [data-starter-buy] {min-height:35px;font-size:14px}
+  #starter-shop .court-order {--order-type:15px;--order-pad:5px}
+  html[data-entry-default=solo] #starter-shop::before {background:linear-gradient(0deg,#081419 0%,#081419 60%,#081419dc 68%,transparent 83%)}
+}
+/* The roster must stay under the pointer when the next ability wraps. */
+#starter-shop .court-cast #hero-home-ability {min-height:2lh}
+@media(min-width:536px) and (max-height:430px) {
+  #starter-shop .court-cast .hero-home-copy {gap:1px}
+}
+@media(max-width:930px),(max-height:600px) {
+  #starter-shop .court-order .deployment-home-nav {align-items:start}
+}
+@media(min-width:536px) and (max-height:600px) and (orientation:landscape) {
+  html[data-entry-default=solo] #starter-shop::before {
+    background:linear-gradient(90deg,#061218fa 4%,#07141de6 33%,#07141dae 48%,transparent 64%),
+      linear-gradient(0deg,#061014 0%,#061014c7 16%,transparent 39%)
+  }
+  #starter-shop .court-roster .draft-lineup button i::before {height:clamp(82%,88cqw,145%);top:-4%}
+  #starter-shop .court-roster .draft-lineup button span {padding:12% 1px 4%}
+}
+@media(min-width:740px) and (max-height:480px) {
+  #starter-shop .court-roster .draft-lineup button {height:clamp(50px,16.5vh,76px)}
+}
+@media(min-width:536px) and (max-width:900px) and (orientation:portrait) and (min-height:960px) {
+  html[data-entry-default=solo] #starter-shop::before {background:linear-gradient(0deg,#081419 43%,#081419ed 50%,transparent 68%)}
+  #starter-shop .court-cast {width:min(80vw,660px);gap:3vh;padding-bottom:3vh}
+  #starter-shop .court-cast #hero-home-ability {font-size:19px;min-height:2lh}
+  #starter-shop .court-cast .deployment-change,#starter-shop .court-roster .draft-sides button {font-size:18px}
+  #starter-shop .court-roster .draft-lineup button {height:14vh;max-height:155px}
+}
+
+#starter-shop .court-order .deployment-home-nav>.opening-road {flex-grow:1.14;position:relative}
+#starter-shop .opening-road:has(.draft-plan[hidden]) {display:none}
+#starter-shop .opening-road .run-choice {
+  display:flex;align-items:center;gap:6px;padding:3px 2px 3px var(--order-pad);
+  border-left:1px solid var(--as-line);font:550 14px/1.2 var(--cond);color:#d5dfdd;
+  cursor:pointer;text-transform:none;letter-spacing:normal
+}
+#starter-shop .opening-road .run-choice:has(:checked) {color:var(--as-gold)}
+#starter-shop #run-at-horn {
+  appearance:none;position:static;opacity:1;width:16px;height:16px;flex:none;margin:0;cursor:pointer;
+  border:1px solid #d0b67d;background:#091519;border-radius:2px;display:grid;place-items:center
+}
+#starter-shop #run-at-horn:checked {background:var(--as-gold)}
+#starter-shop #run-at-horn:checked::after {
+  content:"";width:9px;height:5px;border:solid #101e24;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)
+}
+#starter-shop #run-at-horn:focus-visible {outline:2px solid white;outline-offset:2px}
+@media(forced-colors:active) {
+  #starter-shop #run-at-horn {appearance:auto}
+  #starter-shop #run-at-horn:checked::after {content:none}
+}
+@media(max-width:780px){
+  #starter-shop .opening-road .run-choice {font-size:12px;gap:3px;padding-left:4px}
+}
+
+/* The win condition stays with the draft. The chooser pages carry their own
+   instructions, so their original header and scroll area remain unchanged. */
+#starter-shop .draft-objective {
+  display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.2vw,24px);
+  min-width:0;color:var(--as-muted);font:450 clamp(13px,1vw,18px)/1.25 var(--text)
+}
+#starter-shop:has([data-chooser-page=home][hidden]) .draft-objective {display:none}
+#starter-shop .draft-objective [data-match-size] {
+  padding-right:clamp(10px,1.2vw,24px);border-right:1px solid #dab97555;
+  font:650 clamp(18px,1.55vw,30px)/1.6 var(--cond);letter-spacing:.05em;color:var(--as-gold)
+}
+#starter-shop .draft-objective strong {
+  display:block;margin-bottom:2px;color:var(--as-text);font:600 clamp(16px,1.28vw,23px)/1.14 var(--cond);letter-spacing:.01em
+}
+#starter-shop .court-order .starter-actions button[data-starter-free] {
+  padding-inline:1px;margin-top:0;font-family:var(--cond);font-size:clamp(15px,1.12vw,20px);text-wrap:balance
+}
+@media(max-width:1100px) {
+  #starter-shop .draft-objective {font:450 14px/1.12 var(--cond)}
+  #starter-shop .court-order .draft-price small {display:block}
+  #starter-shop .court-order .draft-price small::before {content:none}
+}
+@media(max-width:930px) {
+  #starter-shop:has([data-chooser-page=home]:not([hidden])) .starter-head .starter-nav button {justify-content:center;min-width:36px}
+  #starter-shop:has([data-chooser-page=home]:not([hidden])) .starter-head .starter-nav span {display:none}
+}
+@media(max-width:790px),(max-height:430px) {
+  #starter-shop .draft-objective [data-match-size] {display:none}
+  #starter-shop .draft-objective strong {font-size:15px;margin-bottom:1px}
+  #starter-shop .court-order .starter-actions button[data-starter-free] {font-size:13px}
+}
+@media(min-width:536px) and (max-width:690px) {
+  #starter-shop .starter-head .starter-brand {font-size:16px}
+  #starter-shop .starter-head .starter-nav {gap:4px}
+}
+@media(max-width:535px) {
+  #starter-shop:has([data-chooser-page=home]:not([hidden])) .starter-head {
+    flex-wrap:wrap;height:auto;gap:0;padding-bottom:9px
+  }
+  #starter-shop .draft-objective {order:3;width:100%;justify-content:start}
+  #starter-shop .court-order .draft-price small {display:inline}
+  #starter-shop .court-order .draft-price small::before {content:" · "}
+}
+
+/* A north-up sketch of the three opening routes. The selected road follows
+   the native radio. Hover previews another road without committing the call. */
+#starter-shop .court-order .lane-list {
+  width:min(380px,90vw);left:50%;right:auto;transform:translateX(-50%);
+  grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:4px 12px;
+  padding:16px;color:var(--as-text);background:linear-gradient(135deg,#172b30,#091419)
+}
+#starter-shop .court-order .lane-list strong {
+  grid-column:1/-1;color:var(--as-gold);padding:0 0 6px;
+  font:600 18px/1.1 var(--cond);letter-spacing:.04em
+}
+#starter-shop .court-order .lane-list label {
+  grid-column:2;gap:6px;min-height:40px;padding:5px 9px;justify-content:space-between;font:600 18px/1.1 var(--cond)
+}
+#starter-shop .court-order .lane-list small {color:var(--as-muted);font:450 14px/1.1 var(--cond)}
+#starter-shop .court-order .lane-list p {grid-column:1/-1;margin:7px 0 0;color:#d5dfdd;font:450 14px/1.32 var(--text)}
+#starter-shop .court-order .opening-map {
+  grid-area:2/1/5/2;width:100%;height:100%;min-height:0;align-self:center;
+  fill:none;stroke:none
+}
+html[data-deployment-team=dire] #starter-shop .opening-map>g use {transform:rotate(180deg)}
+/* Arrow-key input wins over a stationary mouse hovering another lane. */
+#starter-shop .lane-list:is(:has(:focus-visible),:not(:has(label:hover))):has([value="Top lane"]:checked) .road-top,
+#starter-shop .lane-list:is(:has(:focus-visible),:not(:has(label:hover))):has([value="Mid lane"]:checked) .road-mid,
+#starter-shop .lane-list:is(:has(:focus-visible),:not(:has(label:hover))):has([value="Bottom lane"]:checked) .road-bottom,
+#starter-shop .lane-list:not(:has(:focus-visible)):has(label:hover [value="Top lane"]) .road-top,
+#starter-shop .lane-list:not(:has(:focus-visible)):has(label:hover [value="Mid lane"]) .road-mid,
+#starter-shop .lane-list:not(:has(:focus-visible)):has(label:hover [value="Bottom lane"]) .road-bottom {
+  --road:var(--side);--arrow:1;--weight:5
+}
+#starter-shop .opening-map>g>path {stroke:var(--road,#839491);stroke-width:var(--weight,2)}
+#starter-shop .opening-map>g use {opacity:var(--arrow,0)}
+@media(max-width:930px),(max-height:600px) {
+  #starter-shop .court-order .lane-list {width:min(336px,90vw);padding:11px;gap:3px 9px;bottom:calc(100% + 4px)}
+  #starter-shop .court-order .lane-list label {min-height:33px;font-size:16px;padding:4px 6px}
+  #starter-shop .court-order .lane-list p {font:450 14px/1.18 var(--cond)}
+}
+@media(max-width:900px) and (orientation:portrait),(max-width:535px) {
+  #starter-shop .court-order .lane-list {right:0;left:auto;transform:none}
+}
+@media(min-width:536px) and (max-height:390px) {
+  #starter-shop .court-order .lane-list {grid-template-columns:110px 1fr;padding:8px;bottom:100%}
+  #starter-shop .court-order .lane-list strong {padding-bottom:2px}
+  #starter-shop .court-order .lane-list p {margin-top:3px}
+}
+/* At the edge of the compact breakpoints the goal can wrap to three
+   lines. Give it room without pushing the launch controls below the fold. */
+@media(min-width:536px) and (max-width:610px) and (max-height:430px) {
+  #starter-shop:has([data-chooser-page=home]:not([hidden])) .starter-head {height:50px}
+  #starter-shop .draft-objective {font-size:13px;line-height:1.05}
+}
+@media(max-width:535px) and (min-height:711px) and (max-height:820px) {
+  #starter-shop .court-cast {padding-top:20dvh}
+}
+@media(min-width:931px) and (min-height:601px) and (max-height:650px) {
+  #starter-shop .court-cast {gap:4vh;padding-block:3vh}
+}
+
+/* Two stages, one set of picks. The first page also keeps a compact hero
+   shortcut and the usual play order for returning players. */
+#starter-shop .draft-intro,
+#starter-shop:is([data-draft-step=side],[data-join-existing=true],[data-hero-assigned=true]) [data-draft-back] {display:none}
+#starter-shop .draft-roster-head [data-draft-back] {
+  padding:3px 6px 3px 0;min-height:0;line-height:0;border:0;background:none;color:var(--as-gold)
+}
+#starter-shop .draft-roster-head [data-draft-back]:hover {color:white}
+#starter-shop .draft-roster-head>strong {margin-right:auto}
+#starter-shop[data-draft-step=side] .court-cast {
+  --quick:clamp(55px,10.8dvh,115px);
+  --quick-pad:clamp(10px,2.3dvh,34px);
+  position:relative;isolation:isolate;display:grid;margin:0;padding:0;
+  grid-template: minmax(125px,1fr) auto / auto auto;
+  align-items:center;justify-content:center;gap:0 clamp(18px,2.2vw,46px);width:100%;
+  background:#081519
+}
+#starter-shop[data-draft-step=side] :is(.court-roster,.draft-roster-head) {display:contents}
+#starter-shop[data-draft-step=side] .draft-roster-head>strong,
+#starter-shop[data-draft-step=side] #hero-home-ability,
+#starter-shop[data-draft-step=side] .court-cast [data-starter-role]::after {display:none}
+#starter-shop[data-draft-step=side] .draft-intro {
+  position:absolute;z-index:1;inset:clamp(15px,3.1dvh,55px) 0 auto;
+  display:flex;align-items:center;flex-direction:column;gap:clamp(9px,1.7dvh,28px);
+  pointer-events:none
+}
+#starter-shop .draft-formats {
+  display:grid;grid-template-columns:1fr 1fr;pointer-events:auto;max-width:96vw;
+  background:#08151bf5;border:1px solid #ae987166;box-shadow:0 5px 28px #03090e77
+}
+#starter-shop .draft-formats button {
+  display:grid;grid-template:auto auto / auto 1fr;gap:3px .8em;align-items:center;
+  padding:clamp(8px,1.25vh,18px) clamp(21px,2.2vw,48px);text-align:left;letter-spacing:.01em;
+  background:none;border:1px solid transparent;color:#dce4e5;
+  font:600 clamp(17px,min(1.52vw,2.9vh),28px)/1.12 var(--cond);text-transform:none
+}
+#starter-shop .draft-formats .court-icon {grid-row:1/3;width:1.5em;height:1.5em;stroke-width:1.4}
+#starter-shop .draft-formats span {font-size:.83em;font-weight:500;color:#c6d5d6}
+#starter-shop .draft-formats button:hover {background:#c2dce415}
+#starter-shop .draft-formats [aria-pressed=true] {
+  background:linear-gradient(115deg,#5d4629,#352a1c);color:#ffe5ad;border-color:#edc37b;box-shadow:inset 0 -2px #f3ce8c
+}
+#starter-shop .draft-formats [aria-pressed=true] span {color:#f0d9b2}
+#starter-shop .draft-intro h2 {
+  display:flex;align-items:center;gap:1em;margin:0;text-shadow:0 2px 7px #000,0 0 14px #000;
+  font:600 clamp(15px,1.26vw,25px)/1.2 var(--cond);letter-spacing:.22em;text-transform:uppercase;color:#fff3d9
+}
+#starter-shop .draft-intro h2::before,#starter-shop .draft-intro h2::after {
+  content:"";width:clamp(36px,6vw,150px);height:1px;background:linear-gradient(90deg,transparent,#ffdb99)
+}
+#starter-shop .draft-intro h2::after {transform:scaleX(-1)}
+#starter-shop[data-draft-step=side] .draft-sides {
+  position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:0
+}
+#starter-shop[data-draft-step=side] .draft-sides button {
+  position:relative;isolation:isolate;overflow:hidden;margin:0;padding:0 0 calc(var(--quick) + var(--quick-pad)*3);
+  justify-content:flex-end;flex-direction:column;gap:.18em;
+  color:#fff4dd;background:#081519;border:0;text-shadow:0 2px 16px #0009;
+  font:700 clamp(29px,min(4.5vw,8.5dvh),106px)/1 var(--hero);text-transform:uppercase;letter-spacing:.07em
+}
+#starter-shop[data-draft-step=side] .draft-sides button::before,
+#starter-shop[data-draft-step=side] .draft-sides button::after {
+  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none
+}
+#starter-shop[data-draft-step=side] [data-team="0"]::before {
+  background:url('/assets/materials/draft/radiant-scout.webp') 80% 20% / cover;transform:scaleX(-1)
+}
+#starter-shop[data-draft-step=side] [data-team="1"]::before {
+  background:url('/assets/materials/draft/dire-warden.webp') 80% 20% / cover
+}
+#starter-shop[data-draft-step=side] .draft-sides button::after {
+  background:linear-gradient(180deg,#051014b3,transparent 29%,transparent 43%,#061218cb 74%,#081519 94%),
+    linear-gradient(90deg,transparent 55%,#06111687)
+}
+#starter-shop[data-draft-step=side] .draft-sides [data-team="1"]::after {transform:scaleX(-1)}
+#starter-shop[data-draft-step=side] .draft-sides button svg {
+  color:var(--ink);width:1em;filter:drop-shadow(0 2px 8px #0009)
+}
+#starter-shop[data-draft-step=side] .draft-sides button span {position:relative}
+#starter-shop[data-draft-step=side] .draft-sides [aria-pressed=true] span::after {
+  content:"";position:absolute;inset:calc(100% + .16em) 0 auto;height:2px;
+  background:linear-gradient(90deg,transparent,var(--ink),transparent)
+}
+#starter-shop[data-draft-step=side] .draft-sides [aria-pressed=true] span::before {
+  content:"";position:absolute;top:calc(100% + .16em + 1px);left:50%;width:.12em;height:.12em;
+  background:var(--ink);transform:translate(-50%,-50%) rotate(45deg)
+}
+#starter-shop[data-draft-step=side] .draft-sides button:hover,
+#starter-shop[data-draft-step=side] .draft-sides button:focus-visible {color:var(--ink)}
+#starter-shop[data-draft-step=side] .draft-sides button:focus-visible {outline-offset:-5px}
+#starter-shop[data-draft-step=side] .draft-sides button:is(:hover,:focus-visible)::before {filter:brightness(1.18) saturate(1.1)}
+#starter-shop[data-draft-step=side] .draft-sides::after {
+  content:"";pointer-events:none;position:absolute;left:50%;top:0;bottom:calc(var(--quick) + var(--quick-pad)*2);width:1px;
+  background:linear-gradient(transparent,#f5d1918f 38%,#f5d1918f 70%,transparent)
+}
+#starter-shop[data-draft-step=side] .court-cast .hero-home-heading {
+  grid-area:2/1;position:relative;z-index:1;justify-self:end;width:auto
+}
+#starter-shop[data-draft-step=side] .court-cast .deployment-operator-choice,
+#starter-shop[data-draft-step=side] .court-cast #hero-home-identity {gap:3px;width:auto}
+#starter-shop[data-draft-step=side] .court-cast .hero-home-name {font-size:clamp(23px,3.8dvh,49px)}
+#starter-shop[data-draft-step=side] .court-cast [data-starter-role] {
+  font-size:clamp(13px,1.12vw,21px);letter-spacing:.12em;gap:.45em
+}
+#starter-shop[data-draft-step=side] .court-cast .deployment-change {
+  padding:1px 0;font:550 clamp(13px,1.1vw,20px)/1.2 var(--cond);gap:.4em
+}
+#starter-shop[data-draft-step=side] .court-roster .draft-lineup {
+  grid-area:2/2;position:relative;margin:var(--quick-pad) 0;width:min(calc(5.5 * var(--quick)),55vw)
+}
+#starter-shop[data-draft-step=side] .court-roster .draft-lineup button {height:var(--quick)}
+@media(max-height:550px) and (min-width:536px) {
+  #starter-shop[data-draft-step=side] .court-cast {--quick:clamp(42px,12dvh,65px);--quick-pad:1.6dvh}
+  #starter-shop[data-draft-step=side] .draft-intro {top:2dvh;gap:1.5dvh}
+  #starter-shop .draft-formats button {font-size:15px;gap:1px 9px;padding:5px 15px}
+  #starter-shop .draft-intro h2 {font-size:13px}
+  #starter-shop[data-draft-step=side] .draft-sides button {font-size:clamp(21px,6dvh,34px);flex-direction:row;align-items:flex-end;justify-content:center}
+  #starter-shop[data-draft-step=side] .court-cast .hero-home-name {display:none}
+  #starter-shop[data-draft-step=side] .court-roster .draft-lineup {width:min(58vw,330px)}
+}
+@media(max-width:535px) {
+  #starter-shop[data-draft-step=side] .court-cast {
+    --quick:clamp(50px,8.6dvh,77px);--quick-pad:1.6dvh;grid-template: minmax(140px,1fr) auto auto / 1fr
+  }
+  #starter-shop[data-draft-step=side] .draft-intro {top:2dvh;gap:1.6dvh}
+  #starter-shop .draft-formats button {font-size:16px;gap:3px 7px;padding:8px 12px}
+  #starter-shop .draft-formats button .court-icon {width:1.16em}
+  #starter-shop[data-draft-step=side] .draft-sides button {font-size:6.2vw;padding-bottom:calc(var(--quick) + var(--quick-pad)*3 + 24px)}
+  #starter-shop[data-draft-step=side] .court-cast .hero-home-heading {grid-area:2/1;justify-self:center}
+  #starter-shop[data-draft-step=side] .court-cast .deployment-operator-choice {flex-direction:row;align-items:center;gap:14px}
+  #starter-shop[data-draft-step=side] .court-cast .hero-home-name {display:none}
+  #starter-shop[data-draft-step=side] .court-roster .draft-lineup {grid-area:3/1;justify-self:center;width:calc(100% - 2 * var(--edge))}
+  #starter-shop[data-draft-step=side] .draft-sides::after {bottom:calc(var(--quick) + var(--quick-pad)*2 + 28px)}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #starter-shop[data-draft-step=side] .draft-sides button::before {transition:filter .18s}
+}
+
+/* The atlas intentionally fills each tile past its edges. Clip only the
+   painting, leaving the localized role label and focus ring independent. */
+#starter-shop .court-roster .draft-lineup button i {overflow:clip}
+@media(min-width:536px) and (max-width:610px) and (max-height:430px) {
+  #starter-shop .court-cast {min-width:292px}
+}
+@media(min-width:536px) and (max-height:349px) {
+  #starter-shop .court-order {--order-type:14px;--order-pad:6px}
+  #starter-shop .court-order .deployment-home-nav>button {padding-block:3px}
+  #starter-shop .court-cast #hero-home-identity {flex-direction:row;align-items:center;gap:10px}
+  #starter-shop .court-cast [data-starter-role]::after {display:none}
+  #starter-shop .court-cast .hero-home-name {font-size:24px}
+  #starter-shop .court-cast .deployment-change {padding-block:1px}
+  #starter-shop .court-roster .draft-lineup button {height:43px}
+  #starter-shop .court-order .lane-list {padding:6px 9px;gap:2px 8px}
+  #starter-shop .court-order .lane-list label {min-height:27px;padding:3px 6px}
+  #starter-shop .court-order .lane-list p {margin-top:1px;font-size:13px}
+}

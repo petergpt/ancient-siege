@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071119">
+<title>Rush of Battle · Ancient Siege</title>
+<meta name="description" content="Watch 60 seconds of Ancient Siege at 1080p60. Switch from a fight above the river to the same push in first person.">
+<meta property="og:title" content="Ancient Siege · Rush of Battle">
+<meta property="og:description" content="One minute of Ancient Siege gameplay. Watch the river clash, the tower push and the final shot.">
+<meta property="og:image" content="https://petergpt.github.io/ancient-siege/media/cover.jpg">
+<meta property="og:type" content="video.other">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="media/siege-mark.svg">
+<style>
+@font-face{font-family:Cinzel;src:url(media/cinzel800.woff2) format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:Instrument;src:url(media/instrumentsans500.woff2) format('woff2');font-weight:500;font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--gold:#f9d491;--cream:#fff7e6;--muted:#a3b9c1}
+body{margin:0;color:var(--cream);background:radial-gradient(ellipse at 28% 24%,#10323977,transparent 60%),radial-gradient(ellipse at 85% 55%,#39142252,transparent 54%),#050e15;font:500 16px/1.4 Instrument,system-ui,sans-serif;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:clamp(14px,3vw,40px)}
+main{width:min(100%,1300px,max(520px,calc((100svh - 220px)*16/9)));min-width:0}
+header,footer,nav,.brand,a,button,.cut{display:flex;align-items:center}
+header,footer{justify-content:space-between;gap:18px}
+header{margin-bottom:21px}
+a,button{color:inherit;text-decoration:none;gap:9px;font:inherit}
+button{border:none;background:none;cursor:pointer;padding:0}
+a:focus-visible,button:focus-visible,video:focus-visible{outline:3px solid #83fbdd;outline-offset:4px}
+svg{width:19px;height:19px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand{gap:12px;font:800 clamp(18px,2vw,26px)/1 Cinzel,Georgia,serif;letter-spacing:.02em}
+.brand img{width:34px}
+nav{gap:26px;color:#d2e1e3;font-size:15px}
+nav a:hover,.jump:hover{color:var(--gold)}
+.playgame{color:#85edd6}
+.screen{position:relative;background:#010508;aspect-ratio:16/9;box-shadow:0 28px 80px #01050999,0 0 0 1px #d7ba833d;border-radius:7px;overflow:hidden}
+video{display:block;width:100%;height:100%;object-fit:contain}
+.screen button{position:absolute;inset:0;display:grid;place-items:center;align-items:start;width:100%;height:100%;padding-top:14%;background:linear-gradient(180deg,#01121b19,transparent 57%)}
+.screen button:focus-visible{outline-offset:-5px}
+#start span{display:grid;place-items:center;width:clamp(54px,7.6vw,84px);aspect-ratio:1;background:#06131dde;border:2px solid #ffe3a2;border-radius:100%;box-shadow:0 0 0 6px #0a111c58,0 8px 26px #0009;transition:transform .18s,color .18s;color:#ffe0a3}
+#start svg{width:39%;height:39%;fill:currentColor;stroke-width:1;transform:translateX(6%)}
+#start:hover span{transform:scale(1.07);color:white}
+footer{margin-top:22px;gap:20px}
+h1{margin:0 0 4px;font:800 clamp(19px,2vw,27px)/1.2 Cinzel,Georgia,serif}
+.meta{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:14px}
+.meta i{width:3px;height:3px;background:var(--gold);transform:rotate(45deg)}
+.cut{gap:23px;font-size:15px}
+.jump{color:#c3dbdb;min-height:44px}
+.download{background:linear-gradient(112deg,#ffe6ae,#edc37c);border-radius:5px;color:#171817;padding:13px 18px;border:1px solid #ffeac3;justify-content:center}
+.download:hover{filter:brightness(1.09)}
+.download small{font-size:13px;opacity:.76}
+#notice{color:var(--muted);margin-top:20px}
+#notice a{display:inline;color:var(--gold);text-decoration:underline}
+@media(max-width:800px){body{padding:18px}header{margin-bottom:15px}nav{gap:16px;font-size:14px}.brand{gap:7px}.brand img{width:26px}footer{flex-wrap:wrap;margin-top:17px;gap:13px}.cut{justify-content:space-between;width:100%;gap:12px}.download{padding:12px;font-size:14px}.jump{font-size:14px}}
+@media(max-width:550px){body{padding:14px}header{gap:8px}.brand{font-size:16px}nav{gap:14px;font-size:13px}nav svg{width:15px}.playgame{gap:3px}.brand img{width:22px}.source svg{display:none}.cut{flex-wrap:wrap}.download{flex:1;white-space:nowrap}.download small{display:none}.jump{gap:5px}.meta{font-size:13px}#start span{width:49px}.screen button{padding-top:11%}}
+@media(max-height:530px) and (orientation:landscape){body{padding:9px}main{width:min(100%,calc((100svh - 20px)*16/9))}header{display:none}body{display:block}main{margin:auto}footer{margin-bottom:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><img width="34" alt="" src="media/siege-mark.svg">Ancient Siege</div>
+    <nav aria-label="Project">
+      <a class="source" href="https://github.com/petergpt/ancient-siege"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6-5 6 5 6m12-12 5 6-5 6M14 3l-4 18"/></svg>GitHub</a>
+      <a class="playgame" href="https://ancient-siege-playtest.petergostev.chatgpt.site">Play game<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    </nav>
+  </header>
+  <div class="screen">
+    <video controls playsinline preload="metadata" poster="media/cover.jpg" aria-label="Rush of Battle, a 60-second Ancient Siege gameplay film" width="1920" height="1080">
+      <source src="media/ancient-siege.mp4" type="video/mp4">
+      <track kind="captions" label="English" srclang="en" src="media/english.vtt">
+      <a href="media/ancient-siege.mp4">Open the trailer</a>
+    </video>
+    <button type="button" hidden id="start" aria-label="Play Rush of Battle"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2v20l16-10z"/></svg></span></button>
+  </div>
+  <footer>
+    <div><h1>Rush of Battle</h1><div class="meta">Gameplay trailer <i></i> 1 min <i></i> 1080p60</div></div>
+    <div class="cut">
+      <button class="jump" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 6-10 6L2 9zM2 14l10 6 10-6"/></svg>Overhead · 0:15</button>
+      <a class="download" href="https://github.com/petergpt/ancient-siege/releases/download/v0.1.0/Ancient-Siege-Master-1080p60.mp4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>Download master <small>255 MB</small></a>
+    </div>
+  </footer>
+  <p id="notice" role="status" hidden>Having trouble playing? <a href="media/ancient-siege.mp4">Open the MP4 directly</a> or <a href="https://github.com/petergpt/ancient-siege/releases/download/v0.1.0/Ancient-Siege-Highlights-720p60.mp4">download the 23 MB copy</a>.</p>
+</main>
+<script>
+const video=document.querySelector('video'), start=document.getElementById('start')
+const jump=document.querySelector('.jump'), notice=document.getElementById('notice')
+video.controls=false
+start.hidden=jump.hidden=false
+function reveal(){
+  video.controls=true
+  start.hidden=true
+}
+function fallback(){
+  reveal()
+  notice.hidden=false
+}
+function play(from){
+  reveal()
+  try{
+    if(from!==undefined)video.currentTime=from
+    video.play().catch(fallback)
+  }catch{fallback()}
+}
+start.addEventListener('click',()=>play(0))
+jump.addEventListener('click',()=>play(15.44))
+video.addEventListener('play',()=>{reveal();notice.hidden=true})
+video.addEventListener('ended',()=>{video.controls=false;start.hidden=false;start.setAttribute('aria-label','Replay Rush of Battle')})
+video.addEventListener('error',fallback)
+if(video.error)fallback()
+</script>
+</body>
+</html>

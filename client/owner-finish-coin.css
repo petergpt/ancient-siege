@@ -1,0 +1,78 @@
+/* The personal receipt owns both the amount and the life of its coin. */
+#hud[data-receipt-stage=on] #lane-income[data-state=earned]:has(.owner-finish-coin)::before {
+  content: none;
+}
+
+#hud[data-receipt-stage=on] .hud-bottom.right #lane-income[data-state=earned]:has([data-earning=finish]):not([hidden]) {
+  --finish-coin-size: clamp(30px, 2.35em, 40px);
+  padding: .32em .60em .34em .42em;
+  border-inline-start: 3px solid #ffcf64;
+  border-radius: 3px;
+  background: linear-gradient(105deg, #49351c, #211c15 80%);
+  box-shadow: inset 0 0 0 1px #e5b35665;
+}
+
+#lane-income [data-earning=finish]:has(> .owner-finish-coin) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: var(--finish-coin-size) minmax(0,1fr);
+  align-items: center;
+  column-gap: .44em;
+  line-height: 1.08;
+}
+
+#lane-income [data-earning=finish] > .owner-finish-coin {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  inline-size: var(--finish-coin-size);
+  aspect-ratio: 1;
+  background: url("../assets/owner-finish-coin.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+
+#lane-income .owner-finish-coin + span {
+  grid-column: 2;
+  color: #f8e5be;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+
+#hud #lane-income [data-earning=finish] > strong {
+  grid-column: 2;
+  color: #fff2b5;
+  font-size: clamp(17px, 1.5em, 24px);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+#lane-income [data-earning=finish][data-witnessed] > .owner-finish-coin {
+  filter: drop-shadow(0 0 3px #f4ad398c);
+}
+
+/* Shares retain their quieter team symbol when they appear on their own. */
+#hud[data-receipt-stage=on] #lane-income[data-state=earned]:has([data-earning=share]):not(:has(.owner-finish-coin))::before {
+  background-position: 100% center;
+  opacity: .8;
+}
+
+#lane-income:has(.owner-finish-coin) [data-earning=share] {
+  grid-column: 1 / -1;
+  padding-inline-start: calc(var(--finish-coin-size) + .44em);
+  white-space: normal;
+}
+
+/* The receipt stays at the wallet. A previously shown world pixel can send a
+   single decorative coin to it beneath the passive HUD. */
+.witnessed-finish-coin {
+  position: fixed;
+  pointer-events: none;
+  background: url("../assets/owner-finish-coin.svg") center / contain no-repeat;
+}
+
+#lane-income .owner-finish-coin[data-witnessed] {
+  filter: brightness(1.3) drop-shadow(0 0 4px #ffcf56);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .witnessed-finish-coin { display: none; }
+}

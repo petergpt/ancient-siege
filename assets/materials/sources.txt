@@ -1,0 +1,23 @@
+Surface photographs from Poly Haven (CC0), resized to 512 px and luminance-normalized for world-space material tint.
+
+understory.webp — brown_mud_leaves_01
+https://polyhaven.com/a/brown_mud_leaves_01
+Original diffuse: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_diff_1k.jpg
+Original MD5: 5340848384f9bb19bfa6e7ac459683d7
+
+trail.webp — forest_floor
+https://polyhaven.com/a/forest_floor
+Original diffuse: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/forest_floor/forest_floor_diff_1k.jpg
+Original MD5: d67f308e4b8be6a65989e8dc76ec40fe
+
+masonry.webp — medieval_blocks_05
+https://polyhaven.com/a/medieval_blocks_05
+Original diffuse: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_05/medieval_blocks_05_diff_1k.jpg
+Original MD5: 7fc360bf68834292488994c0b67a4fcc
+
+bark.webp — bark_willow
+https://polyhaven.com/a/bark_willow
+Original diffuse: https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_willow/bark_willow_diff_1k.jpg
+Original MD5: 792d4f8467fe360092eee335ee60b698
+
+surface-detail.webp — single RGB texture for the CPU rasterizer. Red uses forest_floor, green uses medieval_blocks_05 and blue uses bark_willow from the three source photographs above.

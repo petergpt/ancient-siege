@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Watch match · Ancient Siege</title>
+    <link rel="icon" href="/assets/siege-mark.svg" />
+    <link rel="stylesheet" href="/client/style.css" />
+    <link rel="stylesheet" href="/client/identity.css" />
+    <link rel="stylesheet" href="/client/observer.css" />
+    <script type="importmap">
+      { "imports": { "three": "/vendor/three.module.js" } }
+    </script>
+  </head>
+  <body class="observer">
+    <header class="obs-mast">
+      <span class="brand"><img src="/assets/siege-mark.svg" alt="" />Ancient Siege</span>
+      <a href="/"><span aria-hidden="true">← </span><span data-observer-es="Volver al juego">Back to game</span></a>
+    </header>
+    <main>
+      <form id="observe-join" class="obs-join">
+        <div class="obs-kicker" data-observer-es="Acceso de espectador">Spectator access</div>
+        <h1 data-observer-es="Ver partida">Watch match</h1>
+        <p data-observer-es="Sigue a ambos equipos en el mapa o en primera persona, con 30 segundos de retraso.">Follow both teams on the map or in first person, with a 30-second delay.</p>
+        <label><span data-observer-es="Código de sala">Room code</span>
+          <input id="observe-room" maxlength="12" required autocomplete="off" spellcheck="false" />
+        </label>
+        <label><span data-observer-es="Clave de observador">Observer key</span>
+          <input id="observe-key" type="password" required autocomplete="off" aria-describedby="obs-help"/>
+        </label>
+        <small id="obs-help" data-observer-es="Pide la clave a quien organiza la partida.">Ask the event organizer for this key.</small>
+        <button class="primary"><span data-observer-es="Ver partida">Watch match</span><span aria-hidden="true">→</span></button>
+        <p id="observe-notice" role="status"></p>
+      </form>
+      <section id="observe-live" hidden>
+        <header class="obs-bar">
+          <strong id="obs-clock">0:00</strong>
+          <div class="obs-meta">
+            <div id="obs-phase"></div>
+            <span id="obs-match"></span>
+          </div>
+          <div class="obs-controls">
+            <button id="obs-map" class="secondary" data-observer-es="Mapa de líneas" aria-pressed="true">Lane overview</button>
+            <button id="obs-now" class="secondary" data-observer-es="Volver a la emisión" hidden>Return to delayed feed</button>
+            <button id="obs-disconnect" class="secondary" data-observer-es="Salir">Leave</button>
+          </div>
+        </header>
+        <div class="obs-content">
+          <div class="obs-screen">
+            <div class="obs-stage">
+              <canvas id="obs-world" hidden aria-label="First-person view of followed operator" data-label-es="Vista del agente en primera persona"></canvas>
+              <canvas id="obs-overhead" hidden aria-label="Delayed tactical map" data-label-es="Mapa táctico en diferido"></canvas>
+              <div id="obs-message" role="status"></div>
+            </div>
+            <div id="obs-bottom"></div>
+          </div>
+          <aside class="obs-sidebar">
+            <h2 data-observer-es="Seguir a un agente">Follow operator</h2>
+            <div id="obs-roster"></div>
+            <h2 data-observer-es="Repeticiones de bajas">Kill replay</h2>
+            <div id="obs-kills"></div>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/client/observer.js"></script>
+  </body>
+</html>

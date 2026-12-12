@@ -1,0 +1,378 @@
+/* The map and its order rail share one coordinate frame. The rail can scroll
+   independently so a lane or response preview stays over the actual post. */
+#modal:has(.tactical-board) {padding:12px;background:#05090dc4}
+#modal .modalbox:has(.tactical-board) {
+  --map-height:calc(100dvh - 205px);
+  --map-size:min(690px,var(--map-height),calc(100vw - 472px));
+  --rail:392px;
+  --gap:24px;
+  --pad:16px;
+  --brass:#e2be81;
+  --rad:#71debf;
+  --dire:#ff9074;
+  --rule:#c6cfd52d;
+  width:min(100%,calc(var(--map-size) + var(--rail) + var(--gap) + 2 * var(--pad) + 2px));
+  max-height:calc(100dvh - 24px);
+  padding:var(--pad);
+  color:#f2ebdc;
+  background:linear-gradient(117deg,#14212a,#101820 54%,#0d141d);
+  border:1px solid #88775a;
+  border-top:2px solid var(--brass);
+  box-shadow:0 18px 70px #02070be6;
+  scrollbar-color:#756850 #121b22;
+}
+#modal .modalbox:has(.tactical-board) .modal-head {
+  position:static;background:none;
+  margin:0 0 7px;padding:0 0 6px;
+  border-bottom:1px solid var(--rule);
+}
+#modal .modalbox:has(.tactical-board) #panel-tag {display:none}
+#modal .modalbox:has(.tactical-board) #panel-title {
+  font:700 clamp(23px,2.2vw,31px)/1.12 var(--hero);
+  color:#f6e8ce;letter-spacing:.035em;margin:0;
+}
+#modal .modalbox:has(.tactical-board) .keyicon {width:34px;height:34px}
+#map-life {
+  margin-left:auto;font:650 17px/1.12 var(--cond);font-variant-numeric:tabular-nums;
+  color:#d1e1dc;white-space:nowrap;
+}
+#map-life[data-state="hurt"] {color:#ff9074}
+#map-life:is([data-state="down"],[data-state="return"]) {
+  padding:.27em .52em;color:#ffe09b;background:#3c3120;box-shadow:inset 3px 0 currentColor;
+}
+#map-life[data-state="return"] {color:#98f6db;background:#173632}
+@media(max-width:440px) {
+  #modal .modalbox:has(#map-life:not([hidden])) #panel-title {font-size:clamp(15px,4.85vw,21px)}
+  #map-life {font-size:clamp(12px,3.7vw,16px)}
+  #modal .modalbox #map-life:not([hidden]) + .keyicon {margin-left:6px;flex-shrink:0}
+}
+#modal .tactical-board {
+  --ally:var(--rad);
+  --rival:var(--dire);
+  --unit:clamp(15px,calc(17px * var(--map-scale,1)),20px);
+  display:grid;grid-template-columns:var(--map-size) minmax(0,1fr);
+  gap:var(--gap);align-items:start;
+  font:600 var(--unit)/1.24 var(--cond);
+  font-variant-numeric:tabular-nums;
+  text-align:left;
+}
+#modal .tactical-board[data-team="1"] {--ally:var(--dire);--rival:var(--rad)}
+#modal .map-atlas {min-width:0}
+#modal .map-atlas .legend {
+  display:flex;align-items:center;justify-content:flex-start;gap:4px 16px;
+  color:#f6e8ce;font:600 1.02em/1.25 var(--cond);margin:0 0 .45em;
+}
+#modal .map-atlas .legend>span:first-child {margin-right:auto;overflow-wrap:anywhere}
+#modal .map-atlas .rad-legend {color:var(--rad)}
+#modal .map-atlas .dire-legend {color:var(--dire)}
+#modal .map-atlas :is(.rad-legend,.dire-legend)::before {
+  display:inline-block;content:"";width:.44em;height:.44em;
+  background:currentColor;margin-right:.45em;transform:rotate(45deg);vertical-align:.12em;
+}
+#map-time:not(:empty) {border-inline-start:1px solid var(--rule);padding-left:1em;color:var(--brass)}
+/* Keep the map under the pointer as the legend switches between the player's
+   location, victim view and a teammate's name. Leave the timer fully visible. */
+#modal .modalbox:has(#map-life:not([hidden])) .legend {
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;white-space:nowrap;
+}
+#modal .modalbox:has(#map-life:not([hidden])) .legend>span:first-child {
+  overflow:hidden;text-overflow:ellipsis;margin-right:0;
+}
+@media(min-width:626px) {
+  /* Leave room for the header and modal padding. A squad reply disappearing
+     on death must not recenter the map or the order targets. */
+  #modal .modalbox:has(#map-life:not([hidden])) .tactical-side {
+    height:min(calc(var(--map-size) + 78px),calc(100dvh - 83px));
+  }
+}
+@media(max-width:955px),(max-height:640px) {
+  #modal .modalbox:has(#map-life:not([hidden])) .legend {font-size:.94em;gap:6px}
+  #modal .modalbox:has(#map-life:not([hidden])) #map-time {padding-left:.55em}
+}
+.map-surface {position:relative;box-shadow:0 0 0 1px #927b55,0 6px 18px #02070a88}
+.map-surface::after {
+  content:"";position:absolute;inset:-2px;pointer-events:none;
+  --edge:linear-gradient(#e4c28a 0 0);
+  background:var(--edge) top left,var(--edge) top right,var(--edge) bottom left,var(--edge) bottom right,
+    var(--edge) top left,var(--edge) top right,var(--edge) bottom left,var(--edge) bottom right;
+  background-size:21px 2px,21px 2px,21px 2px,21px 2px,2px 21px,2px 21px,2px 21px,2px 21px;
+  background-repeat:no-repeat;
+}
+#modal .tactical-board .tactical-map {display:block;width:100%;height:auto;margin:0;border:0}
+#map-post-preview {
+  position:absolute;width:clamp(24px,7%,54px);aspect-ratio:1;transform:translate(-50%,-50%);
+  border:2px solid #ffdf8e;border-radius:50%;pointer-events:none;
+  box-shadow:0 0 0 2px #151814,inset 0 0 0 1px #151814,0 0 16px #efbe69ad;
+}
+#map-post-preview::before {
+  content:"";position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+  border:5px solid transparent;border-top:8px solid #ffe19c;filter:drop-shadow(0 1px 2px #000);
+}
+#map-command-preview {
+  margin-top:.45em;min-height:2.75em;color:#bdcbd4;
+  font:500 .85em/1.38 var(--text);text-align:center;text-wrap:pretty;
+}
+#map-command-preview[data-located] {color:#ffe0a6}
+#map-link:not(:empty) {margin-top:.75em;min-height:2.4em;color:#ffdb9d;text-align:center}
+#map-link:not(:empty)+#map-command-preview {display:none}
+#map-orders button[aria-disabled=true] {cursor:wait;opacity:.58}
+#map-orders[inert] button {opacity:.58}
+#modal .tactical-side {
+  max-height:calc(var(--map-size) + 76px);min-width:0;overflow-y:auto;
+  scrollbar-color:#71644d #141e26;scrollbar-width:thin;
+  padding:2px 8px 3px 3px;
+}
+#map-orders,.lane-command,#siege-orders {min-width:0;margin:0}
+#map-orders .map-orders-heading,.answer-heading {display:flex;align-items:center;gap:.5em;flex-wrap:wrap}
+#map-orders .map-orders-heading {margin:0 0 .55em;min-height:1.35em}
+#map-orders h3,#siege-orders h4 {
+  font:700 1.09em/1.22 var(--hero);color:#f1dbb3;
+  letter-spacing:.014em;margin:0;text-transform:none;
+}
+#map-orders button,#modal .map-tools .panel-actions button {
+  min-width:0;min-height:2.38em;padding:.43em .6em;margin:0;
+  border:1px solid #76838b62;border-radius:2px;box-shadow:none;
+  background:#1c2a35;color:#edf2f3;
+  font:700 1.05em/1.1 var(--cond);
+  text-align:center;text-transform:none;letter-spacing:.01em;
+  white-space:normal;overflow-wrap:anywhere;
+}
+#map-orders button[data-siege-jump] {
+  margin-inline-start:auto;color:#ffdfa2;background:#2b271e;border-color:#947949;
+  min-height:2em;padding:.3em .7em;font-size:.95em;
+}
+#map-orders button[data-siege-jump][data-urgent] {color:#ffc0a4;border-color:var(--rival)}
+#map-orders .lane-options {
+  display:grid;grid-template-columns:minmax(0,.95fr) repeat(2,minmax(0,1fr));
+  gap:.36em;align-items:stretch;padding:.42em 0;border-top:1px solid var(--rule);
+}
+#map-orders .lane-name {
+  display:grid;align-content:center;align-items:center;grid-template-columns:auto minmax(0,1fr);
+  gap:.38em .18em;margin-inline-end:.25em;
+}
+#map-orders .lane-name svg {width:1.28em;height:1.28em;color:var(--brass)}
+#map-orders .lane-name strong {font:700 1.13em/1.15 var(--cond);color:#f2e5ce}
+#map-orders .lane-options:has([data-breached]) .lane-name svg {color:#ff997e}
+#map-orders .lane-options:has([data-breached]) .lane-meter::before {
+  content:"×";position:absolute;right:-.24em;top:50%;transform:translateY(-50%);z-index:2;
+  color:#ffb095;background:#151e25;font:700 1.05em/1 var(--cond);
+}
+#modal .tactical-board[data-team="0"] .lane-options:has([data-breached]) .lane-meter::before {left:-.24em;right:auto}
+#map-orders .lane-meter {
+  grid-column:1/-1;position:relative;display:block;height:4px;margin:.12em .2em;
+  background:linear-gradient(to right,var(--rad) var(--front),var(--dire) var(--front));
+}
+#map-orders .lane-meter::after {content:"";position:absolute;left:var(--front);top:-2px;width:1px;height:8px;background:#fee9b2}
+#map-orders .lane-meter i {
+  position:absolute;top:50%;width:8px;height:8px;border:2px solid #fff;
+  background:#1c7f69;transform:translate(-50%,-50%) rotate(45deg);z-index:1;box-shadow:0 0 0 1px #101a27;
+}
+#map-orders .lane-meter i+i {background:#b44433}
+#map-orders .lane-options:not([data-split]) [data-lane-order] {grid-column:2/4}
+#map-orders .lane-options button {display:grid;justify-items:center;align-content:center;gap:.16em;min-height:3.35em;padding:.33em .15em}
+#map-orders .lane-options button small,.siege-answer button small {font:500 .89em/1.1 var(--cond);color:#c3d2db;font-variant-numeric:tabular-nums}
+#map-orders .lane-options button b {font:700 .8em/1.1 var(--cond);letter-spacing:.07em;text-transform:uppercase}
+#map-orders .lane-options button :is(b,small):empty {display:none}
+#map-orders .lane-options button[data-damaged] {
+  background-image:linear-gradient(to right,currentColor var(--health),#0005 var(--health));
+  background-position:bottom center;background-size:100% 3px;background-repeat:no-repeat;
+}
+#map-orders button[data-open] {background:#193832;border-color:#529e85;color:#9af0cf}
+#map-orders button[data-incoming] {background:#3c3120;border-color:#bb904e;color:#ffcf7d}
+#map-orders button[data-threat] {background:#412922;border-color:#cb7252;color:#ffae90}
+#map-orders button[data-active] {box-shadow:inset 3px 0 var(--brass);border-color:var(--brass);background:#333127;color:#ffe2a2}
+#map-orders .lane-options button[data-active] .lane-call::before,#map-orders .siege-answer button[data-active] span::before {content:"✓ ";color:var(--brass)}
+#map-orders button[data-ping="Group up"] {display:flex;align-items:center;justify-content:center;gap:.5em;width:100%;margin-top:.22em}
+#map-orders button[data-ping="Group up"] svg {width:1.15em;height:1.15em;color:var(--brass)}
+#siege-orders :is(.siege-clock,time) {margin-inline-start:auto;font-weight:650;font-variant-numeric:tabular-nums;color:#ffe1a3}
+#siege-orders #siege-intent,#siege-orders [data-answer-note] {
+  display:block;margin:.62em 0;color:#c7d1d6;font:500 .87em/1.4 var(--text);text-wrap:pretty;
+}
+#siege-orders .siege-dispatch {display:grid;white-space:pre-line;gap:.25em;margin-bottom:.7em;font-weight:700}
+#siege-orders .siege-dispatch span:empty {display:none}
+#siege-orders [data-siege-ours] {color:var(--ally)}
+#siege-orders [data-siege-rival] {color:var(--rival)}
+#siege-orders :is(.siege-options,.siege-source,.siege-answer>div:not(.answer-heading)) {display:flex;gap:.32em;margin-top:.48em}
+#siege-orders button {flex:1 1 0;padding-inline:.3em}
+#siege-orders button[aria-pressed=true],#siege-orders button[data-siege-from] {
+  color:#221c15;background:linear-gradient(#efce92,#c6a365);border-color:#edcf97;
+}
+#siege-orders .siege-answer {margin:0 0 1em;padding:0 0 .35em;border-bottom:1px solid var(--rule)}
+#siege-orders .answer-heading strong {font:700 1.22em/1.1 var(--cond);color:#f9ece0}
+#siege-orders .siege-answer button small {display:block;margin-top:.24em}
+#siege-orders .siege-answer button:not([data-active]) {border-color:#73958e}
+#map-orders button:is(:hover,:focus-visible,[data-hover]),#modal .map-tools .panel-actions button:hover {
+  outline:1px solid #e0b974;outline-offset:1px;filter:brightness(1.19);
+}
+#modal .tactical-board :is(button,summary,select):focus-visible {outline:2px solid #ffe2a5;outline-offset:1px}
+#modal .map-tools {display:grid;gap:.46em;margin-top:1em;padding-top:.85em;border-top:1px solid var(--rule)}
+#modal .map-tools .panel-actions {display:flex;gap:6px;margin:0}
+#modal .map-tools .panel-actions button {flex:1;color:#efdbb5;background:#151e26}
+#modal .tactical-side .recovery-route {display:grid;grid-template-columns:minmax(0,1fr);gap:.36em;min-width:0;margin:0;padding:.35em 0 0;border:0}
+#modal .tactical-side .recovery-route>span {font:700 .92em/1 var(--cond);color:var(--brass);letter-spacing:.1em;text-transform:uppercase}
+#modal .tactical-side select {width:100%;min-width:0;box-sizing:border-box;font:600 1em/1.2 var(--cond);padding:.48em;color:#eef2f5;background:#151e26;border-color:#45505f}
+#modal .tactical-side .copy,#modal .tactical-side .map-lesson {font:500 .86em/1.4 var(--text);text-align:left;margin:0}
+#modal .tactical-side .map-roshan {font-size:1em;padding:0;text-align:left;color:#d5bbec;background:transparent}
+.tactical-side .map-key {margin:.24em 0;color:#bdc9d3}
+.tactical-side .map-key summary {cursor:pointer}
+.tactical-side .map-supply-guide {display:grid;gap:.4em;color:#c6d3de;font-size:.95em;padding:.58em 0 0}
+.tactical-side .map-supply-guide b {display:inline-block;min-width:15px;margin-right:4px;color:#ffdd8e}
+#siege-recap:not([hidden]) {display:grid;gap:.23em;margin-top:1em;padding:.7em .8em;background:#152630;border-left:2px solid var(--brass);color:#e6e9e8}
+#siege-at,#siege-recap strong {color:#efd199;font-weight:650}
+#siege-recap strong:not(:first-child) {margin-top:.45em}
+#siege-recap em {color:#c1e2ec;font-style:normal;line-height:1.3}
+@media(min-width:1190px) {
+  #modal .modalbox:has(#map-orders:not([hidden]) #siege-orders:not([hidden])) {
+    --rail:650px;--map-size:min(690px,var(--map-height),calc(100vw - 716px));
+  }
+  /* Both columns start at the top. A bell or hire window only changes
+     the right column. The main six order targets stay under the pointer. */
+  #modal .tactical-side:has(#map-orders:not([hidden]) #siege-orders:not([hidden])) {
+    display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);
+    grid-template-rows:repeat(4,max-content) 1fr;column-gap:1.1em;align-items:start;
+    --unit:clamp(16px,calc(17.5px * var(--map-scale,1)),20px);
+    font-size:var(--unit);
+  }
+  #map-orders:has(#siege-orders:not([hidden])) {
+    display:grid;grid-column:1/-1;grid-row:1/-1;
+    grid-template-columns:subgrid;grid-template-rows:subgrid;align-items:start;
+  }
+  #map-orders:has(#siege-orders:not([hidden])) .lane-command {grid-column:1;grid-row:1/-1}
+  #map-orders:has(#siege-orders:not([hidden])) .map-jumps {display:none}
+  #map-orders [data-decision=siege] {grid-column:2;grid-row:1}
+  #map-orders [data-decision=hire] {grid-column:2;grid-row:2}
+  #map-orders .lane-name {container-type:inline-size}
+  #map-orders .lane-name strong {font-size:min(1.13em,22cqi)}
+  #map-orders .lane-name svg {width:min(1.28em,22cqi)}
+  #modal .tactical-side:has(#map-orders:not([hidden]) #siege-orders:not([hidden])) {
+    & > :is([data-decision=bell],.map-history,.map-tools) {grid-column:2;min-width:0;position:relative}
+    & > [data-decision=bell] {grid-row:3}
+    & > .map-history {grid-row:4}
+    & > .map-tools {grid-row:5}
+  }
+  #modal .map-tools .recovery-route select {max-width:100%;width:100%}
+  #map-orders .lane-options {padding-block:.52em}
+}
+@media(max-width:955px),(max-height:640px) {
+  #modal:has(.tactical-board) {padding:6px}
+  #modal .modalbox:has(.tactical-board),#modal .modalbox:has(#map-orders:not([hidden]) #siege-orders:not([hidden])) {
+    --gap:14px;--pad:11px;--rail:360px;--map-size:min(calc(100vw - 370px),calc(100dvh - 153px));
+    max-height:calc(100dvh - 12px);
+  }
+  #modal .modalbox:has(.tactical-board) .modal-head {margin-bottom:8px;padding-bottom:7px}
+  #modal .modalbox:has(.tactical-board) .keyicon {width:30px;height:30px}
+  #modal .tactical-board {--unit:clamp(14px,calc(14.5px * var(--map-scale,1)),16px)}
+  #modal .map-atlas .legend {gap:3px 9px;margin-bottom:6px}
+  #map-command-preview {margin-top:.6em;font-size:.82em}
+  #modal .tactical-side {max-height:calc(var(--map-size) + 78px)}
+  #modal .tactical-side .assembly-prep {margin:4px 0}
+  #map-orders .lane-options {padding:.23em 0}
+  #map-orders .lane-options button {min-height:2.67em;padding:.25em .15em}
+  #map-orders .squad-replies {padding:.36em .55em}
+  #map-orders .map-orders-heading {margin-bottom:.35em}
+  #siege-orders {margin-top:.65em;padding-top:.65em}
+  #siege-orders #siege-intent,#siege-orders [data-answer-note] {line-height:1.29;margin:.4em 0}
+  #siege-orders .siege-answer {margin-bottom:.5em}
+  #siege-orders button {min-height:2.1em;padding-block:.28em}
+}
+@media(min-width:1190px) and (max-height:640px) {
+  #modal .modalbox:has(#map-orders:not([hidden]) #siege-orders:not([hidden])) {--rail:650px}
+}
+@media(max-height:400px) {
+  #modal .map-atlas .legend {font-size:.85em;gap:3px 6px}
+  #modal .map-atlas #map-time {padding-left:.3em}
+  #map-command-preview {min-height:1.38em}
+}
+@media(max-width:625px) {
+  #modal .modalbox:has(.tactical-board),#modal .modalbox:has(#map-orders:not([hidden]) #siege-orders:not([hidden])) {
+    --map-size:min(100%,48dvh);width:100%;
+  }
+  #modal .tactical-board {grid-template-columns:minmax(0,1fr)}
+  #modal .modalbox:has(.tactical-board) .modal-head {
+    position:sticky;top:-11px;margin-top:-11px;padding-top:11px;background:#111d26;
+  }
+  #modal .tactical-board :is(button,summary,select) {scroll-margin-top:58px}
+  #modal .map-atlas {width:min(100%,48dvh);margin:auto}
+  #modal .tactical-side {max-height:none;overflow:visible;padding-inline:3px}
+  #map-orders .lane-name {grid-template-columns:1fr}
+  #map-orders .lane-name svg {display:none}
+}
+#hud .map-hud #mini {box-shadow:0 0 0 2px #090f17d9,0 4px 16px #02050794;border-color:#bcaa83}
+.map-vision-key {display:flex;flex-wrap:wrap;gap:10px;margin-block:3px}
+.map-vision-key span::before {content:"";display:inline-block;width:10px;height:10px;margin-right:5px;background:#668b89;border:1px solid #a5c9d2;vertical-align:middle}
+.map-vision-key span:nth-child(2)::before {background:#244548}
+.map-vision-key span:nth-child(3)::before {background:#0b1921}
+/* A commitment receipt can still be on screen when the map is reopened.
+   Leave the lane controls and the board clear while it is announced. */
+#modal:not([hidden]):has(#siege-orders:not([hidden])) ~ #toast:not(:empty) {
+  top:3px;bottom:auto;padding:5px 9px;font:650 14px/1.15 var(--cond);
+  pointer-events:none;
+}
+@supports (top:anchor(center)) {
+  @media(min-width:650px) {
+    #modal:has(#siege-orders:not([hidden])) #panel-title {anchor-name:--map-order-title}
+    #modal:has(#siege-orders:not([hidden])) .modal-head .keyicon {anchor-name:--map-order-close}
+    #modal:not([hidden]):has(#siege-orders:not([hidden])) ~ #toast:not(:empty) {
+      top:anchor(--map-order-close center);
+      left:calc(anchor(--map-order-title right) + 12px);
+      right:calc(anchor(--map-order-close left) + 12px);
+      transform:translateY(-50%);
+    }
+  }
+}
+
+
+#river-bell .decision-options {display:flex;align-items:center;flex-wrap:wrap;gap:9px;color:#d9bb80}
+#river-bell.ringing {border-color:#ffd47b;background:linear-gradient(110deg,#30271a,#101c23 80%);color:#ffda8e}
+#river-bell span {display:block;margin-top:2px;font:500 14px/1.32 var(--cond);color:#e3e7e4}
+#river-bell meter {width:100%;height:12px}
+#river-bell .decision-options>div {flex:1;min-width:0}
+#river-bell button:not([hidden]) {align-self:center;max-width:38%;white-space:normal;line-height:1.1;min-height:38px;padding:6px 10px;border:1px solid #c8a05b;color:#ffe19f;background:#20211e}
+#river-bell button:hover,#river-bell button:focus-visible {background:#473822}
+
+#map-orders .my-road {margin:.7rem 0;border-top:1px solid #bed6ce38;padding-top:.65rem}
+#map-orders .my-road strong {font:700 1.12em var(--cond);color:var(--brass)}
+#map-orders .my-road small {display:block;margin:.17em 0 .5em;color:#cddbd9;line-height:1.25}
+#map-orders .my-road div {display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.35rem}
+#map-orders .my-road button {font:600 1em var(--cond);padding:.45em .15em;min-width:0}
+#map-orders .my-road button[aria-pressed=true] {background:#193c36;color:#9bffda;box-shadow:inset 0 -2px #6ce8ba}
+#map-orders .my-road button[aria-pressed=true]::before {content:"✓ "}
+
+/* Bell capture and one-time engine routing use the same decision body. */
+#river-bell .bell-roads:not([hidden]) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35em;flex:1 0 100%}
+#river-bell .bell-roads button:not([hidden]) {max-width:none;margin:0;padding:.33em .2em;border-radius:2px;box-shadow:none}
+#river-bell .bell-roads button svg {width:1.14em;height:1.14em;margin-right:.34em;vertical-align:-.19em}
+#river-bell .bell-roads button:not([hidden]):is(:hover,:focus-visible):enabled {background:#463824;border-color:#ffda8e}
+#river-bell .bell-roads small {margin-top:.16em}
+#river-bell button:disabled {opacity:.56}
+#river-bell small {display:block;color:#d1e0df;font:500 .8em/1.1 var(--cond)}
+#river-bell button:focus-visible {outline:2px solid #fff;outline-offset:1px}
+#hud .map-label:has(#bell-clock:not([hidden])) :is(#wave-clock,#location,#map-action) {display:none!important}
+#hud .map-label #bell-clock {color:#ffda8e;font-variant-numeric:tabular-nums;white-space:normal}
+#modal .map-atlas .legend:has(#map-pace:not([hidden])) {flex-wrap:wrap}
+#modal #map-pace {
+  margin:0;min-width:6.45em;min-height:max(32px,1.8em);padding:.25em .45em;
+  background:#101c22;border:1px solid #937b51;color:#f6d495;
+  font:700 .93em/1 var(--cond);border-radius:2px;box-shadow:none
+}
+#modal #map-pace[aria-pressed=true] {background:#ebc37c;color:#101b20}
+#modal #map-pace:focus-visible {outline:2px solid white;outline-offset:2px}
+/* In short landscape windows the solo clock wraps below the team key.
+   Leave room for both lines of the map hint and keep the order rail tall. */
+@media (min-width:626px) and (max-height:640px) {
+  #modal .modalbox:has(#big-map):has(#map-pace:not([hidden])):has(.tactical-board) {
+    --map-size:min(calc(100vw - 370px),max(200px,calc(100dvh - 198px)));
+  }
+  #modal .tactical-board:has(#map-pace:not([hidden])) .tactical-side {max-height:calc(100dvh - 86px)}
+}
+
+/* The same public exchange appears once on the map and in the match record. */
+.siege-card {display:grid;gap:.4em;line-height:1.3;text-align:left;overflow-wrap:anywhere}
+.siege-card strong {color:#efd199}
+.siege-card .siege-arrival,.siege-card em {color:#c1e2ec;font-style:normal}
+.siege-card>div {display:flex;align-items:baseline;flex-wrap:wrap;gap:.12em .85em;border-top:1px solid #ffffff20;padding-top:.38em}
+.siege-card b {flex:1 1 9em;color:#f4f3e9}
+.siege-card .siege-open {color:#bac8cd;font-size:.94em}
+.result-record .siege-card {margin:1em 0;padding:.8em;background:#152630;border-left:2px solid var(--brass)}
+#map-orders #recap-jump {min-height:1.9em;border:0;padding:.25em;background:transparent;color:var(--brass);font-size:.88em}
+#siege-recap:focus-visible {outline:2px solid var(--brass);outline-offset:-2px}

@@ -1,0 +1,102 @@
+/* Static surface finishes. Team, health, economy and threat indicators keep their own state. */
+:root {
+  --stone-paper: #f0e6d3;
+  --stone-dust: #c9bdab;
+  --cut-brass: #e6bd7d;
+  --old-brass: #977554;
+  --dark-timber: #352922;
+  --basalt: #201e23;
+  --basalt-deep: #15151a;
+  --ember: #f49b76;
+  --gold: var(--cut-brass);
+  --accent: #f7d797;
+  --ink: var(--basalt-deep);
+  --soft: var(--stone-paper);
+  --dim: var(--stone-dust);
+}
+
+/* Keep the rendered landscape, with limestone, timber and aged brass at the entry. */
+.deployment {
+  --faction: #e6d5b1;
+  background-color: var(--basalt-deep);
+  color: var(--stone-paper);
+}
+html[data-deployment-team="dire"] .deployment { --faction: var(--ember); }
+.deployment .primary, .lobby .primary {
+  background: linear-gradient(115deg,#f0d5a3,#d8ad72);
+  color:#29201d;
+  border-color:#f1d8ae;
+  box-shadow:inset 0 1px #ffeece;
+}
+.deployment .primary:hover, .lobby .primary:hover {background:#f3ddba}
+.deployment :is(.mode-list,.room-actions button,.roster-lineup button) {
+  background-color:#27252a;
+  color:var(--stone-paper);
+  border-color:#786a60;
+}
+.deployment :is(.mode-list button,.roster-lineup button)[aria-pressed="true"] {
+  color:#fff0cb;
+  border-color:var(--cut-brass);
+  background:#49392c;
+}
+.deployment .operator-summary em, .deployment .deployment-foot {color:var(--stone-dust)}
+#startup {background:var(--basalt);color:var(--stone-paper);border-color:var(--cut-brass)}
+
+/* Faction catches at either end of one lintel, with a single dark surface beneath the clock. */
+#hud {
+  --vitals-ink:#f7f0e4;
+  --instrument-bg:#211f24f2;
+  --credit-ink:#ffcf79;
+}
+#hud .matchbar {
+  background:linear-gradient(100deg,#39312de8,#231f22f2 39%,#231f22f2 63%,#392527eb);
+  border-bottom-color:#b197784f;
+}
+#hud .matchbar small {color:#ddd2c3}
+#hud .matchbar .rad {color:#eddfbc;border-top-color:#dfc590}
+#hud .matchbar .dire {color:#f5aa8b;border-top-color:#d87d66}
+#hud .matchbar .time {color:var(--stone-paper);border-top-color:var(--old-brass)}
+#hud .objective-line {background:linear-gradient(90deg,transparent,#252126ec 21% 79%,transparent)}
+#hud .home-defense {background:#262226ed;color:#f4d39c}
+#hud .home-defense small {color:#f2e6d5}
+#hud :is(.map-label,.feedline,.hintkeys,.hud-hint) {background-color:#211f24e8;color:#eee4d7}
+#hud .map-hud canvas {border-color:#a89c879c}
+#hud [data-feel] {--feel-panel:linear-gradient(110deg,#30272af5,#211e23ef)}
+
+/* Give numbers a stable surface; low HP, down, ally ownership and ammo states remain explicit. */
+#hud .hud-bottom:not(.right) .statblock {
+  background:linear-gradient(110deg,#312b2bf5,var(--instrument-bg));
+  border-block-color:#9b89725e;
+  border-inline-end-color:#9b89725e;
+}
+#hud :is(#op-name,#gun-name,#hp-owner) {color:#e0d8ca}
+#hud #reserve {color:#d1c8bc}
+#hud .hud-bottom.right :is(#gun-name,.stat-main) {border-inline-color:#9b89725e}
+#hud .hud-bottom.right .stat-main::before {color:#d6c5ab}
+#hud .hud-bottom.right .stat-main:not(:has(#ammo[data-ammo-state="empty"])) {border-bottom-color:#ac9680}
+#hud #ammo[data-ammo-state="loaded"] {color:var(--stone-paper)}
+#hud .hud-bottom.right #wallet {
+  background:linear-gradient(105deg,#3a2c23ee,#272124f2);
+  border-color:#a7824eae;
+  color:var(--credit-ink);
+}
+#hud :is(#ammo-reload,#resupply-guidance) {--instrument-bg: #262227f2}
+#hud #resupply-guidance::before {color:#e0c99f}
+#hud #voice-state {background-color:#211f24e8;color:#e2d7c7}
+
+/* The persistent return panel belongs to the victim, including when the camera follows an ally. */
+#hud #death[data-feel="death"] {
+  background:linear-gradient(115deg,#30272bf7,#211e25f7);
+  border-color:#836e65;
+  border-inline-start-color:#d38a71;
+}
+#hud #death[data-state="reforming"] {border-inline-start-color:#b7c9ad}
+#hud #death :is(#death-owner-health,#death-source,#death-cause) {color:#f4e6d9}
+#hud #death summary {color:#ddc5a7}
+
+@media (forced-colors:active) {
+  #hud :is(.matchbar,.objective-line,.statblock,#wallet,.home-defense,#death),
+  .deployment :is(.primary,.mode-list,.room-actions button,.roster-lineup button) {
+    forced-color-adjust:auto;
+  }
+}

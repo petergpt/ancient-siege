@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="edge" x2=".76" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#9a560e"/>
+      <stop offset=".42" stop-color="#ffcb59"/>
+      <stop offset=".67" stop-color="#aa5711"/>
+      <stop offset="1" stop-color="#764214"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".65" y2="1">
+      <stop stop-color="#ffffd5"/>
+      <stop offset=".3" stop-color="#ffe182"/>
+      <stop offset=".62" stop-color="#e69a28"/>
+      <stop offset=".87" stop-color="#bf741c"/>
+      <stop offset="1" stop-color="#fff2a0"/>
+    </linearGradient>
+    <linearGradient id="field" x2=".9" y2=".8">
+      <stop stop-color="#b6721d"/>
+      <stop offset=".38" stop-color="#f4bc4a"/>
+      <stop offset=".66" stop-color="#eaa02d"/>
+      <stop offset="1" stop-color="#c07722"/>
+    </linearGradient>
+  </defs>
+  <!-- Reeded edge and an offset face give the coin visible thickness. -->
+  <g transform="rotate(-14 24 24)">
+    <ellipse cx="25.5" cy="25.7" rx="18.6" ry="19.7" fill="url(#edge)" stroke="#542d0e" stroke-width="1.9"/>
+    <path d="m11.1 35.7 2.2 3.9m2.1-.6 2 3.1m2.8-1.9 1.8 3.1m3-2.6 1.6 3m3.1-3.9 1.6 2.8m2.8-4.7 1.6 2.5m2.1-5.4 1.5 2m1.3-5.7 1.3 1.4"
+      fill="none" stroke="#ffd36a" stroke-width="1.3"/>
+    <ellipse cx="22.7" cy="22.4" rx="18.5" ry="19.6" fill="url(#rim)" stroke="#714317" stroke-width="1.4"/>
+    <ellipse cx="22.7" cy="22.4" rx="14.6" ry="15.6" fill="url(#field)" stroke="#96601b" stroke-width="1.3"/>
+    <path d="M6.5 21.2A17.2 18.1 0 0 1 22 4.5M9.5 24.7a13.3 14.3 0 0 0 13.1 12"
+      fill="none" stroke="#fff1a1" stroke-width="1.4" stroke-linecap="round"/>
+    <!-- Same four-facet struck die as the witnessed world coin. -->
+    <path d="m22.7 11.1 8.7 10.5-8.7 12.1-8.8-10.9Z" fill="#9c5918" stroke="#ae691d" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="m22.5 10.3 8.5 10.9-8.4-.3Z" fill="#ffe699"/>
+    <path d="m22.5 10.3.1 10.6-8.7 1.2Z" fill="#fff4ba"/>
+    <path d="m13.9 22.1 8.7-1.2-.1 11.3Z" fill="#dd8c1d"/>
+    <path d="m22.6 20.9 8.4.3-8.5 11Z" fill="#a35c15"/>
+  </g>
+</svg>

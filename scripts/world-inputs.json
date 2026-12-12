@@ -1,0 +1,51 @@
+{
+  "version": "7.42",
+  "source": "118cfcea685c842f6cc7ad5f425f89cabac93242",
+  "manifest": "7055367290784917121",
+  "sources": {
+    "Sloppy": "https://raw.githubusercontent.com/sikleq/Sloppy/149d1a9752df6e197f468df88ccaf3648952fea4/",
+    "Oldgrowth": "https://raw.githubusercontent.com/sikleq/Oldgrowth/fab858504f1adfe684af0051f1e3ba3e936e21d3/versions/7.42/"
+  },
+  "files": {
+    "mapdata_742.json": {
+      "source": "Sloppy",
+      "path": "data/map/mapdata_742.json",
+      "sha256": "3832704e3bbeb17b9b78d61b9ddc1de5bc99ac699632d3af2b421851af076e14"
+    },
+    "patch_maps.json": {
+      "source": "Sloppy",
+      "path": "data/map/patch_maps.json",
+      "sha256": "9d8659ba57a1d373e8f4f617371e46c5bb4adb5240a1174bd76228ca23265ac0"
+    },
+    "gridnav_742.gnv.gz": {
+      "source": "Sloppy",
+      "path": "data/map/gridnav_742.gnv.gz",
+      "sha256": "1125400b152d5b730cd17631eec6fa9017ba6923c8ca1df2a7f9194fb576e553"
+    },
+    "heights_742.png": {
+      "source": "Sloppy",
+      "path": "data/map/heights_742.png",
+      "sha256": "afa371366b3cc785b8051c92f5e8c216ac7e1a06e8214635a8afcaec9798e4b8"
+    },
+    "info.json": {
+      "source": "Oldgrowth",
+      "path": "info.json",
+      "sha256": "49ff0f31bb7b4c8fff4960be1de8a633223e9826d688ccb8435afbde22dc3690"
+    },
+    "entities.json.gz": {
+      "source": "Oldgrowth",
+      "path": "entities.json.gz",
+      "sha256": "62ac06d5b2f31d017ea9871c44212ca3c3464fa9e2c44fa0aeea1fab50f6e097"
+    },
+    "map.webp": {
+      "source": "Oldgrowth",
+      "path": "map.webp",
+      "sha256": "2b4a3fb712bc75bf99565db32ab80bc0e84cd125040d9e0f6ad154ea88e4c78c"
+    },
+    "terrain_map_meta.json": {
+      "source": "Sloppy",
+      "path": "data/terrain_map_meta.json",
+      "sha256": "3a3192921d48fff39248e0f33139a0cca9550956f71fcd464b2a3d09552bb865"
+    }
+  }
+}

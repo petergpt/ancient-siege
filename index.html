@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111817">
+<meta name="description" content="Pick a hero, escort your lane and take down towers in Ancient Siege. Play a five-minute Tower Race or try the three-minute Mid Rush in your browser.">
+<title>Ancient Siege</title>
+<style>
+html{background:#111817;color-scheme:dark;--deployment-ground:url('/assets/deployment-roster/radiant-scenery.webp');--deployment-operator:url('/assets/deployment-roster/radiant-scout.webp')}
+html[data-deployment-team="dire"]{--deployment-ground:url('/assets/deployment-roster/dire-scenery.webp');--deployment-operator:url('/assets/deployment-roster/dire-scout.webp')}
+html[data-deployment-team="radiant"][data-deployment-role="warden"]{--deployment-operator:url('/assets/deployment-roster/radiant-warden.webp')}
+html[data-deployment-team="radiant"][data-deployment-role="quartermaster"]{--deployment-operator:url('/assets/deployment-roster/radiant-quartermaster.webp')}
+html[data-deployment-team="radiant"][data-deployment-role="medic"]{--deployment-operator:url('/assets/deployment-roster/radiant-medic.webp')}
+html[data-deployment-team="radiant"][data-deployment-role="trickster"]{--deployment-operator:url('/assets/deployment-roster/radiant-trickster.webp')}
+html[data-deployment-team="dire"][data-deployment-role="warden"]{--deployment-operator:url('/assets/deployment-roster/dire-warden.webp')}
+html[data-deployment-team="dire"][data-deployment-role="quartermaster"]{--deployment-operator:url('/assets/deployment-roster/dire-quartermaster.webp')}
+html[data-deployment-team="dire"][data-deployment-role="medic"]{--deployment-operator:url('/assets/deployment-roster/dire-medic.webp')}
+html[data-deployment-team="dire"][data-deployment-role="trickster"]{--deployment-operator:url('/assets/deployment-roster/dire-trickster.webp')}
+/* Both photographed layers share a single 1600 × 900 camera frame. */
+.operations-backdrop,.lobby>.deployment-photo{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.operations-backdrop{background:#111817}
+html[data-entry-default=solo] .deployment-frame{display:none}
+/* Reserve the canvas in frames that lay out before the stylesheet arrives.
+   The draft's own display rule reveals it once its controls are positioned. */
+:where(body){margin:0}
+:where(#game){position:fixed;inset:0;width:100%;height:100%;display:block}
+:where(body>#starter-shop){display:none}
+.deployment-frame{position:absolute;left:66%;top:50%;width:max(100%,177.777778vh);aspect-ratio:16/9;transform:translate(-66%,-50%);background:var(--deployment-ground) center/100% 100% no-repeat}
+.deployment-frame::after{content:"";position:absolute;left:15%;top:20%;width:77.5%;height:80%;background:var(--deployment-operator) center/100% 100% no-repeat}
+@media(max-width:550px) and (min-height:541px){.deployment-frame{top:0;left:74%;width:128vh;transform:translateX(-74%)}}
+#startup{position:fixed;z-index:200;left:max(20px,5.2vw);bottom:max(22px,7vh);max-width:calc(100vw - 40px);padding:14px 20px;color:#f2ebd9;background:#12201eef;border-left:2px solid #ccb58c;font:15px system-ui,sans-serif}
+#startup p{margin:.35em 0 0;color:#d6d7cb;font-size:.9em}
+#starter-shop .starter-head {position:relative}
+html[data-starter-room] body>#starter-shop:not([data-starter-wired]):not([data-join-existing=true]) {visibility:hidden}
+html[data-invalid-entry] body>#starter-shop {display:none}
+#starter-shop[data-join-existing=false] :is(button[data-join-existing],[data-starter-join-title]),
+#starter-shop[data-join-existing=true] :is(.starter-wallet,.starter-content,[data-starter-shop-title]) {display:none}
+</style>
+<script>
+{
+  let saved,seat,preferences
+  try{preferences=JSON.parse(localStorage.getItem('siege.settings'))}catch{}
+  try{saved=JSON.parse(localStorage.getItem('siege.profile'))}catch{}
+  try{seat=JSON.parse(sessionStorage.getItem('siege.seat'))}catch{}
+  const reserved=Boolean(typeof seat?.token==='string'&&seat.token&&/^[0-9a-f]{6}$/i.test(seat.room)&&seat.opts&&typeof seat.opts==='object')
+  // Validate the public invitation before showing the first interactive kit.
+  // An existing seat always enters the established resume/conflict path.
+  const params=new URLSearchParams(location.search), room=params.get('room')||''
+  const mode=params.get('mode')??(params.has('room')||params.has('roster')?'regular':'tower-race'), roster=params.get('roster')??'5v5'
+  const single=['room','mode','roster'].every(key=>params.getAll(key).length<=1)
+  const legacySix=!params.has('room')&&((mode==='loadout-6v6'&&!params.has('roster'))||(!params.has('mode')&&roster==='6v6'))
+  const soloRush=!params.has('room')&&mode==='mid-rush'&&roster==='5v5'
+  const rules=soloRush||(['regular','ancient-assault','tower-race','loadout','lane-camp'].includes(mode)&&(roster==='5v5'||(mode==='loadout'&&roster==='6v6')))
+  const valid=single&&(!params.has('room')||/^[a-f0-9]{6}$/i.test(room))&&(rules||legacySix)
+  const {dataset}=document.documentElement
+  if(!valid)dataset.invalidEntry='true'
+  dataset.entryDefault=reserved?'resume':'solo'
+  dataset.starterMode=valid?(legacySix||roster==='6v6'?'loadout-6v6':mode):'regular'
+  if(!reserved&&valid&&room)dataset.starterRoom=room.toUpperCase()
+  dataset.deploymentTeam=saved?.team===1?'dire':'radiant'
+  dataset.starterLanguage=preferences?.subtitleLanguage==='es'?'es':'en'
+  document.documentElement.style.setProperty('--starter-scale',Math.max(.7,Math.min(1.5,Number(preferences?.hudScale)||1)))
+  dataset.deploymentRole=['scout','warden','quartermaster','medic','trickster'].includes(saved?.role)?saved.role:'scout'
+  let cameraView='first-person'
+  try{if(localStorage.getItem('siege.cameraView')==='overhead')cameraView='overhead'}catch{}
+  dataset.cameraPreference=cameraView
+  document.addEventListener('change',event=>{
+    const radio=event.target
+    if(!radio.matches?.('input[data-camera-view]:checked')||!['first-person','overhead'].includes(radio.value))return
+    dataset.cameraPreference=radio.value
+    try{localStorage.setItem('siege.cameraView',radio.value)}catch{}
+    for(const option of document.querySelectorAll('input[data-camera-view]'))option.checked=option.value===radio.value
+    window.dispatchEvent(new CustomEvent('siege:camera-view',{detail:{view:radio.value}}))
+  })
+  // Keep a deliberate first-paint gesture while the small launcher module loads.
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Enter' && event.target.matches?.('#starter-shop [data-starter-weapon],#starter-shop [data-camera-view]'))event.preventDefault()
+  })
+  // Embedded games can run without permission to submit forms. Native buttons
+  // deliver both keyboard and pointer activation even in these frames.
+  document.addEventListener('submit',event=>{
+    if(event.target.id==='starter-shop')event.preventDefault()
+  },true)
+  document.addEventListener('click',event=>{
+    const action=event.target.closest?.('button[data-starter-buy],button[data-starter-free]')
+    const form=action?.form
+    if(form?.id==='starter-shop' && !action.disabled && !form.dataset.starterWired &&
+       form.dataset.joinExisting!=='true' && !form.dataset.pendingStarter){
+      const item=form.querySelector('input[name="starter-weapon"]:checked')
+      if(item&&!item.disabled){
+        form.dataset.pendingStarter=action.hasAttribute('data-starter-free')?'pistol':item.value
+        form.reserveStarterAim(event)
+      }
+    }
+    const chooser=event.target.closest?.('#starter-shop [data-choose]')
+    if(chooser&&!chooser.form.dataset.starterWired)chooser.form.dataset.pendingChooser=chooser.dataset.choose
+    const join=event.target.closest?.('button[data-join-existing]')
+    if(join&&!join.form.dataset.starterWired&&join.form.dataset.joinExisting==='true'){
+      join.form.dataset.pendingJoin='true'
+      join.form.reserveStarterAim(event)
+    }
+    const panel=event.target.closest?.('#starter-shop [data-panel]')
+    if(panel&&!panel.closest('#ui'))panel.form.dataset.pendingPanel=panel.dataset.panel
+  },true)
+}
+</script>
+<link rel="icon" href="/assets/siege-mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/client/style.css">
+<link rel="stylesheet" href="/client/spread-reticle-art.css">
+<link rel="stylesheet" href="/client/weapon-slots-art.css">
+<link rel="stylesheet" href="/client/opening-status.css">
+<link rel="stylesheet" href="/client/deployment.css">
+<link rel="stylesheet" href="/client/engagement-art.css">
+<link rel="stylesheet" href="/client/armory-art.css">
+<link rel="stylesheet" href="/client/result-art.css">
+<link rel="stylesheet" href="/client/wallet-layout.css">
+  <link rel="stylesheet" href="/client/recovery-card-art.css">
+<link rel="stylesheet" href="/client/fountain-guns.css">
+<link rel="stylesheet" href="/client/fountain-shop.css">
+<link rel="stylesheet" href="/client/respawn-shop.css">
+<link rel="stylesheet" href="/client/citadel-materials.css">
+<link rel="stylesheet" href="/client/receipt-stage-art.css">
+<link rel="stylesheet" href="/client/owner-finish-coin.css">
+<link rel="stylesheet" href="/client/fountain-landing.css">
+<link rel="stylesheet" href="/client/starter-shop-art.css">
+<link rel="stylesheet" href="/client/world-shop-art.css">
+<link rel="stylesheet" href="/client/camera-view.css">
+<link rel="stylesheet" href="/client/menu-art.css">
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js","three/addons/":"/vendor/addons/"}}</script>
+<link rel="modulepreload" href="/client/main.js">
+<link rel="modulepreload" href="/vendor/three.module.js">
+<link rel="stylesheet" href="/client/death-transition-art.css">
+<link rel="stylesheet" href="/client/tactical-map.css">
+<link rel="stylesheet" href="/client/draft.css">
+<link rel="stylesheet" href="/client/field-hud.css">
+<link rel="stylesheet" href="/client/match-interruption.css">
+<link rel="stylesheet" href="/client/match-frame.css">
+<link rel="stylesheet" href="/client/identity.css">
+<link rel="stylesheet" href="/client/court.css">
+<link rel="stylesheet" href="/client/entry-choices.css">
+<link rel="stylesheet" href="/client/hero-menu.css">
+<link rel="stylesheet" href="/client/system-menu.css">
+<link rel="stylesheet" href="/client/supply-menu.css">
+<link rel="stylesheet" href="/client/strategy-menu.css">
+<link rel="stylesheet" href="/client/finish-menu.css">
+<link rel="stylesheet" href="/client/field-identity.css">
+<link rel="stylesheet" href="/client/battle-cry.css">
+<link rel="stylesheet" href="/client/buyback.css">
+<link rel="stylesheet" href="/client/death-report.css">
+<link rel="stylesheet" href="/client/rampart-portraits.css">
+<link rel="stylesheet" href="/client/rampart-sides.css">
+<link rel="stylesheet" href="/client/rampart-choices.css">
+<link rel="stylesheet" href="/client/practice-menu.css">
+<link rel="stylesheet" href="/client/rampart.css">
+<link rel="stylesheet" href="/client/touch-controls.css">
+</head>
+<body>
+<canvas id="game" tabindex="-1" aria-label="Ancient Siege battlefield"></canvas>
+<div id="arena-cursor" aria-hidden="true"></div>
+<div class="operations-backdrop" aria-hidden="true"><span class="deployment-frame"></span></div>
+<form id="starter-shop" data-draft-step="side" data-join-existing="false" data-credits="3000" aria-labelledby="deployment-brand">
+  <header class="starter-head rack-width">
+    <div class="starter-brand" id="deployment-brand"><img src="/assets/siege-mark.svg" alt="">Ancient Siege</div>
+    <div class="draft-objective" id="draft-objective" aria-live="polite" aria-atomic="true">
+      <b data-match-size>5v5</b>
+      <span data-goal="ancient-assault" hidden><strong data-starter-es="Destruye el Ancestro rival">Destroy the enemy Ancient</strong><span data-starter-es="Escolta a tus tropas para bajar los escudos de las torres.">Escort your troops to lower tower shields.</span></span>
+      <span data-goal="tower-race"><strong data-starter-es="Suma más puntos en cinco minutos">Outscore the other team in five minutes</strong><span data-starter-es="5 puntos por torre · 1 por baja directa de héroe">5 points per tower · 1 per direct hero kill</span></span>
+      <span data-goal="mid-rush" hidden><strong data-starter-es="Tres minutos por el centro">Three minutes in Mid</strong><span data-starter-es="Torre +5 · Baja directa de héroe +1">Tower +5 · Direct hero kill +1</span></span>
+      <span data-goal="regular" hidden><strong data-starter-es="Abre paso hasta la base rival">Break through to the enemy base</strong><span data-starter-es="Escolta a tus tropas, planta la carga y defiéndela.">Escort your troops, plant the charge and defend it.</span></span>
+      <span data-goal="host" hidden><strong data-starter-es="El anfitrión elige las reglas">The host sets the rules</strong><span data-starter-es="Al entrar, consulta el objetivo en el manual de campo.">Check the Field manual after joining for your objective.</span></span>
+    </div>
+    <nav class="starter-nav" aria-label="Game" data-starter-aria-es="Juego">
+      <button type="button" data-panel="help" aria-label="Field manual" data-starter-aria-es="Manual de campo"><svg class="court-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M5 8l4 1m6 0 4-1"/></svg><span data-starter-es="Manual de campo">Field manual</span></button>
+      <button type="button" data-panel="settings" aria-label="Settings" data-starter-aria-es="Ajustes"><svg class="court-icon" viewBox="-2 0 28 27" aria-hidden="true"><path d="M10 2h4l.6 2.6 2 .9L19 4.3 21.7 7l-1.2 2.4.9 2L24 12v2.6l-2.7.6-.9 2 1.2 2.4-2.7 2.7-2.4-1.2-2 .9-.6 2.6h-4L9.3 22l-2-.9-2.4 1.2-2.7-2.7 1.2-2.4-.9-2L0 14.6V12l2.6-.6.9-2L2.3 7 5 4.3l2.4 1.2 2-.9zM16 13.3a4 4 0 1 1-8 0 4 4 0 0 1 8 0"/></svg><span data-starter-es="Ajustes">Settings</span></button>
+    </nav>
+  </header>
+  <section data-chooser-page="home" aria-labelledby="starter-heading">
+    <div class="court-cast">
+    <div class="draft-intro">
+      <div class="draft-formats" role="group" aria-label="Match format" data-starter-aria-es="Formato de partida">
+        <button type="button" data-draft-mode="ancient-assault">
+          <svg class="court-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 7 9-7 11-7-11zm0 0v20m-7-11h14"/></svg>
+          <strong data-starter-es="Asalto al Ancestro">Ancient Assault</strong>
+          <span data-starter-es="Partida completa">Full match</span>
+        </button>
+        <button type="button" data-draft-mode="tower-race">
+          <svg class="court-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 8v5l3 2M9 1h6m3 5 2-2"/></svg>
+          <strong data-starter-es="Carrera de torres">Tower Race</strong>
+          <span data-starter-es="5 min · Por puntos">5 min · Most points</span>
+        </button>
+        <button type="button" class="practice-shortcut" data-choose="practice" aria-controls="deployment-practice">
+          <svg class="court-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 0v6m0 12v6M0 12h6m12 0h6"/></svg>
+          <strong data-starter-es="Práctica">Practice</strong>
+          <span data-starter-es="Duelo · Tiro">Duel · Range</span>
+        </button>
+      </div>
+      <h2 id="draft-sides-title" data-starter-es="Elige tu bando">Choose your side</h2>
+    </div>
+    <div class="court-roster">
+    <div class="draft-roster-head"><button type="button" data-draft-back aria-label="Back to sides and match format" data-starter-aria-es="Volver a los bandos y al formato de partida"><svg class="court-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><strong data-starter-es="Elige héroe">Choose hero</strong><small data-starter-es="Facción asignada al entrar">Faction assigned at match start</small>
+    <div class="draft-sides" role="group" aria-label="Faction" data-starter-aria-es="Facción">
+      <button type="button" data-team="0" data-draft-side="radiant" aria-label="Radiant" title="Radiant"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 9 17l7-5 7 5zM2 9l6 14 8 7-4-11zm28 0-10 10-4 11 8-7z"/></svg><span>Radiant</span></button>
+      <button type="button" data-team="1" data-draft-side="dire" aria-label="Dire" title="Dire"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 3l14 9 1 18L5 17zm30 0L17 12l-1 18 11-13zM16 1l-4 5 4 4 4-4z"/></svg><span>Dire</span></button>
+    </div></div>
+    <nav class="draft-lineup" aria-label="Heroes" data-starter-aria-es="Héroes">
+      <button type="button" data-quick-role="scout" style="--portrait:0%"><i aria-hidden="true"></i><span data-starter-es="Explorador">Scout</span></button>
+      <button type="button" data-quick-role="warden" style="--portrait:25%"><i aria-hidden="true"></i><span data-starter-es="Guardián">Warden</span></button>
+      <button type="button" data-quick-role="quartermaster" style="--portrait:75%"><i aria-hidden="true"></i><span data-starter-es="Intendente">Supply</span></button>
+      <button type="button" data-quick-role="medic" style="--portrait:50%"><i aria-hidden="true"></i><span data-starter-es="Médico">Medic</span></button>
+      <button type="button" data-quick-role="trickster" style="--portrait:100%"><i aria-hidden="true"></i><span data-starter-es="Embaucador">Trickster</span></button>
+    </nav>
+    </div>
+    <h1 id="starter-heading" class="hero-home-heading"><button type="button" class="deployment-operator-choice" data-panel="operators" aria-haspopup="dialog" aria-labelledby="hero-home-action hero-home-identity" aria-describedby="hero-home-ability">
+      <span class="hero-home-copy" aria-live="polite" aria-atomic="true">
+        <span id="hero-home-identity"><strong class="hero-home-name">
+              <span data-hero-profile="scout"><span data-hero-side="radiant">Finch</span><span data-hero-side="dire">Rook</span></span>
+              <span data-hero-profile="warden"><span data-hero-side="radiant">Lock</span><span data-hero-side="dire">Latch</span></span>
+              <span data-hero-profile="quartermaster"><span data-hero-side="radiant">Pack</span><span data-hero-side="dire">Mule</span></span>
+              <span data-hero-profile="medic"><span data-hero-side="radiant">Patch</span><span data-hero-side="dire">Stitch</span></span>
+              <span data-hero-profile="trickster"><span data-hero-side="radiant">Cue</span><span data-hero-side="dire">Echo</span></span>
+          </strong><span data-starter-role>Radiant Scout</span></span>
+        <span id="hero-home-ability">
+            <span data-hero-profile="scout" data-starter-es="Coloca un ojo para detectar enemigos para tu equipo.">Place an eye to spot enemies for your team.</span>
+            <span data-hero-profile="warden" data-starter-es="Protege un flanco con una alarma de cable.">Guard a flank with a trip chime.</span>
+            <span data-hero-profile="quartermaster" data-starter-es="Reabastece a tu equipo con una bolsa de munición.">Resupply your squad with an ammo satchel.</span>
+            <span data-hero-profile="medic" data-starter-es="Cúrate o venda a un aliado cercano.">Heal yourself or a nearby ally with a dressing.</span>
+            <span data-hero-profile="trickster" data-starter-es="Distrae a los rivales con pasos falsos.">Draw enemies away with decoy footsteps.</span>
+        </span>
+      </span>
+      <span class="deployment-change" id="hero-home-action"><svg class="court-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 6v6q-1 6-9 10-8-4-9-10V6zM12 7l3 5-3 4-3-4z"/></svg><span data-starter-es="Habilidades">Abilities</span><svg class="court-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+    </button></h1>
+    </div>
+    <div class="court-order">
+    <nav class="deployment-home-nav" aria-label="Deployment" data-starter-aria-es="Despliegue">
+      <button type="button" data-choose="mode" aria-controls="deployment-mode"><svg class="court-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20V6l4 3 3-7 3 7 4-3v14M5 12h14m-9 8v-4l2-1.5 2 1.5v4"/></svg><span data-starter-es="Modo">Mode</span><b data-current-mode data-starter-es="Carrera de torres">Tower Race</b><b class="all-modes" data-starter-es="Otros modos">More modes</b></button>
+      <button type="button" data-choose="view" aria-controls="deployment-view"><svg class="court-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-3 22 12 12 27 2 12ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0"/></svg><span data-starter-es="Vista">View</span><b data-current-view data-starter-es="Primera persona">First person</b></button>
+      <button type="button" data-choose="friends" aria-controls="deployment-friends"><svg class="court-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 21v-2a6 6 0 0 0-12 0v2m9-14a3 3 0 1 1-6 0 3 3 0 1 1 6 0m4-3a3 3 0 0 1 0 6m1 3a6 6 0 0 1 4 6v2"/></svg><span data-starter-es="Grupo">Party</span><b data-current-party data-starter-es="En solitario">Solo</b></button>
+      <div class="opening-road">
+      <details class="draft-plan">
+        <summary><svg class="court-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13V3h10M11 21h10V11M4 20 19 5m-7 0h7v7"/></svg><span data-starter-es="Carril">Lane</span><b data-current-lane>Mid</b></summary>
+    <fieldset class="lane-list">
+      <legend data-starter-es="Avance inicial">Opening push</legend>
+      <strong data-starter-es="Primer avance de la escuadra">Opening squad call</strong>
+      <svg class="opening-map" viewBox="0 0 160 160" aria-hidden="true">
+        <defs>
+          <linearGradient id="opening-banks" x1="0" y1="1" x2="1" y2="0">
+            <stop stop-color="#235a50"/><stop offset=".48" stop-color="#142e31"/><stop offset=".52" stop-color="#302329"/><stop offset="1" stop-color="#793928"/>
+          </linearGradient>
+          <g id="opening-trees" fill="#08181a" stroke="#8ea698" stroke-opacity=".35" stroke-width=".6">
+            <path d="m0 0 4-12 4 12m-2 3 5-17 6 17m-3-1 4-9 4 9"/>
+          </g>
+          <g id="opening-base">
+            <path d="m0-17 16 8V9L0 17l-16-8V-9Z" fill="#09161c" stroke="currentColor"/>
+            <path d="m0-12 5 8-5 11-5-11Zm-12 4 6 4 4 12-7-6Zm24 0L6-4 2 8l7-6ZM-6 8l6 2 6-2-6 5Z" fill="currentColor"/>
+            <path d="M0-12V7l5-11Z" fill="#09161c" opacity=".35"/>
+          </g>
+          <path id="opening-arrow" d="m-4-7 9 7-9 7" fill="none" stroke="#fff1bd" stroke-width="3"/>
+        </defs>
+        <path d="M4 4h152v152H4z" fill="url(#opening-banks)" stroke="#a88c59"/>
+        <path d="m5 25 39 27 11 15 25 13 22 17 14 3 39 35" fill="none" stroke="#47859b" stroke-width="9"/>
+        <path d="m5 25 39 27 11 15 25 13 22 17 14 3 39 35" fill="none" stroke="#90c4c7"/>
+        <use href="#opening-trees" x="39" y="90"/><use href="#opening-trees" x="63" y="51"/>
+        <use href="#opening-trees" x="80" y="119"/><use href="#opening-trees" x="104" y="78"/>
+        <g class="road-top"><path d="M22 138V34L34 22H138"/><g transform="translate(76 22)"><use href="#opening-arrow"/></g></g>
+        <g class="road-mid"><path d="M22 138 138 22"/><g transform="translate(80 80) rotate(-45)"><use href="#opening-arrow"/></g></g>
+        <g class="road-bottom"><path d="M22 138H126L138 126V22"/><g transform="translate(84 138)"><use href="#opening-arrow"/></g></g>
+        <use href="#opening-base" x="22" y="138" color="#87e4ca"/><use href="#opening-base" x="138" y="22" color="#ff9b75"/>
+      </svg>
+      <label><input type="radio" name="formation" value="Top lane"><span data-starter-es="Superior">Top</span><small data-starter-es="Curva norte">North bend</small></label>
+      <label><input type="radio" name="formation" value="Mid lane" checked><span data-starter-es="Central">Mid</span><small data-starter-es="Ruta directa">Direct route</small></label>
+      <label><input type="radio" name="formation" value="Bottom lane"><span data-starter-es="Inferior">Bottom</span><small data-starter-es="Curva sur">South bend</small></label>
+      <p id="run-help" data-starter-es="Sigue a tu oleada. Muévete para tomar el control.">Follow your wave. Move to take over.</p>
+    </fieldset>
+      </details>
+      <label class="run-choice"><input type="checkbox" id="run-at-horn" checked aria-describedby="run-help"><span data-starter-es="Correr al inicio">Auto-run</span></label>
+      </div>
+    </nav>
+  <div class="starter-content rack-width"><button class="starter-kit-choice" type="button" data-choose="kit" aria-controls="deployment-kit">
+        <svg class="court-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12l9 2 9-2m-9 1v3"/></svg><span class="kit-label" data-starter-es="Equipo">Loadout</span><i class="fountain-gun" data-starter-picture data-weapon="rifle" aria-hidden="true"></i>
+        <span><strong data-starter-title>Service rifle</strong><span class="starter-handling" id="starter-smg-handling" data-starter-es="Fuego rápido de cerca">Rapid fire up close</span>
+      <span class="starter-handling" id="starter-rifle-handling" data-starter-es="Puede atravesar un súbdito">Can pierce one creep</span><span data-starter-spec>Primary · 24 / 96</span></span>
+        <span class="draft-price" id="draft-price"><span data-starter-es="Gastas">Spend</span> <b data-starter-total data-starter-es="2.400 CR">2,400 CR</b><small data-draft-remaining data-starter-es="Quedan 600 CR">600 CR left</small></span>
+      </button>
+      <section class="starter-actions" aria-label="Deploy" data-starter-aria-es="Desplegar"><button type="button" data-starter-buy aria-describedby="draft-price"><span data-starter-es="Jugar con bots">Play with bots</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h18m-8-8 8 8-8 8"/></svg></button><button type="button" data-starter-free data-starter-es="Jugar con pistola · 0 CR">Start with pistol · 0 CR</button></section></div>
+    <button type="button" data-join-existing data-starter-es="Unirse con el equipo actual">Join room with current gear</button>
+    </div>
+  </section>
+  <section id="deployment-kit" class="deployment-chooser" data-chooser-page="kit" aria-labelledby="deployment-kit-title" hidden>
+    <div class="deployment-chooser-head">
+      <button type="button" data-chooser-back data-starter-es="Volver">Back</button>
+      <h2 tabindex="-1" id="deployment-kit-title" data-starter-es="Equipo inicial">Starting loadout</h2>
+    </div>
+    <div class="choice-armory">
+      <div class="choice-display">
+        <small data-choice-budget data-starter-es="Presupuesto inicial · 3.000 CR">Starting budget · 3,000 CR</small>
+        <small data-choice-preview data-starter-es="Vista previa" hidden>Preview</small>
+        <i class="fountain-gun" data-weapon="rifle" data-choice-art aria-hidden="true"></i>
+        <h3 data-choice-name data-starter-es="Fusil de servicio">Service rifle</h3>
+        <p data-choice-note></p>
+        <p class="kit-balance"><span data-choice-cost data-starter-es="Saldo tras la compra">Balance after purchase</span> <b data-starter-balance>600 CR</b><b data-choice-balance hidden></b></p>
+      </div>
+    <fieldset><legend data-starter-es="Elige tu arma inicial">Choose your starting firearm</legend>
+      <label class="starter-card"><input type="radio" name="starter-weapon" data-starter-weapon="pistol" value="pistol" data-name="Service pistol" data-price="0" data-spec="Sidearm · 15 / 60"><i class="fountain-gun" data-weapon="pistol" aria-hidden="true"></i><b data-starter-es="Pistola de servicio">Service pistol</b><small data-starter-es="Gratis">Free</small></label>
+      <label class="starter-card"><input type="radio" name="starter-weapon" data-starter-weapon="smg" aria-describedby="starter-smg-handling" value="smg" data-name="Compact SMG" data-price="1250" data-spec="Primary · 28 / 112"><i class="fountain-gun" data-weapon="smg" aria-hidden="true"></i><b data-starter-es="Subfusil compacto">Compact SMG</b><small data-starter-es="1.250 CR">1,250 CR</small></label>
+      <label class="starter-card"><input type="radio" name="starter-weapon" data-starter-weapon="rifle" aria-describedby="starter-rifle-handling" value="rifle" data-name="Service rifle" data-price="2400" data-spec="Primary · 24 / 96" checked><i class="fountain-gun" data-weapon="rifle" aria-hidden="true"></i><b data-starter-es="Fusil de servicio">Service rifle</b><small data-starter-es="2.400 CR">2,400 CR</small></label>
+
+      <label class="starter-card"><input type="radio" name="starter-weapon" data-starter-weapon="heavy" value="heavy" data-name="Heavy pistol" data-price="500" data-spec="Sidearm · 7 / 35"><i class="fountain-gun" data-weapon="heavy" aria-hidden="true"></i><b data-starter-es="Pistola pesada">Heavy pistol</b><small data-starter-es="500 CR">500 CR</small></label>
+      <label class="starter-card"><input type="radio" name="starter-weapon" data-starter-weapon="scatter" value="scatter" data-name="Scattergun" data-price="1450" data-spec="Primary · 6 / 30"><i class="fountain-gun" data-weapon="scatter" aria-hidden="true"></i><b data-starter-es="Escopeta">Scattergun</b><small data-starter-es="1.450 CR">1,450 CR</small></label>
+      <label class="starter-card"><input type="radio" name="starter-weapon" data-starter-weapon="carbine" value="carbine" data-name="Carbine" data-price="1850" data-spec="Primary · 25 / 100"><i class="fountain-gun" data-weapon="carbine" aria-hidden="true"></i><b data-starter-es="Carabina">Carbine</b><small data-starter-es="1.850 CR">1,850 CR</small></label>
+      <label class="starter-card"><input type="radio" name="starter-weapon" data-starter-weapon="support" value="support" data-name="Support rifle" data-price="3000" data-spec="Primary · 48 / 144"><i class="fountain-gun" data-weapon="support" aria-hidden="true"></i><b data-starter-es="Fusil de apoyo">Support rifle</b><small data-starter-es="3.000 CR">3,000 CR</small></label>
+      <label class="starter-card"><input type="radio" name="starter-weapon" data-starter-weapon="marksman" value="marksman" data-name="Marksman rifle" data-price="3950" data-spec="Primary · 5 / 25" disabled><i class="fountain-gun" data-weapon="marksman" aria-hidden="true"></i><b data-starter-es="Fusil de tirador">Marksman rifle</b><small data-starter-es="3.950 CR · Faltan 950">3,950 CR · 950 short</small></label>
+
+    </fieldset>
+    </div>
+  </section>
+  <section id="deployment-mode" class="deployment-chooser" data-chooser-page="mode" aria-labelledby="deployment-mode-title" hidden>
+    <div class="deployment-chooser-head">
+      <button type="button" data-chooser-back data-starter-es="Volver">Back</button>
+      <button type="button" class="practice-link" data-choose="practice" aria-controls="deployment-practice" data-starter-es="Duelo y práctica  →">Duel &amp; practice  →</button>
+      <h2 tabindex="-1" id="deployment-mode-title" data-starter-es="Modo de juego">Game mode</h2>
+    </div>
+    <p data-host-mode tabindex="-1" hidden></p>
+    <div class="choice-host">
+      <p data-starter-es="El anfitrión elige las reglas de esta sala. Para elegir otro modo, cambia de grupo.">The host sets the rules for this room. Change party to choose a different mode.</p>
+      <button type="button" data-change-party data-starter-es="Cambiar de grupo">Change party</button>
+    </div>
+    <div class="deployment-chooser-list" data-local-modes>
+      <button type="button" class="deployment-choice" data-mode-choice="tower-race">
+        <svg class="choice-atlas" aria-hidden="true" viewBox="0 0 350 245" fill="none">
+          <defs>
+            <linearGradient id="entry-valley" x1="0" y1="1" x2="1" y2="0">
+              <stop stop-color="#307969"/><stop offset=".46" stop-color="#14383d"/><stop offset=".54" stop-color="#452b2b"/><stop offset="1" stop-color="#ac5034"/>
+            </linearGradient>
+            <g id="entry-keep">
+              <path d="m0-7 7 4v8l-7 4-7-4v-8z" fill="#0a1518" stroke="currentColor"/>
+              <path d="m0-5 5 3-5 3-5-3zm1 8 4-2v3L1 6z" fill="currentColor"/>
+            </g>
+            <g id="entry-grove" fill="#071b20" stroke="#93ae917d" stroke-width=".6">
+              <path d="m-10 3 5-14 5 14m-5 3L2-16 9 6m-3-3 5-11 4 11"/>
+            </g>
+            <g id="entry-crystal" fill="currentColor">
+              <path d="m0-31 11 19L0 7l-11-19zM-22-20l10 10 6 17-12-9zm44 0L12-10 6 7l12-9zM-16 4 0 12 16 4v6L0 19l-16-9z"/>
+              <path d="M0-31v38l11-19z" fill="#061925" opacity=".35"/><path d="m0-31-11 19 11-3z" fill="#fff" opacity=".72"/>
+            </g>
+          </defs>
+          <g stroke="#e3bf78" opacity=".35"><circle cx="175" cy="123" r="110"/><circle cx="175" cy="123" r="104" stroke-dasharray="1 8"/><path d="M4 123h342M175 5v235"/></g>
+          <path d="M175 33 321 116v18l-146 87L29 134v-18Z" fill="#09181d" stroke="#ab8f5a"/>
+          <path d="m175 22 146 94-146 91-146-91Z" fill="url(#entry-valley)" stroke="#dcc58f" stroke-width="1.3"/>
+          <path d="m100 71 33 29 24 4 20 20 22 10 22 2 28 24" stroke="#64bcda" stroke-width="12" opacity=".52"/>
+          <path d="m100 69 33 29 24 4 20 20 22 10 22 2 28 24" stroke="#9ee2e5"/>
+          <g stroke="#e3c78e" stroke-width="2"><path d="m68 139 108-96 104 45-104 97Z"/><path d="m68 139 212-51"/></g>
+          <g color="#87e4ca">
+            <use href="#entry-keep" x="87" y="122"/><use href="#entry-keep" x="101" y="110"/><use href="#entry-keep" x="115" y="97"/>
+            <use href="#entry-keep" x="96" y="132"/><use href="#entry-keep" x="120" y="127"/><use href="#entry-keep" x="144" y="121"/>
+            <use href="#entry-keep" x="96" y="151"/><use href="#entry-keep" x="124" y="163"/><use href="#entry-keep" x="152" y="175"/>
+          </g>
+          <g color="#ffa37b">
+            <use href="#entry-keep" x="251" y="75"/><use href="#entry-keep" x="223" y="63"/><use href="#entry-keep" x="195" y="51"/>
+            <use href="#entry-keep" x="253" y="94"/><use href="#entry-keep" x="229" y="100"/><use href="#entry-keep" x="205" y="106"/>
+            <use href="#entry-keep" x="261" y="106"/><use href="#entry-keep" x="246" y="120"/><use href="#entry-keep" x="231" y="134"/>
+          </g>
+          <use href="#entry-grove" x="137" y="143"/><use href="#entry-grove" x="165" y="155"/><use href="#entry-grove" x="180" y="76"/><use href="#entry-grove" x="208" y="84"/>
+          <use href="#entry-crystal" x="64" y="135" color="#83ffdb" style="filter:drop-shadow(0 0 10px #32dfbb)"/>
+          <use href="#entry-crystal" x="282" y="84" color="#ff9a63" style="filter:drop-shadow(0 0 10px #ff703c)"/>
+          <path d="m175 7 4 7-4 7-4-7Zm0 217 4 7-4 7-4-7Z" fill="#e9be73"/>
+        </svg>
+        <small data-starter-es="5 contra 5 · 5 min">5v5 · 5 min</small>
+        <strong data-starter-es="Carrera de torres">Tower Race</strong>
+        <span data-starter-es="Escolta a tus tropas para bajar los escudos.">Escort your troops to lower tower shields.</span>
+        <span data-starter-es="Torre +5 · Baja directa de héroe +1">Tower +5 · Direct hero kill +1</span>
+      </button>
+      <div class="choice-alternatives">
+        <button type="button" class="deployment-choice" data-mode-choice="mid-rush">
+          <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M6 26 26 6m-13 0h13v13M5 18l9-9m4 14 9-9M3 24l5 5"/></svg><strong data-starter-es="Asalto central">Mid Rush</strong>
+          <span data-starter-es="3 min · Un carril · Con bots">3 min · One lane · With bots</span>
+        </button>
+        <button type="button" class="deployment-choice" data-mode-choice="ancient-assault">
+          <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 2 26 14 16 30 6 14ZM6 14h20M16 2v28M8 24l-5 1 5 4m16-5 5 1-5 4"/></svg><strong data-starter-es="Asalto al Ancestro">Ancient Assault</strong>
+          <span data-starter-es="Sube de nivel y destruye el Ancestro rival.">Level up and destroy the enemy Ancient.</span>
+        </button>
+        <button type="button" class="deployment-choice" data-mode-choice="regular">
+          <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M5 3l18 18-2 2L3 5V3Zm12 21 7-7m-3 4 6 6m-2 1 3-3M18 10l7-7h4v2l-8 8M12 18l-7 7m2 3-4-4m6-7 6 6"/></svg><strong data-starter-es="Asedio clásico">Classic siege</strong>
+          <span data-starter-es="Planta tu carga o desactiva la del rival.">Plant a charge in the enemy base or defuse theirs.</span>
+        </button>
+        <button type="button" class="deployment-choice" data-mode-choice="lane-camp">
+          <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M13 4 27 27H3L17 4m-7 23 5-9 5 9m5-22v11m-4-6 4-6 4 6m-8 4 4-6 4 6"/></svg><strong data-starter-es="Carril y campamento">Lane &amp; camp</strong>
+          <span data-starter-es="Avanza por el carril o toma un campamento.">Push a lane or raid a camp.</span>
+        </button>
+        <button type="button" class="deployment-choice" data-mode-choice="loadout">
+          <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 9 16 3l12 6v14l-12 6-12-6Zm0 0 12 6 12-6M16 15v14M10 6l12 6v7l-3-1-3 3"/></svg><strong data-starter-es="Equipamiento y botín">Loadout &amp; loot</strong>
+          <span data-starter-es="5v5 · Recupera el equipo de los caídos.">5v5 · Recover fallen gear during the siege.</span>
+        </button>
+        <button type="button" class="deployment-choice" data-mode-choice="loadout-6v6">
+          <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M11 10l5-3 5 3v4l-5 4-5-4Zm-4 17v-4l9-5 9 5v4M7 8 3 10v4l4 3m-5 7v-4l5-3 2 1M25 8l4 2v4l-4 3m5 7v-4l-5-3-2 1"/></svg><strong data-starter-es="Equipamiento 6v6">Six per side</strong>
+          <span data-starter-es="6v6 · Botín y un héroe más por bando.">6v6 · Play for loot with an extra hero on each side.</span><span class="choice-limit" data-starter-es="Elige solitario o una sala privada.">Available solo or in a private room.</span>
+        </button>
+      </div>
+    </div>
+  </section>
+  <section id="deployment-practice" class="deployment-chooser" data-chooser-page="practice" aria-labelledby="practice-title" hidden>
+    <div class="deployment-chooser-head">
+      <button type="button" data-chooser-back data-starter-es="Volver">Back</button>
+      <h2 tabindex="-1" id="practice-title" data-starter-es="Bots y práctica">Bots &amp; practice</h2>
+    </div>
+    <div class="bot-level" role="group" aria-labelledby="bot-level-name">
+      <b id="bot-level-name" data-starter-es="Dificultad">Bot skill</b>
+      <button type="button" data-bot-level="recruit" aria-pressed="false" data-starter-es="Recluta">Recruit</button>
+      <button type="button" data-bot-level="regular" aria-pressed="true" data-starter-es="Normal">Regular</button>
+      <button type="button" data-bot-level="veteran" aria-pressed="false" data-starter-es="Veterano">Veteran</button>
+    </div>
+    <div class="practice-options">
+      <button type="button" data-practice="duel">
+        <small data-starter-es="1 contra 1 · 90 s">1v1 · 90 sec</small>
+        <span class="river-pair" aria-hidden="true"><i></i><em>VS</em><i></i></span>
+        <strong data-starter-es="Duelo del río">River Duel</strong>
+        <span data-starter-es="Mismas armas. Gana con 3 bajas.">Matched guns. First to 3 kills.</span>
+        <b data-starter-es="Jugar duelo  ▶">Play duel  ▶</b>
+      </button>
+      <div class="choice-alternatives">
+        <button type="button" data-practice="range">
+          <svg aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="5"/><path d="M16 1v9m0 12v9M1 16h9m12 0h9"/></svg>
+          <strong data-starter-es="Campo de tiro">Aim range</strong>
+          <span data-starter-es="Prueba las armas y el retroceso.">Try guns and learn recoil.</span>
+        </button>
+        <button type="button" data-practice="training">
+          <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M5 26 25 6m-9 0h9v9M4 15V5h10m13 12v10H17"/></svg>
+          <strong data-starter-es="Práctica de carril">Lane drill</strong>
+          <span data-starter-es="Guía tu oleada hasta una torre.">Escort a wave to a tower.</span>
+        </button>
+        <button type="button" data-practice="tour">
+          <svg aria-hidden="true" viewBox="0 0 32 32"><path d="m3 7 9-4 8 4 9-4v22l-9 4-8-4-9 4zm9-4v22m8 4V7"/></svg>
+          <strong data-starter-es="Recorrido del mapa">Map tour</strong>
+          <span data-starter-es="Explora seis lugares clave.">Visit six landmarks.</span>
+        </button>
+      </div>
+    </div>
+  </section>
+  <section id="deployment-view" class="deployment-chooser" data-chooser-page="view" aria-labelledby="deployment-view-title" hidden>
+    <div class="deployment-chooser-head">
+      <button type="button" data-chooser-back data-starter-es="Volver">Back</button>
+      <h2 tabindex="-1" id="deployment-view-title" data-starter-es="Vista de cámara">Camera view</h2>
+    </div>
+    <div class="deployment-chooser-list deployment-view-options" role="radiogroup" aria-label="Camera view" data-starter-aria-es="Vista de cámara">
+      <label class="deployment-choice">
+        <i class="deployment-choice-art" aria-hidden="true"></i>
+        <input type="radio" name="starter-camera" value="first-person" data-camera-view="first-person" data-view-choice="first-person" checked>
+        <strong data-starter-es="Primera persona">First person</strong>
+        <span data-input="mouse" data-starter-es="Mueve el ratón para mirar. Haz clic para disparar.">Move the mouse to look. Click to fire.</span>
+        <span data-input="touch" data-starter-es="Desliza para mirar. Mantén el gatillo dorado para disparar.">Swipe to look. Hold the gold trigger to fire.</span>
+      </label>
+      <label class="deployment-choice">
+        <i class="deployment-choice-art" aria-hidden="true"></i>
+        <input type="radio" name="starter-camera" value="overhead" data-camera-view="overhead" data-view-choice="overhead">
+        <strong data-starter-es="Desde arriba">Overhead</strong>
+        <span data-input="mouse" data-starter-es="Clic para disparar. Clic derecho para caminar.">Click to shoot. Right-click the ground to move.</span>
+        <span data-input="touch" data-starter-es="Toca para disparar. Caminar traza la ruta. Pellizca para ampliar.">Tap to fire. Walk sets a route. Pinch to zoom.</span>
+      </label>
+    </div>
+    <p class="choice-foot" data-starter-es="Puedes cambiar de vista durante la partida.">You can switch views during the match.</p>
+  </section>
+  <section id="deployment-friends" class="deployment-chooser" data-chooser-page="friends" aria-labelledby="deployment-friends-title" hidden>
+    <div class="deployment-chooser-head">
+      <button type="button" data-chooser-back data-starter-es="Volver">Back</button>
+      <h2 tabindex="-1" id="deployment-friends-title" data-starter-es="Grupo">Party</h2>
+    </div>
+    <div class="deployment-friends-actions">
+      <div class="choice-parties">
+      <button type="button" class="deployment-choice" data-friends-action="solo">
+        <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 2 6 8v12l7 7-1-10-4-3 8 2 8-2-4 3-1 10 7-7V8Zm0 0v10"/></svg><strong data-starter-es="En solitario con bots">Solo with bots</strong>
+        <span data-starter-es="Elige un carril y guía a tu escuadra.">Choose a lane and lead your squad.</span>
+      </button>
+      <button type="button" class="deployment-choice" data-friends-action="unranked">
+        <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 3a13 13 0 1 0 .01 0M4 12h24M4 20h24M16 3c-9 9-9 17 0 26 9-9 9-17 0-26Z"/></svg><strong data-starter-es="Partida pública">Public match</strong>
+        <span data-starter-es="Entra en una partida sin rango. Se te asigna un bando.">Join an unranked match. Your side is assigned.</span><span class="choice-limit" data-starter-es="Para jugar 6v6, elige una sala privada o juega en solitario.">For six per side, play solo or create a private room.</span>
+      </button>
+      <button type="button" class="deployment-choice" data-friends-action="create">
+        <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M4 28V8l12-5 12 5v20h-7V17l-5-3-5 3v11Zm12-8v8m-4-4h8"/></svg><strong data-starter-es="Crear sala privada">Create private room</strong>
+        <span data-starter-es="Despliega para crear la sala y comparte el enlace de invitación.">Deploy to create the room, then share its invite link.</span>
+      </button>
+      </div>
+      <div class="choice-invite">
+        <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M3 9l13-7 13 7v15l-13 6-13-6Zm0 0 13 10 13-10M3 24l9-8m17 8-9-8"/></svg>
+        <h3 data-starter-es="Unirse a una sala">Join a room</h3>
+        <div class="deployment-code">
+          <label for="starter-room-code" data-starter-es="Código de 6 caracteres">Six-character room code</label>
+          <div>
+            <input id="starter-room-code" placeholder="– – – – – –" data-friends-code maxlength="6" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-describedby="choice-room-error">
+            <button type="button" data-friends-action="join" data-starter-es="Usar código">Use code</button>
+          </div>
+        </div>
+        <p id="choice-room-error" role="status" data-friends-status></p>
+        <a class="deployment-watch" data-friends-watch hidden data-starter-es="Ver con clave de observador">Watch with observer key</a>
+      </div>
+    </div>
+  </section>
+  <div class="starter-meta rack-width"><span data-starter-status role="status"></span><button type="button" data-press="cancel-join" data-starter-cancel hidden data-starter-es="Cancelar despliegue">Cancel deployment</button></div>
+</form>
+<script>
+{
+  const form=document.getElementById('starter-shop'), lang=document.documentElement.dataset.starterLanguage
+  // The standalone party chooser can change who assigns the faction before
+  // the full UI mounts. Reuse this caption when the chooser changes mode.
+  form.markDraftPick=()=>{
+    const {deploymentTeam, deploymentRole}=document.documentElement.dataset
+    const side=deploymentTeam==='dire'?'Dire':'Radiant'
+    const title=(lang==='es'?spanish:english)[deploymentRole]
+    form.querySelector('[data-starter-role]').textContent=form.dataset.heroAssigned==='true'?title:lang==='es'?title+' '+side:side+' '+title
+    for(const b of form.querySelectorAll('[data-team],[data-quick-role]')){
+      const selected=b.dataset.team!=null ? (b.dataset.team==='1')===(deploymentTeam==='dire') : b.dataset.quickRole===deploymentRole
+      b.setAttribute('aria-pressed',String(selected))
+    }
+  }
+  // The first painted order can be accepted seconds before the game module loads.
+  // Request ordinary canvas capture in that gesture and pass its actual result to join.
+  let lastTouch=false
+  form.addEventListener('pointerdown',e=>{if(e.isTrusted)lastTouch=e.pointerType==='touch'},true)
+  form.addEventListener('keydown',e=>{if(e.isTrusted)lastTouch=false},true)
+  form.reserveStarterAim = event => {
+    if (!event.isTrusted || form.pendingStarterAim || document.documentElement.dataset.entryDefault!=='solo' || document.hidden) return
+    // An embedded document can receive a trusted click before its window's
+    // focus event. Remember this specific gesture, including any later blur.
+    const focusPending=!document.hasFocus()
+    if(focusPending && window===window.top)return
+    const canvas=document.getElementById('game')
+    const listening=new AbortController(), options={signal:listening.signal}
+    const aim={interrupted:false,focusPending,detach:()=>listening.abort()}
+    form.pendingStarterAim=aim
+    let acquired=false
+    const interrupt=()=>{aim.interrupted=true}
+    window.addEventListener('blur',interrupt,options)
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)interrupt()},options)
+    document.addEventListener('pointerlockchange',()=>{
+      if(document.pointerLockElement===canvas)acquired=true
+      else if(acquired)interrupt()
+    },options)
+    canvas.focus({preventScroll:true})
+    // The overhead field follows the browser cursor, including menu returns.
+    // Keep tracking interruptions during loading without capturing that cursor.
+    aim.touch=lastTouch || event.pointerType==='touch' || matchMedia('(pointer:coarse)').matches
+    if(document.documentElement.dataset.cameraPreference==='overhead' || aim.touch){
+      aim.ready=Promise.resolve(true)
+      return
+    }
+    aim.ready=new Promise(resolve=>{
+      const resultEvents=new AbortController()
+      const finish=ok=>{
+        clearTimeout(timer)
+        resultEvents.abort()
+        resolve(ok)
+      }
+      const timer=setTimeout(()=>finish(document.pointerLockElement===canvas),2500)
+      try{
+        if(!canvas.requestPointerLock){finish(false);return}
+        const granted=canvas.requestPointerLock()
+        if(granted?.then)granted.then(()=>finish(true),()=>finish(false))
+        else{
+          const watch={signal:resultEvents.signal}
+          document.addEventListener('pointerlockchange',()=>finish(document.pointerLockElement===canvas),watch)
+          document.addEventListener('pointerlockerror',()=>finish(false),watch)
+          if(document.pointerLockElement===canvas)finish(true)
+        }
+      }catch{finish(false)}
+    })
+  }
+  // Preserve a hero or faction choice even during the first module download.
+  form.addEventListener('click',event=>{
+    const b=event.target.closest?.('[data-quick-role],[data-team]')
+    if(!b||b.closest('#ui')||b.disabled)return
+    if(b.dataset.team!=null)document.documentElement.dataset.deploymentTeam=b.dataset.team==='1'?'dire':'radiant'
+    if(b.dataset.quickRole)document.documentElement.dataset.deploymentRole=b.dataset.quickRole
+    form.markDraftPick()
+    form.dataset.draftPick='true'
+  })
+  const english={scout:'Scout',warden:'Warden',quartermaster:'Quartermaster',medic:'Medic',trickster:'Trickster'}
+  const spanish={scout:'Explorador',warden:'Guardián',quartermaster:'Intendente',medic:'Médico',trickster:'Embaucador'}
+  const invitedRoom=document.documentElement.dataset.starterRoom
+  form.dataset.joinExisting=invitedRoom?'true':'false'
+  const run=form.querySelector('#run-at-horn')
+  try{run.checked=localStorage.getItem('siege.runAtHorn')!=='off'}catch{}
+  run.addEventListener('change',()=>{try{localStorage.setItem('siege.runAtHorn',run.checked?'on':'off')}catch{}})
+  const home=form.querySelector('[data-chooser-page=home]')
+  const backToSides=form.querySelector('[data-draft-back]')
+  form.setDraftStep=step=>{
+    form.dataset.draftStep=step
+    home.setAttribute('aria-labelledby',step==='side'?'draft-sides-title':'starter-heading')
+  }
+  form.setDraftStep(invitedRoom?'hero':'side')
+  form.lang=lang
+  for(const input of form.querySelectorAll('input[data-camera-view]'))input.checked=input.value===document.documentElement.dataset.cameraPreference
+  if(lang==='es')document.getElementById('game').setAttribute('aria-label','Campo de batalla de Ancient Siege')
+  for(const el of form.querySelectorAll('[data-starter-es]')){
+    el.dataset.starterEn=el.textContent
+    if(lang==='es')el.textContent=el.dataset.starterEs
+  }
+  for(const el of form.querySelectorAll('[data-starter-aria-es]')){
+    el.dataset.starterAriaEn=el.getAttribute('aria-label')
+    if(lang==='es')el.setAttribute('aria-label',el.dataset.starterAriaEs)
+  }
+  // Match the first paint, the interactive chooser and a late language switch.
+  // A code-only invitation cannot promise the locally selected mode or size.
+  const goals=form.querySelectorAll('[data-goal]'),size=form.querySelector('[data-match-size]')
+  const formats=form.querySelectorAll('[data-draft-mode]')
+  const abilities=form.querySelector('#hero-home-action [data-starter-es]')
+  let shownMode
+  form.showObjective=mode=>{
+    if(mode===shownMode)return
+    shownMode=mode
+    const levels=mode==='ancient-assault'
+    abilities.dataset.starterEn=levels?'Abilities & levels':'Abilities'
+    abilities.dataset.starterEs=levels?'Habilidades y niveles':'Habilidades'
+    abilities.textContent=form.lang==='es'?abilities.dataset.starterEs:abilities.dataset.starterEn
+    const goal=!mode?'host':['ancient-assault','tower-race','mid-rush'].includes(mode)?mode:'regular'
+    for(const copy of goals)copy.hidden=copy.dataset.goal!==goal
+    for(const format of formats)format.setAttribute('aria-pressed',String(format.dataset.draftMode===mode))
+    size.hidden=!mode
+    size.textContent=mode==='loadout-6v6'?'6v6':'5v5'
+  }
+  const mode=document.documentElement.dataset.starterMode,unknownRoom=invitedRoom&&!new URLSearchParams(location.search).has('mode')
+  form.showObjective(unknownRoom?null:mode)
+  const selectedMode=form.querySelector('[data-mode-choice="'+mode+'"] strong')
+  if(selectedMode)form.querySelector('[data-current-mode]').textContent=unknownRoom
+    ? (lang==='es'?'Modo del anfitrión':'Host’s mode') : selectedMode.textContent
+  if(invitedRoom)form.querySelector('[data-current-party]').textContent=(lang==='es'?'Sala ':'Room ')+invitedRoom
+  // The same faction and portrait controls stay mounted across steps. This
+  // keeps early input, keyboard focus and the live lobby on a single pick.
+  let browsingDraft=false
+  function showSides(){
+    form.setDraftStep('side')
+    form.querySelector('[data-team][aria-pressed=true]')?.focus({preventScroll:true})
+  }
+  backToSides.addEventListener('click',showSides)
+  form.addEventListener('click',event=>{
+    if(home.hidden||form.dataset.draftStep!=='side')return
+    const pick=event.target.closest('button:enabled')
+    if(!pick)return
+    if(pick.dataset.draftMode&&!form.dataset.starterWired){
+      form.dataset.pendingDraftMode=pick.dataset.draftMode
+      form.showObjective(pick.dataset.draftMode)
+      form.querySelector('[data-current-mode]').textContent=form.querySelector('[data-mode-choice="'+pick.dataset.draftMode+'"] strong').textContent
+    }else if(!browsingDraft&&pick.matches('[data-team],[data-quick-role]')){
+      form.setDraftStep('hero')
+      if(pick.hasAttribute('data-team'))form.querySelector('[data-quick-role][aria-pressed=true]')?.focus({preventScroll:true})
+    }
+  })
+  const selectedGun=form.querySelector('[data-starter-weapon]:checked')
+  if(selectedGun)form.querySelector('[data-starter-title]').textContent=selectedGun.closest('label').querySelector('b').textContent
+  // A native radio can change before the launcher module takes over the quote.
+  form.addEventListener('change', event=>{
+    const gun=event.target
+    if(form.dataset.starterWired || !gun.matches('[data-starter-weapon]:checked'))return
+    const price=Number(gun.dataset.price), amount=n=>n.toLocaleString(lang==='es'?'es-ES':'en-US',{useGrouping:'always'})+' CR'
+    form.querySelector('[data-starter-title]').textContent=gun.closest('label').querySelector('b').textContent
+    form.querySelector('[data-starter-total]').textContent=amount(price)
+    const remaining=amount(Number(form.dataset.credits)-price)
+    form.querySelector('[data-starter-balance]').textContent=remaining
+    form.querySelector('[data-draft-remaining]').textContent=lang==='es'?'Quedan '+remaining:remaining+' left'
+    form.querySelector('[data-starter-free]').hidden=price===0
+  })
+  if(document.documentElement.dataset.cameraPreference==='overhead')form.querySelector('[data-current-view]').textContent=lang==='es'?'Desde arriba':'Overhead'
+  // Arrow keys cycle a row. Keep normal Tab navigation and use the same
+  // click path as a pointer, including before the full game has loaded.
+  form.addEventListener('keydown',event=>{
+    if(event.altKey||event.metaKey||event.ctrlKey||event.shiftKey)return
+    if(event.key==='Escape'&&!event.defaultPrevented&&!home.hidden&&form.dataset.draftStep==='hero'&&
+      !lane.open&&!backToSides.disabled&&form.dataset.heroAssigned!=='true'&&form.dataset.joinExisting!=='true'){
+      event.preventDefault();event.stopPropagation();showSides();return
+    }
+    const row=event.target.closest?.('.draft-lineup,.draft-sides,.draft-formats')
+    if(!row||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return
+    const buttons=[...row.querySelectorAll('button:enabled:not([hidden])')]
+    const current=buttons.indexOf(event.target)
+    if(current<0)return
+    event.preventDefault();event.stopPropagation()
+    const next=event.key==='Home'?0:event.key==='End'?buttons.length-1:
+      (current+(event.key==='ArrowLeft'?-1:1)+buttons.length)%buttons.length
+    browsingDraft=true
+    buttons[next].focus()
+    // Practice opens another page. Arrowing past it should stay in the row.
+    if(!buttons[next].hasAttribute('data-choose'))buttons[next].click()
+    browsingDraft=false
+  })
+  // The lane is a native radio group. Arrows preview choices without closing
+  // it. Pointer selection, Enter and Escape return to the same summary.
+  const lane=form.querySelector('.draft-plan'), laneSummary=lane.querySelector('summary')
+  const showLane=()=>{form.querySelector('[data-current-lane]').textContent=lane.querySelector(':checked').closest('label').querySelector('span').textContent}
+  const closeLane=()=>{lane.open=false;laneSummary.focus({preventScroll:true})}
+  form.showLane=showLane
+  showLane()
+  lane.addEventListener('change',showLane)
+  let browsingLane=false
+  lane.addEventListener('pointerdown',()=>{browsingLane=false})
+  lane.addEventListener('click',event=>{
+    // A label forwards its click with detail=0 in some engines.
+    if(event.target.matches('input')&&!browsingLane)closeLane()
+  })
+  lane.addEventListener('keyup',()=>{browsingLane=false})
+  lane.addEventListener('keydown',event=>{
+    browsingLane=event.key.startsWith('Arrow')
+    if(lane.open&&(event.key==='Escape'||(event.key==='Enter'&&event.target.matches('input')))){
+      event.preventDefault();event.stopPropagation();closeLane()
+    }
+  })
+  for(const event of ['pointerdown','focusin'])document.addEventListener(event,e=>{
+    if(lane.open&&!lane.contains(e.target))lane.open=false
+  },true)
+  form.markDraftPick()
+}
+</script>
+<div id="ui"></div>
+<div id="restoring" role="status" hidden>Seat restored · Preparing the battlefield…</div>
+<section id="startup" role="status">
+<strong>Ancient Siege</strong><p>Loading the battlefield…</p><button hidden>Retry loading</button>
+</section>
+<section id="seat-invite-choice" class="seat-invite-choice" role="dialog" aria-modal="true" aria-labelledby="seat-choice-heading" aria-describedby="seat-choice-copy" hidden>
+  <div><h1 id="seat-choice-heading">Choose your match</h1><p id="seat-choice-copy"></p>
+    <div class="seat-choice-actions"><button class="primary" data-seat-choice="invite" type="button"></button><button class="secondary" data-seat-choice="resume" type="button"></button><a data-invite-new-tab hidden target="_blank" rel="noopener">Open invitation in a new tab</a></div>
+  </div>
+</section>
+<dialog id="seat-recovery" aria-labelledby="recovery-title" aria-describedby="recovery-message recovery-seat">
+  <h2 id="recovery-title">Reconnecting to your match</h2>
+  <p id="recovery-message" role="status"></p>
+  <p id="recovery-seat"></p>
+  <div class="seat-choice-actions"><button type="button" class="primary" data-recovery="retry">Retry now</button><button type="button" class="secondary" data-recovery="cancel">Cancel reconnect</button></div>
+</dialog>
+<noscript>Ancient Siege requires JavaScript and WebGL to run.</noscript>
+<script type="module" src="/client/rampart.js"></script>
+<script type="module" src="/client/fountain-landing.js"></script>
+<script type="module" src="/client/boot.js"></script>
+</body></html>

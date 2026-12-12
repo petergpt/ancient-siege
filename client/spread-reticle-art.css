@@ -1,0 +1,29 @@
+/* The stock central pixel is the aiming axis. Only its four existing arms move.
+   Preserve the selected crosshair color, dot mode, scoped ring and hit feedback. */
+#hud:is([data-aim=hip],[data-aim=sights]) #crosshair[data-owner-spread]:not(.dot) i {
+  transform: translate(calc(var(--recoil-x-px, 0px) + var(--arm-x, 0px)),
+                       calc(var(--recoil-y-px, 0px) + var(--arm-y, 0px)));
+}
+#hud:is([data-aim=hip],[data-aim=sights]) #crosshair[data-owner-spread]:not(.dot) i:nth-child(1) {
+  --arm-x: calc(0px - var(--dispersion-px));
+}
+#hud:is([data-aim=hip],[data-aim=sights]) #crosshair[data-owner-spread]:not(.dot) i:nth-child(2) {
+  --arm-x: var(--dispersion-px);
+}
+#hud:is([data-aim=hip],[data-aim=sights]) #crosshair[data-owner-spread]:not(.dot) i:nth-child(3) {
+  --arm-y: calc(0px - var(--dispersion-px));
+}
+#hud:is([data-aim=hip],[data-aim=sights]) #crosshair[data-owner-spread]:not(.dot) i:nth-child(4) {
+  --arm-y: var(--dispersion-px);
+}
+
+/* A flat foot on the far end of the lower arm reads independently of the
+   measured shot gap. Its two-pixel stem still ends at the original radius. */
+#hud:is([data-aim=hip],[data-aim=sights]) #crosshair[data-owner-spread][data-owner-crouched]:not(.dot) i:nth-child(4)::after {
+  content:"";
+  position:absolute;
+  left:-4px;bottom:0;
+  width:10px;height:2px;
+  background:var(--ret);
+  box-shadow:0 0 2px #000;
+}

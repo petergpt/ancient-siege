@@ -1,0 +1,194 @@
+/* Keep the two stances next to the role ability. Changing a cry never adds
+   a banner to the aiming area or another layer above the minimap. */
+#hud #tool-state:has(#battle-cry:not([hidden])) {width:150px}
+@media(min-width:1101px) and (min-height:630px) {
+  :where(html:not([data-touch-play])) #hud[data-perspective=self]:not([data-large-hud]):not(:has(#back-in-action > #return-trip:not([hidden]))) #tool-state:has(#battle-cry:not([hidden])) {width:auto}
+}
+#battle-cry {
+  --rush:var(--as-gold,#e9be73);--guard:#a8e0ff;
+  container:cry / inline-size;
+  margin-top:5px;padding-top:4px;border-top:1px solid var(--as-line,#bad0cc30);
+  font:600 13px/1.12 var(--cond);font-variant-numeric:tabular-nums;
+  color:var(--field-text,#f6f2e5);letter-spacing:.01em;text-transform:none;
+  text-align:left;overflow-wrap:anywhere;
+}
+#battle-cry .cry-strip {
+  display:grid;align-items:center;gap:2px 5px;
+  grid-template-columns:minmax(0,1fr) auto;min-height:38px;
+}
+#battle-cry :is(.cry-choice,.cry-receipt,.cry-count) {
+  display:flex;align-items:center;gap:3px;min-width:0;
+}
+#battle-cry .cry-choice {grid-column:1}
+#battle-cry .cry-choice[data-kind=guard] {grid-row:2;grid-column:1/-1}
+#battle-cry .cry-count {grid-column:2;grid-row:1;color:var(--field-text);gap:1px}
+#battle-cry .cry-count[data-alone] {color:var(--field-muted,#b1c0c1)}
+#battle-cry svg {flex:none;width:1.1em;height:1.1em}
+#battle-cry [data-cry-mark=rush] {color:var(--rush)}
+#battle-cry [data-cry-mark=guard] {color:var(--guard)}
+#battle-cry kbd,#battle-cry[data-cry=wait] .cry-receipt b {
+  box-sizing:border-box;min-width:1.5em;max-width:100%;padding:0 .2em;
+  border:1px solid #9ab2b472;border-radius:2px;text-align:center;
+  font:650 .94em/1.22 var(--cond);letter-spacing:0;color:var(--field-muted,#b1c0c1);
+}
+#battle-cry[data-current=rush] [data-kind=rush] kbd {color:var(--rush);border-color:currentColor}
+#battle-cry[data-current=guard] [data-kind=guard] kbd {color:var(--guard);border-color:currentColor}
+#battle-cry .cry-receipt {grid-area:1/1}
+#battle-cry .cry-outcome {grid-area:2/1/3/-1}
+#battle-cry .cry-next {display:flex;align-items:center;gap:3px;grid-area:1/2;justify-self:end;color:var(--field-muted);white-space:nowrap}
+#battle-cry[data-cry=wait] .cry-strip {grid-template-columns:auto minmax(0,1fr) auto}
+#battle-cry[data-cry=wait] .cry-outcome {grid-area:1/2;margin-right:auto;color:var(--field-muted)}
+#battle-cry[data-cry=wait] .cry-next {grid-area:1/3}
+#battle-cry[data-cry=rush] .cry-receipt {color:var(--rush)}
+#battle-cry[data-cry=guard] .cry-receipt {color:var(--guard)}
+#battle-cry[data-cry=ready] :is(.cry-receipt,.cry-outcome,.cry-next),
+#battle-cry:not([data-cry=ready]) :is(.cry-choice,.cry-count),
+#battle-cry:not([data-cry=rush]) .cry-receipt [data-cry-mark=rush],
+#battle-cry:not([data-cry=guard]) .cry-receipt [data-cry-mark=guard] {display:none}
+#battle-cry .cry-spoken {
+  position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;
+}
+@container cry (width < 110px) {
+  #battle-cry .cry-count svg {display:none}
+  #battle-cry .cry-strip {column-gap:2px;font-size:12px}
+  #battle-cry .cry-choice {gap:2px}
+}
+@container cry (width >= 180px) {
+  #battle-cry .cry-strip {grid-template-columns:auto minmax(0,1fr) auto;column-gap:5px;min-height:20px;font-size:14px}
+  #battle-cry .cry-choice {gap:2px}
+  #battle-cry .cry-choice[data-kind=guard],#battle-cry .cry-outcome {grid-area:1/2}
+  #battle-cry .cry-count,#battle-cry .cry-next {grid-area:1/3}
+}
+@media(forced-colors:active) {
+  #battle-cry[data-current=rush] [data-kind=rush] kbd,#battle-cry[data-current=guard] [data-kind=guard] kbd {border:2px solid Highlight}
+}
+#battle-cry kbd {text-transform:none}
+#battle-cry .cry-choice b {white-space:nowrap}
+#battle-cry .cry-count[data-alone] svg {display:none}
+/* Spend the same two lines on the earned opening. The gold timer counts
+   time left to press Rush. The ordinary recharge returns after use or expiry. */
+#battle-cry[data-cry=follow] {
+  border-color:var(--rush);
+  border-image:linear-gradient(to right,var(--rush) var(--cry-left,100%),#655338 var(--cry-left,100%)) 1;
+}
+.match-board .board-guard {
+  display:flex;align-items:center;flex-wrap:wrap;gap:3px 12px;
+  padding:7px 10px;margin-bottom:8px;background:#12252c;border-left:2px solid #86cbe9;
+  color:#d3e2e6;font:600 15px/1.3 var(--cond);font-variant-numeric:tabular-nums;
+}
+.match-board .board-guard :is(svg,strong) {color:#a8e0ff}
+.match-board .board-guard svg {width:1.15em;height:1.15em;margin-right:-6px}
+.match-board .board-guard b {color:#fff0ce}
+#battle-cry[data-cry=follow] .cry-receipt {display:none}
+#battle-cry[data-cry=follow] .cry-choice[data-kind=rush] {
+  display:flex;grid-area:1/1;color:var(--rush);
+}
+#battle-cry[data-cry=follow] .cry-choice b {white-space:normal}
+#battle-cry[data-cry=follow] .cry-next {color:var(--rush)}
+#battle-cry[data-cry=follow] .cry-outcome {color:var(--guard)}
+@container cry (width < 240px) {
+  #battle-cry[data-cry=follow] .cry-choice svg,
+  #battle-cry[data-cry=follow] .cry-next svg {display:none}
+}
+@container cry (180px <= width < 240px) {
+  #battle-cry[data-cry=follow] .cry-strip {font-size:13px;column-gap:4px}
+}
+@container cry (width < 95px) {
+  #battle-cry .cry-choice[data-kind=guard] svg {display:none}
+}
+@media(min-width:551px) {
+  #hud[data-perspective=self]:not(:has(#back-in-action > #return-trip:not([hidden]))) .hud-bottom:not(.right):has(#battle-cry:not([hidden])) #health-block {align-self:flex-end}
+}
+@media(min-width:1101px) and (min-height:630px) {
+  #hud[data-perspective=self]:not([data-large-hud]):not(:has(#back-in-action > #return-trip:not([hidden]))) .hud-bottom:not(.right):has(#battle-cry:not([hidden])) #health-block {align-self:stretch}
+}
+@media(min-width:781px) and (max-width:1000px) {
+  html #hud[data-perspective=self]:has(#battle-cry:not([hidden])):has(#keys:not([hidden],[data-connection])):not([data-focus-hud]) {
+    grid-template-rows:minmax(0,1fr) auto auto minmax(var(--edge-right),max-content);
+    & .hud-bottom:not(.right) {grid-column:1/-1;max-inline-size:calc((57vw - 16px) / var(--hs));bottom:36px}
+    & #keys {grid-area:4/1/5/-1;transform:none;place-self:center;padding-block:1px}
+  }
+}
+@container cry (width < 85px) {
+  #battle-cry .cry-choice svg,#battle-cry .cry-next svg {display:none}
+}
+@media(min-width:551px) and (max-width:780px) and (max-height:410px) {
+  #hud[data-perspective=self] #tool-state:has(#battle-cry:not([hidden])) > #voice-state:not([hidden]) {
+    left:auto;right:0;transform-origin:right bottom;
+  }
+  /* Ordinary shortcut hints are already hidden at this width. Give that
+     space back to the field, except when the connection row needs it. */
+  html[data-overhead-camera] #hud[data-perspective=self]:has(#battle-cry:not([hidden])):not(:has(#keys[data-connection],#back-in-action > #return-trip:not([hidden]))) .hud-bottom:not(.right) {bottom:9px}
+  #hud[data-large-hud][data-perspective=self]:has(#battle-cry:not([hidden])):not(:has(#back-in-action > #return-trip:not([hidden]))) {
+    & .hud-bottom:not(.right) #health-block {width:124px;min-width:0}
+    & #tool-state {padding:2px 4px;line-height:1.07;letter-spacing:0}
+    & #signature-line:not([hidden]) {font-size:12px;line-height:1.02;margin-top:1px}
+    & #battle-cry {padding-top:1px;margin-top:2px}
+    & #battle-cry .cry-strip {min-height:34px;row-gap:0}
+  }
+}
+
+/* The return choices reserve the centre of the bottom row. Keep full names,
+   three-digit health and short-lived bonuses legible in the left column. */
+html #hud[data-perspective=self]:has(#back-in-action > #return-trip:not([hidden])):has(#battle-cry:not([hidden])) {
+  @media(min-width:571px) and (max-width:1020px) {
+    & #op-name {display:block;white-space:normal;overflow-wrap:normal;letter-spacing:.015em}
+    & #hp {white-space:nowrap}
+    & #health-block:not([data-rally]) #hp-owner {
+      position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;
+    }
+    & #health-block[data-rally] .stat-main {gap:4px}
+    & #health-block[data-rally] #hp-owner {font-size:10px;letter-spacing:0}
+  }
+  @media(min-width:571px) and (max-height:920px) {
+    &[data-large-hud] .map-hud #mini {max-width:calc(19vh / var(--hs));height:auto;aspect-ratio:1}
+  }
+  @media(min-width:571px) and (max-height:710px) {
+    & #tool-state {padding:3px 5px;line-height:1.1;letter-spacing:0}
+    & #tool-state > #voice-state:not([hidden]) {padding:1px 0}
+    & #signature-line:not([hidden]) {font-size:12px;line-height:1.02;margin-top:1px}
+    & #battle-cry {padding-top:1px;margin-top:2px}
+    & #battle-cry .cry-strip {min-height:34px;row-gap:0}
+  }
+  @media(min-width:571px) and (max-height:520px) {
+    /* Use the space beside the square map for the order. Before orders
+       arrive the lane shortcut and movement hint can share that space. */
+    & .map-hud:has(#squad-call:not([hidden]),#lane-follow:not([hidden])) {
+      display:grid;grid-template-columns:min(43%,calc(18vh / var(--hs))) minmax(0,1fr);column-gap:3px;
+      & > * {grid-column:1/-1}
+      & #mini {grid-area:1/1;width:100%}
+      & #squad-call {
+        grid-area:1/2;flex-direction:column;justify-content:center;align-items:start;
+        gap:2px;padding:1px 3px;margin:0;line-height:1.05;
+      }
+      & #squad-call>div {max-width:100%}
+      & #squad-names {display:none}
+      &:has(#squad-call[hidden]) {
+        & #mini {grid-row:1/3}
+        & #lane-follow {grid-area:1/2;align-self:end;padding:2px 3px}
+        & #arena-look-hint {grid-area:2/2;align-self:start;padding:2px 3px}
+      }
+    }
+  }
+  @media(min-width:686px) and (max-width:1020px) and (max-height:410px) {
+    & .hud-bottom:not(.right) {transform:scale(min(var(--hs),1.15))}
+  }
+  @media(min-width:686px) and (max-width:1020px) and (max-height:710px) {
+    & .hud-bottom:not(.right):has(#voice-state:not([hidden]),#signature-line:not([hidden])) {
+      transform:scale(min(var(--hs),1.15));
+    }
+  }
+  @media(min-width:571px) and (max-height:410px) {
+    & .hud-bottom:not(.right):has(#voice-state:not([hidden]),#signature-line:not([hidden])) {transform:scale(1)}
+  }
+  @media(min-width:571px) and (min-height:711px) and (max-height:920px) {
+    &[data-large-hud] .map-hud:has(#squad-call:not([hidden])):has(#lane-follow:not([hidden])) #mini {max-width:calc(13vh / var(--hs))}
+  }
+}
+/* A connection notice raises the lower row. Leave room above it for the
+   map and tower advice even with voice and a new level visible together. */
+@media(min-width:551px) and (max-width:780px) and (max-height:410px) {
+  html #hud[data-large-hud][data-perspective=self]:has(#keys[data-connection]:not([hidden])):has(#battle-cry:not([hidden])):not(:has(#back-in-action > #return-trip:not([hidden]))) .hud-bottom:not(.right) {
+    transform:scale(min(var(--hs),1.25));
+  }
+}

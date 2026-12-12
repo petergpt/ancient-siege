@@ -1,0 +1,159 @@
+.camera-choice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font: 600 15px/1.25 var(--cond, system-ui);
+}
+#starter-shop .camera-choice {
+  color: var(--court-ink, var(--paper));
+}
+.camera-choice-title {
+  margin-inline-end: 2px;
+}
+#pause-arena-look {
+  display: none;
+  flex-basis: 100%;
+  font: 400 13px/1.35 var(--cond, system-ui);
+}
+.field-camera-choice:has([value="overhead"]:checked) #pause-arena-look {
+  display: block;
+}
+#arena-look-hint {
+  display: none;
+  color: #e3ead7;
+  background: #101810e6;
+  border-top: 1px solid #74827066;
+  padding: 3px 6px;
+  font: 550 11px/1.2 var(--cond, system-ui);
+  white-space: pre-line;
+  pointer-events: none;
+}
+html[data-overhead-active] #arena-look-hint:not([hidden]) {
+  display: block;
+}
+.camera-choice label {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  cursor: pointer;
+}
+.camera-choice input[type=radio] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #b78436;
+  cursor: pointer;
+}
+.camera-choice label:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.settings-cols .camera-choice {
+  grid-column: 1 / -1;
+}
+#arena-cursor {
+  display: none;
+  position: fixed;
+  left: var(--arena-x, 50%);
+  top: var(--arena-y, 50%);
+  transform: translate(-50%, -50%);
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #141b16, inset 0 0 0 1px #141b16;
+  pointer-events: none;
+}
+html[data-overhead-active][data-overhead-point] #game {
+  cursor: none;
+}
+html[data-overhead-active][data-overhead-point] #arena-cursor {
+  display: block;
+  z-index: 1;
+}
+/* The ring follows the pointer; the confirmed mark stays where its shot was fired. */
+html:is([data-overhead-camera], [data-overhead-active]) #crosshair {
+  visibility: hidden;
+  background: transparent;
+  box-shadow: none;
+}
+html[data-overhead-active] #crosshair[data-arena-impact] {
+  visibility: visible;
+  left: var(--arena-impact-x);
+  top: var(--arena-impact-y);
+}
+html:is([data-overhead-camera], [data-overhead-active]) #crosshair > i,
+html:is([data-overhead-camera], [data-overhead-active]) #optic-ring {
+  display: none;
+}
+@media (max-width: 610px) {
+  #starter-shop .starter-head {
+    flex-wrap: wrap;
+    gap: 3px 8px;
+  }
+  #starter-shop .camera-choice {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+@media (max-height:700px) {
+  /* Keep the full public boss itinerary on the tactical map. The field clock
+     still carries migration alerts, and assistive technology can read this copy. */
+  html[data-overhead-camera] #hud[data-perspective=self] #mini-roshan {
+    position:absolute;
+    width:1px;
+    height:1px;
+    padding:0;
+    overflow:hidden;
+    clip-path:inset(50%);
+  }
+  html[data-overhead-camera] #hud[data-perspective=self] .map-hud {
+    top:8px;
+    left:8px;
+  }
+  html[data-overhead-camera] #hud[data-perspective=self] #mini {
+    width:min(15.5vw,159px,calc(36vh / var(--hs,1)));
+    height:auto;
+    aspect-ratio:1;
+  }
+  html[data-overhead-camera] #hud[data-perspective=self] #arena-look-hint {
+    padding:1px 5px;
+    line-height:1.15;
+  }
+  html[data-overhead-camera] #hud[data-perspective=self] #tool-state {
+    padding:2px 5px;
+    line-height:1.15;
+    letter-spacing:.04em;
+  }
+}
+
+@media (min-width:551px) and (max-height:700px) {
+  /* Keep the role and the ability together, even when a compact desktop also
+     shows the map/squad/menu shortcuts. The short footer has its own line. */
+  html[data-overhead-camera] #hud[data-perspective=self] .hud-bottom:not(.right) {
+    grid-column:1 / -1;
+    max-inline-size:calc((61vw - 16px) / var(--hs,1));
+    left:8px;
+    gap:5px;
+  }
+  html[data-overhead-camera] #hud[data-perspective=self] #health-block {
+    min-inline-size:0;
+    padding:3px 2px;
+  }
+  html[data-overhead-camera] #hud[data-perspective=self]:has(#keys:not([hidden])) {
+    grid-template-rows:minmax(0,1fr) auto auto minmax(var(--edge-right),max-content);
+  }
+  html[data-overhead-camera] #hud[data-perspective=self] #keys {
+    position:static;
+    grid-area:4 / 1 / 5 / -1;
+    place-self:center;
+    transform:none;
+    max-inline-size:100%;
+    margin-block:2px;
+    padding:1px 6px;
+    line-height:1;
+  }
+}

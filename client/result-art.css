@@ -1,0 +1,39 @@
+/* The illustration shows the defending courtyard. Draws and endings without
+   a confirmed fallen Ancient share the river. Actual footage lives in replay. */
+#panel-tag:empty {display:none}
+.modalbox:has(.result-record),#replay-review {
+  --banner:url(/assets/result-river.webp);--crest:100%;--tone:#f3e9d6;
+}
+.modalbox:has(#result-beat[data-site="Radiant"]),#replay-review[data-site="Radiant"] {--banner:url(/assets/result-radiant.webp)}
+.modalbox:has(#result-beat[data-site="Dire"]),#replay-review[data-site="Dire"] {--banner:url(/assets/result-dire.webp)}
+.modalbox:has(.result-record[data-outcome="victory"]) {--crest:0%;--tone:#ffda91}
+.modalbox:has(.result-record[data-outcome="defeat"]) {--crest:50%;--tone:#ffd6c2}
+.modalbox:has(.result-record) #panel-title {color:var(--tone)}
+.modalbox:has(.result-record) #panel-tag::before {
+  content:"";display:block;width:30px;aspect-ratio:1;
+  background:url(/assets/result-crests.svg) var(--crest) center/300% 100% no-repeat;
+}
+.modalbox:has(.result-record) .modal-head::before,#replay-review .film-banner::before {
+  content:"";position:absolute;inset:0;z-index:-1;transform-origin:75% 50%;
+  background:linear-gradient(0deg,#07101678,transparent 44%),
+    linear-gradient(90deg,#081116 0%,#081116ec 18%,#0914199c 43%,transparent 65%),
+    var(--banner) 75% center/cover no-repeat;
+}
+@media(max-width:760px),(max-height:590px) {
+  .modalbox:has(.result-record) #panel-tag::before {width:20px}
+}
+@media(max-width:630px) {
+  .modalbox:has(.result-record) .modal-head::before,#replay-review .film-banner::before {
+    background:linear-gradient(90deg,#081116f5,#081116a8 54%,transparent 78%),var(--banner) 75% center/cover;
+  }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .modalbox[data-finish-entry]:has(.result-record) .modal-head::before {animation:finish-settle 1.25s cubic-bezier(.14,.75,.28,1)}
+  .modalbox[data-finish-entry] #panel-title {animation:finish-light 1.3s ease-out}
+  .modalbox[data-finish-entry] .result-path time::before {animation:finish-light .6s ease-out both}
+  .modalbox[data-finish-entry] .result-path li:nth-child(2) time::before {animation-delay:.13s}
+  .modalbox[data-finish-entry] .result-path li:nth-child(3) time::before {animation-delay:.26s}
+  .modalbox[data-finish-entry] .result-path li:nth-child(4) time::before {animation-delay:.39s}
+}
+@keyframes finish-settle {from {transform:scale(1.09);filter:brightness(1.15)}}
+@keyframes finish-light {0% {filter:brightness(.9)} 24% {filter:brightness(1.23) drop-shadow(0 0 9px #e8ad496e)}}

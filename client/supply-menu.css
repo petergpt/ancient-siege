@@ -1,0 +1,257 @@
+/* The shop, its two secondary pages and the return order share one palette.
+   The underlying camera stays visible around the dialog. */
+#modal:has(#buy-cash) {
+  --counter-ink:var(--as-text);--counter-soft:var(--as-muted);--counter-gold:var(--as-gold);--counter-line:var(--as-line);
+  background:radial-gradient(ellipse at center,#03090d3d 22%,#03090d99);
+  backdrop-filter:none;
+}
+#modal .modalbox:has(#buy-cash) {
+  color:var(--as-text);border:1px solid #e9be735e;border-top:2px solid var(--as-gold);
+  background:var(--as-panel);box-shadow:0 18px 62px #0008;border-radius:0;
+}
+#modal .modalbox:has(.supply-counter) {
+  width:min(1080px,100%);height:min(632px,calc(100dvh - 48px));max-height:none;padding:0;
+}
+#modal .modalbox:has(#buy-cash) .modal-head {
+  display:flex;align-items:center;gap:14px;margin:0;padding:14px 24px;
+  border-bottom:1px solid var(--as-line);background:var(--as-ink);
+}
+#modal .modalbox:has(#buy-cash) .modal-head::before {
+  content:"";width:32px;height:36px;flex:none;background:var(--as-gold);
+  mask:url('/assets/siege-mark.svg') center / contain no-repeat;
+}
+#modal .modalbox:has(#buy-cash) .modal-head>div:first-child {flex:1;min-width:0}
+#modal .modalbox:has(#buy-cash) #panel-tag {
+  display:block;color:var(--as-teal);font:600 12px/1 var(--cond);letter-spacing:.18em;text-transform:uppercase;
+}
+#modal .modalbox:has(.supply-counter[data-team="1"]) #panel-tag {color:var(--as-red)}
+#modal .modalbox:has(#buy-cash) #panel-title {
+  margin:2px 0 0;color:var(--as-text);font:800 clamp(21px,2.3vw,30px)/1.1 var(--hero);letter-spacing:0;
+}
+#modal .modalbox:has(#buy-cash) .modal-head .keyicon {
+  display:flex;align-items:center;justify-content:center;gap:10px;flex:none;
+  width:auto;min-width:36px;min-height:35px;margin:0;padding:6px 9px;
+  color:var(--as-muted);border:1px solid var(--as-line);background:none;
+}
+#modal .modalbox:has(.supply-counter) .return-close-label {display:inline;font:500 14px var(--text);letter-spacing:0;text-transform:none}
+#modal .modalbox:has(.supply-counter) #return-close-key {display:none}
+#modal .modalbox:has(.supply-counter) #opening-panel-slot {min-width:0;max-width:44%;flex:0 1 auto}
+#modal .modalbox:has(.supply-counter) #opening-panel-slot:empty {display:none}
+#modal .modalbox:has(.supply-counter) #panel-body {flex:1;min-height:0;display:flex;overflow:hidden;scrollbar-gutter:auto;scroll-padding:0;padding:0}
+#modal .modalbox:has(#buy-cash) :is(button,summary,select):focus-visible {outline:2px solid var(--as-gold);outline-offset:-2px}
+#modal :is(#open-talents,#open-aid,[data-aid-back],[data-back-equipment]) {
+  flex:none;display:inline-flex;align-items:center;gap:7px;
+  min-height:35px;padding:6px 10px;color:var(--as-text);background:none;border:1px solid var(--as-line);
+  font:600 .97em/1.1 var(--text);letter-spacing:0;text-transform:none;white-space:nowrap;
+}
+#modal #open-talents,#modal #open-aid {margin-inline-start:auto}
+#modal #open-talents+#open-aid {margin-inline-start:0}
+#modal :is(#open-talents,#open-aid) i {color:var(--as-teal);font:normal 18px/1 var(--text)}
+#modal :is(#open-talents,#open-aid) b {color:var(--as-gold);font:600 1em var(--cond)}
+#modal #open-talents[data-new] {border-color:var(--as-gold)}
+#modal #open-talents[data-new] b {display:none}
+#modal #open-talents[data-preview] {
+  background:linear-gradient(to right,var(--as-teal) var(--progress),transparent var(--progress)) bottom/100% 2px no-repeat;
+}
+#modal #open-talents[data-preview] b {color:var(--as-teal)}
+#modal :is(#fountain-offer,#field-aid,#hero-talents,#return-order-bar) :is([data-press=buy],#track-item,[data-aid-send],[data-rally]) {
+  display:inline-flex;align-items:center;justify-content:center;max-width:100%;min-height:44px;padding:9px 14px;
+  border:1px solid var(--as-gold);border-radius:0;background:var(--as-gold);color:var(--as-ink);
+  font:700 1.1em/1.2 var(--text);letter-spacing:0;text-transform:none;overflow-wrap:anywhere;
+}
+#modal :is(#fountain-offer,#field-aid,#hero-talents,#return-order-bar) :is([data-press=buy],#track-item,[data-aid-send],[data-rally]):disabled {
+  background:var(--as-line);color:var(--as-muted);border-color:transparent;opacity:1;
+}
+#modal #fountain-offer #track-item[aria-pressed=true] {color:var(--as-teal);border-color:var(--as-teal);background:transparent}
+#modal .modalbox:has(#buy-cash) :is(button:enabled,summary):hover {border-color:var(--as-gold);filter:brightness(1.1)}
+#hud:has(+ #modal:not([hidden]) #buy-cash) {opacity:.46}
+
+/* The counter stays mounted when a player inspects talents or sends aid.
+   Opening either page must leave the unsubmitted selection intact. */
+#modal #panel-body:has(>#hero-talents:not([hidden]))>:not(#hero-talents),
+#modal #panel-body:has(>#field-aid:not([hidden]))>:not(#field-aid) {display:none!important}
+#modal .modalbox #panel-body:has(>:is(#hero-talents,#field-aid):not([hidden])) {display:block;overflow:auto;scrollbar-width:thin}
+#hero-talents,#field-aid {
+  --space:clamp(16px,2.4vw,30px);
+  width:100%;min-width:0;padding:20px var(--space);
+  font:500 16px/1.38 var(--text);color:var(--as-text);
+}
+#hero-talents .talent-head,#field-aid .aid-head {display:flex;align-items:center;gap:18px;min-width:0}
+#hero-talents .talent-head small,#field-aid [data-aid-wallet] {
+  margin-inline-start:auto;color:var(--as-gold);font:700 1.4em/1 var(--cond);font-variant-numeric:tabular-nums;
+}
+#hero-talents .talent-head {
+  padding-bottom:12px;text-align:right;
+  background:linear-gradient(to right,var(--as-teal) var(--progress),var(--as-line) var(--progress)) bottom/100% 2px no-repeat;
+}
+#hero-talents h3,#field-aid h3 {margin:0;color:var(--as-text);font:800 1.65em/1.14 var(--hero);letter-spacing:0}
+#hero-talents p,#field-aid p {margin:5px 0 0;color:var(--as-muted)}
+#hero-talents .talent-intro,#field-aid .aid-intro {display:flex;align-items:center;gap:18px;margin:17px 0}
+#hero-talents .talent-intro i,#field-aid [data-aid-target] i {
+  display:block;flex:none;width:72px;aspect-ratio:.91;
+  background:var(--rampart-portraits) no-repeat;background-size:500% 200%;
+  clip-path:polygon(0 0,85% 0,100% 13%,100% 100%,0 100%);
+}
+#hero-talents .talent-skill {display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px}
+#hero-talents .talent-skill kbd {
+  min-width:1.8em;padding:3px 6px;text-align:center;color:var(--as-text);background:none;
+  border:1px solid var(--as-line);font:700 1em/1.2 var(--text);
+}
+#hero-talents .talent-skill small {color:var(--as-teal);font:600 .95em/1.2 var(--text)}
+#hero-talents .talent-next {color:var(--as-text)}
+#hero-talents .talent-next:empty {display:none}
+#hero-talents .talent-earn {color:var(--as-muted);font-size:.96em}
+#hero-talents .talent-earn ul {
+  margin:12px 0 8px;padding:0;list-style:none;display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 24px;
+}
+#hero-talents .talent-earn li {display:flex;gap:10px}
+#hero-talents .talent-earn li b {flex:none;width:2.1em;text-align:right;color:var(--as-teal);font-variant-numeric:tabular-nums}
+#hero-talents .talent-choice {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 15px;margin:20px 0 9px}
+#hero-talents .talent-cards,#field-aid .aid-team {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#hero-talents [data-talent],#field-aid [data-aid-target] {
+  position:relative;display:grid;min-width:0;align-items:center;gap:7px;
+  padding:14px 16px;border:0;border-top:1px solid var(--as-line);border-radius:0;
+  text-align:left;letter-spacing:0;text-transform:none;color:var(--as-text);
+  background:linear-gradient(180deg,#bad0cc0c,transparent);font:500 1em/1.2 var(--text);
+}
+#hero-talents [data-talent] {grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto auto}
+#hero-talents [data-talent] small {grid-column:1/-1;color:var(--as-gold);font-size:.95em}
+#hero-talents [data-talent]:disabled {opacity:1;filter:none;cursor:default}
+#hero-talents [data-talent] i {font:700 1em var(--cond);color:var(--as-gold)}
+#hero-talents [data-talent] strong {font-size:1.17em;padding-right:20px}
+#hero-talents [data-talent] span {
+  grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px;
+  font-size:.94em;color:var(--as-muted);
+}
+#hero-talents [data-talent] span b {color:var(--as-text);white-space:nowrap;font-variant-numeric:tabular-nums}
+#hero-talents [data-talent] span.improved b {color:var(--as-teal)}
+#hero-talents [data-talent][aria-pressed=true],#field-aid [data-aid-target][aria-pressed=true] {
+  border-color:var(--as-gold);background:linear-gradient(180deg,#e9be7325,#e9be7305);
+}
+#hero-talents [data-talent][aria-pressed=true]::after {content:"✓";position:absolute;right:13px;top:13px;color:var(--as-gold)}
+#hero-talents .talent-status {color:var(--as-teal);font-size:.94em}
+#hero-talents .talent-cards {margin-bottom:12px}
+#hero-talents .signature-guide,#hero-talents .rally-locked {display:block;padding:10px 0;border-top:1px solid var(--as-line);color:var(--as-muted)}
+#hero-talents summary {width:fit-content;cursor:pointer}
+#hero-talents summary b {margin-right:11px;font-weight:600;color:var(--as-text)}
+#hero-talents .signature-guide[data-active] b,#hero-talents .rally-guide b,#hero-talents summary:hover {color:var(--as-gold)}
+#hero-talents details span {display:block;max-width:80ch;padding-top:7px;color:var(--as-muted)}
+#hero-talents .rally-guide {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 20px;
+  padding:13px 0 0;border-top:1px solid var(--as-line);
+}
+#hero-talents .rally-guide p {grid-column:1;max-width:68ch;margin:0}
+#hero-talents .rally-guide [data-rally] {grid-column:2;grid-row:1/4}
+#hero-talents .rally-guide strong {grid-column:1;color:var(--as-teal);font-size:.95em}
+#hero-talents .rally-guide details {grid-column:1/-1;font-size:.94em}
+#field-aid .aid-intro b {flex:none;color:var(--as-teal);font:700 2em/1 var(--cond)}
+#field-aid .aid-intro p {margin:0;max-width:76ch}
+#field-aid .aid-team {grid-template-columns:repeat(4,minmax(0,1fr))}
+#field-aid [data-aid-target] {grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+#field-aid [data-aid-target] i {width:clamp(76px,9vw,126px)}
+#field-aid [data-aid-target] strong {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.18em}
+#field-aid [data-aid-target] span {
+  --life:var(--as-teal);display:block;width:100%;max-width:126px;padding-bottom:9px;
+  background:linear-gradient(to right,var(--life) var(--health),var(--as-line) var(--health)) bottom/100% 3px no-repeat;
+  font-variant-numeric:tabular-nums;color:var(--as-muted);
+}
+#field-aid [data-aid-target] span[data-wounded] {--life:var(--as-red)}
+#field-aid [data-aid-target] b {color:var(--as-teal);font-size:.94em}
+#field-aid [data-aid-target][aria-pressed=true] b {color:var(--as-gold)}
+#field-aid [data-aid-target][aria-pressed=true] b::before {content:"✓  "}
+#field-aid [data-aid-target]:disabled {opacity:.72}
+#field-aid .aid-checkout {display:flex;align-items:center;gap:12px;margin-top:20px;padding-top:18px;border-top:1px solid var(--as-line);color:var(--as-teal)}
+#field-aid small {display:block;color:var(--as-muted);font-size:.88em;margin-top:12px}
+
+#modal .modalbox.return-armory:has(#buy-cash) {--return-edge:var(--as-line);--return-brass:var(--as-gold);--return-light:var(--as-text)}
+#modal .return-armory :is(#buy-pads,#return-order-bar) {background:var(--as-ink)}
+#modal .return-armory #armory-catalog .equipment {border-width:0 0 1px;border-color:var(--as-line);background:none;color:var(--as-text)}
+#modal .return-armory #armory-catalog .equipment.selected {background:#e9be7320;border-color:var(--as-gold)}
+#hud #respawn-shop {--counter-rule:var(--as-line);--counter-gold:var(--as-gold);--counter-soft:var(--as-muted);background:var(--as-panel);color:var(--as-text)}
+#hud #respawn-shop [data-respawn-buy] {background:var(--as-ink);border-color:var(--as-teal);color:var(--as-text)}
+@media(min-width:961px) and (min-height:685px) {
+  #hero-talents:has(.talent-earn) .talent-intro i {width:94px}
+  #hero-talents:has(.talent-earn) [data-talent] {padding-block:18px;gap:10px}
+  #hero-talents:has(.talent-earn) .talent-cards {margin-bottom:18px}
+}
+@media(max-width:1100px) {
+  #modal .supply-counter .fountain-ledger:has(#open-aid) .fountain-kit {display:none}
+}
+@media(max-width:960px),(max-height:636px) {
+  #modal:has(#buy-cash) {padding:7px 10px}
+  #modal .modalbox:has(.supply-counter) {height:min(568px,calc(100dvh - 18px))}
+  #modal .modalbox:has(#buy-cash) .modal-head {padding:6px 13px;gap:10px}
+  #modal .modalbox:has(#buy-cash) .modal-head::before {width:24px;height:28px}
+  #modal .modalbox:has(#buy-cash) #panel-title {font-size:21px}
+  #modal .modalbox:has(#buy-cash) #panel-tag {font-size:10px}
+  #modal :is(#open-talents,#open-aid,[data-aid-back],[data-back-equipment]) {padding:4px 7px;min-height:30px}
+  #modal :is(#fountain-offer,#field-aid,#hero-talents,#return-order-bar) :is([data-press=buy],#track-item,[data-aid-send],[data-rally]) {min-height:34px;padding:6px 10px;font-size:1em}
+  #hud:has(+ #modal:not([hidden]) #buy-cash) {opacity:.22}
+  #hero-talents,#field-aid {padding:10px 15px;font-size:14px}
+  #hero-talents .talent-intro,#field-aid .aid-intro {margin:9px 0;gap:12px}
+  #hero-talents .talent-intro i {width:49px}
+  #hero-talents h3,#field-aid h3 {font-size:1.33em}
+  #hero-talents .talent-cards,#field-aid .aid-team {gap:6px}
+  #hero-talents [data-talent],#field-aid [data-aid-target] {padding:8px;gap:4px}
+  #hero-talents [data-talent] strong {font-size:1.08em;padding-right:16px}
+  #hero-talents [data-talent][aria-pressed=true]::after {right:7px;top:8px}
+  #hero-talents .talent-head {padding-bottom:6px}
+  #hero-talents .talent-choice {margin:8px 0 5px}
+  #hero-talents .talent-cards {margin-bottom:5px}
+  #hero-talents .signature-guide,#hero-talents .rally-locked,#hero-talents .rally-guide {padding-block:6px}
+  #field-aid [data-aid-target] i {width:62px}
+  #field-aid .aid-checkout {margin-top:10px;padding-top:10px}
+  #field-aid small {margin-top:6px}
+}
+@media(max-height:415px),(max-width:650px) {
+  #modal .modalbox:has(#buy-cash) .modal-head {padding:4px 10px}
+  #modal .modalbox:has(.supply-counter) .return-close-label {display:none}
+  #hero-talents,#field-aid {padding:7px 11px}
+  #field-aid [data-aid-target] i {width:42px}
+}
+@media(max-width:720px) {
+  #modal .fountain-ledger:has(#open-talents) :is(#open-talents,#open-aid) {gap:4px}
+  #modal .fountain-ledger:has(#open-talents) #open-talents i {display:none}
+}
+@media(max-width:600px) {
+  #hero-talents .talent-earn ul {grid-template-columns:1fr}
+  #hero-talents .talent-cards {grid-template-columns:1fr}
+  #hero-talents .rally-guide {display:flex;flex-direction:column;align-items:flex-start}
+  #field-aid .aid-team {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #field-aid .aid-head,#field-aid .aid-checkout {flex-wrap:wrap;gap:7px}
+}
+@media(forced-colors:active) {
+  #modal #fountain-stock .equipment[aria-pressed=true],#modal :is([data-talent],[data-aid-target])[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-2px}
+  #modal .modalbox:has(#buy-cash) :is(button,summary,select):focus-visible {outline-color:Highlight}
+}
+
+/* The five milestones share the title row. A short screen can still scroll
+   to every choice without adding a second progress panel. */
+#hero-talents .talent-head {display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+#hero-talents .talent-path {
+  margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  font:650 1em/1.12 var(--cond);font-variant-numeric:tabular-nums;color:var(--as-muted);
+}
+#hero-talents .talent-path li {
+  position:relative;display:flex;align-items:center;justify-content:center;gap:.38em;white-space:nowrap;
+}
+#hero-talents .talent-path b {
+  display:grid;place-items:center;width:1.45em;height:1.55em;padding-bottom:.15em;
+  color:var(--as-text);background:#36454e;
+  clip-path:polygon(0 0,100% 0,100% 70%,50% 100%,0 70%);
+}
+#hero-talents .talent-path [data-earned] {color:var(--as-teal)}
+#hero-talents .talent-path [data-earned] b {color:#101921;background:var(--as-teal)}
+#hero-talents .talent-path [aria-current] {color:var(--as-gold)}
+#hero-talents .talent-path [aria-current] b {background:var(--as-gold)}
+@media(max-width:1030px) {
+  #hero-talents .talent-head {grid-template-columns:auto 1fr;gap:8px}
+  #hero-talents .talent-path {grid-area:2/1/3/-1}
+}
+@media(max-width:540px) {
+  #hero-talents .talent-path li {flex-direction:column;gap:.15em}
+}
+@media(forced-colors:active) {
+  #hero-talents .talent-path [aria-current] {text-decoration:underline}
+}

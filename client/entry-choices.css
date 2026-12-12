@@ -1,0 +1,301 @@
+/* Secondary entry screens share a title and back action. The header stays
+   outside the scroll area and the selected scene remains visible around it. */
+#starter-shop > .deployment-chooser:not([hidden]) {
+  --ink:var(--as-ink,#0b1318);--panel:var(--as-panel,#111e24);
+  --paper:var(--as-text,#f6f2e5);--soft:var(--as-muted,#b1c0c1);
+  --gold:var(--as-gold,#e9be73);--rule:var(--as-line,#bad0cc30);
+  --edge:clamp(20px,2.8vw,42px);--block:clamp(16px,2.7vh,32px);
+  --copy:clamp(15px,1.8vh,18px);--heading:clamp(20px,2.6vh,26px);
+  --caption:clamp(13px,1.7vh,16px);--head:var(--entry-head-height,74px);
+  position:fixed;inset:var(--head) 0 0;z-index:3;transform:none;
+  box-sizing:border-box;margin:auto;display:block;flex:none;
+  width:min(1010px,calc(100vw - 68px));max-width:none;height:max-content;
+  max-height:calc(100dvh - var(--head) - 38px);overflow:auto;overscroll-behavior:contain;
+  padding:0 var(--edge) var(--block);scrollbar-width:thin;scroll-padding-top:82px;
+  color:var(--paper);background:linear-gradient(112deg,#16272cef,transparent 65%),var(--ink);
+  border:0;border-block:1px solid #c99f565f;border-radius:0;
+  box-shadow:0 18px 60px #0009,0 0 0 200vmax #02090dbd;
+  font:450 var(--copy)/1.43 var(--text);text-align:left;text-shadow:none
+}
+#starter-shop .deployment-chooser .deployment-chooser-head {
+  position:relative;display:flex;flex-direction:row-reverse;align-items:center;
+  justify-content:space-between;gap:16px;padding:var(--block) 0 calc(.7 * var(--block));
+  border-bottom:1px solid var(--rule);margin:0 0 var(--block)
+}
+#starter-shop .deployment-chooser .deployment-chooser-head h2 {
+  margin:0;color:var(--paper);font:700 clamp(25px,4.3vh,40px)/1.1 var(--hero);
+  letter-spacing:.01em;text-transform:none
+}
+#starter-shop .deployment-chooser [data-chooser-back] {
+  display:inline-flex;align-items:center;gap:10px;min-height:36px;padding:4px 2px 4px 10px;
+  border:0;background:none;box-shadow:none;color:var(--gold);
+  font:600 var(--caption)/1 var(--cond);text-transform:uppercase;letter-spacing:.12em
+}
+#starter-shop .deployment-chooser [data-chooser-back]::before {
+  content:"";width:8px;height:8px;transform:rotate(45deg);border:solid currentColor;border-width:0 0 2px 2px
+}
+#starter-shop .deployment-chooser [data-chooser-back]:hover {color:var(--paper)}
+#starter-shop .deployment-chooser :is(button,input,a):focus-visible {outline:2px solid #ffdf99;outline-offset:1px}
+#starter-shop .deployment-chooser :is(.choice-armory,.deployment-friends-actions,[data-local-modes]:not([hidden])) {
+  display:grid;grid-template-columns:minmax(0,40fr) minmax(0,60fr);gap:var(--edge);align-items:stretch
+}
+#starter-shop .deployment-chooser .deployment-friends-actions:not([hidden]) {grid-template-columns:minmax(0,53fr) minmax(0,47fr)}
+#starter-shop .deployment-chooser :is(.choice-alternatives,.choice-parties) {display:grid;align-content:stretch;min-width:0}
+#starter-shop .deployment-chooser :is(.choice-alternatives,.choice-parties) button {
+  position:relative;display:grid;grid-template-columns:clamp(33px,4.4vw,60px) minmax(0,1fr) 14px;
+  grid-template-rows:auto auto;gap:4px 13px;text-align:left;align-content:center;
+  min-height:0;width:100%;border:0;border-bottom:1px solid var(--rule);border-radius:0;
+  margin:0;padding:clamp(12px,1.85vh,21px) 10px clamp(12px,1.85vh,21px) 0;
+  color:var(--paper);background:transparent;box-shadow:none;text-transform:none
+}
+#starter-shop .deployment-chooser :is(.choice-alternatives,.choice-parties) button:last-child {border-bottom-color:transparent}
+#starter-shop .deployment-chooser :is(.choice-alternatives,.choice-parties) button:hover:not(:disabled) {background:#b9e9d80c}
+#starter-shop .deployment-chooser :is(.choice-alternatives,.choice-parties) button[aria-pressed=true] {
+  background:linear-gradient(90deg,#dcb16717,transparent);color:var(--gold);box-shadow:inset 2px 0 var(--gold)
+}
+#starter-shop .deployment-chooser :is(.choice-alternatives,.choice-parties) button[aria-pressed=true]::after {
+  content:"";position:static;display:block;grid-area:1/3/3/4;align-self:center;
+  width:11px;height:6px;margin:0;border:solid var(--gold);border-width:0 0 2px 2px;transform:rotate(-45deg)
+}
+#starter-shop .deployment-chooser :is(.choice-alternatives,.choice-parties,.choice-invite) svg {
+  width:clamp(24px,3vw,38px);height:auto;align-self:center;justify-self:center;grid-row:1/3;
+  fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;color:var(--gold)
+}
+#starter-shop .deployment-chooser :is(.choice-alternatives,.choice-parties) strong,
+#starter-shop #deployment-view .deployment-choice strong {
+  font:620 var(--heading)/1.14 var(--cond);letter-spacing:.012em;grid-column:2;
+  text-transform:none;color:inherit;padding:0
+}
+#starter-shop .deployment-chooser :is(.choice-alternatives,.choice-parties) button span,
+#starter-shop #deployment-view .deployment-choice span,#starter-shop .deployment-chooser .choice-foot {
+  grid-column:2;color:var(--soft);font:450 var(--copy)/1.36 var(--text);
+  letter-spacing:normal;text-transform:none;text-wrap:pretty
+}
+#starter-shop .deployment-chooser :is(.choice-alternatives,.choice-parties) button:disabled {
+  color:#a1aaab;background:none;cursor:not-allowed
+}
+#starter-shop .deployment-chooser :is(.choice-alternatives,.choice-parties) button:disabled svg {color:#899696}
+#starter-shop .deployment-chooser button[data-restricted]:disabled {opacity:1}
+#starter-shop .deployment-chooser .choice-limit,
+#starter-shop .deployment-chooser [data-restricted] span:not(.choice-limit) {display:none}
+#starter-shop .deployment-chooser [data-restricted] .choice-limit {display:block;color:#dfb985}
+
+/* The main mode shows the route between the two Ancients. The other modes
+   each name their rule change on the same line as the selection control. */
+#starter-shop #deployment-mode [data-mode-choice=tower-race],
+#starter-shop #deployment-kit .choice-display,#starter-shop #deployment-friends .choice-invite {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  min-width:0;margin:0;text-align:center;box-sizing:border-box;border:0;border-radius:0;
+  padding:var(--block) clamp(16px,2.4vw,34px);
+  background:radial-gradient(ellipse at 42% 30%,#24433f75,transparent 75%),var(--panel);
+  box-shadow:none;color:var(--paper)
+}
+#starter-shop #deployment-mode [data-mode-choice=tower-race] {
+  position:relative;min-height:0;justify-content:center;text-align:left;align-items:start;
+  background:radial-gradient(ellipse at 70% 15%,#a74f3428,transparent 45%),
+    radial-gradient(ellipse at 22% 38%,#2695852e,transparent 55%),#112026
+}
+#starter-shop #deployment-mode [data-mode-choice=tower-race]:hover {background-color:#192b30}
+#starter-shop #deployment-mode [data-mode-choice=tower-race][aria-pressed=true] {box-shadow:inset 0 -2px var(--gold)}
+#starter-shop #deployment-mode [data-mode-choice=tower-race][aria-pressed=true]::after {
+  display:block;position:absolute;top:20px;right:20px;margin:0;border-color:var(--gold)
+}
+#starter-shop #deployment-mode svg.choice-atlas {
+  display:block;width:100%;height:clamp(140px,25vh,270px);margin:0 auto var(--block);
+  fill:none;stroke:none;align-self:center;overflow:visible
+}
+#starter-shop #deployment-mode [data-mode-choice=tower-race] small,
+#starter-shop #deployment-kit .choice-display small,#starter-shop #deployment-friends .deployment-code label {
+  color:var(--gold);font:650 var(--caption)/1.17 var(--cond);
+  text-transform:uppercase;letter-spacing:.12em
+}
+#starter-shop #deployment-mode [data-mode-choice=tower-race] strong,
+#starter-shop #deployment-friends h3,#starter-shop #deployment-kit .choice-display h3 {
+  color:var(--paper);font:700 clamp(21px,2.2vw,31px)/1.18 var(--hero);letter-spacing:0;
+  margin:.42em 0 .32em;text-transform:none
+}
+#starter-shop #deployment-mode [data-mode-choice=tower-race] span,
+#starter-shop #deployment-kit .choice-display p,#starter-shop #deployment-mode [data-host-mode] {
+  font:450 var(--copy)/1.47 var(--text);color:#c5d4d3;margin:0;text-wrap:pretty;letter-spacing:0
+}
+
+/* Both views show a single crossing, from the two playable cameras. */
+#starter-shop #deployment-view .deployment-view-options {grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--block)}
+#starter-shop #deployment-view .deployment-choice {
+  position:relative;display:grid;grid-template-columns:20px 1fr;align-items:center;
+  grid-template-rows:auto auto 1fr;align-content:start;gap:8px 9px;padding:0 var(--block) var(--block);
+  color:var(--paper);background:var(--panel);border:0;border-radius:0;box-shadow:none;overflow:hidden
+}
+#starter-shop #deployment-view .deployment-choice:has(input:checked) {background:#223235;color:var(--gold);box-shadow:inset 0 -2px var(--gold)}
+#starter-shop #deployment-view .deployment-choice:hover {background-color:#243439}
+#starter-shop #deployment-view .deployment-choice-art {
+  grid-column:1/-1;width:auto;align-self:stretch;aspect-ratio:auto;
+  height:clamp(160px,30vh,278px);margin:0 calc(-1 * var(--block)) calc(.55 * var(--block));background-size:cover
+}
+#starter-shop #deployment-view label:has([data-view-choice=first-person]) .deployment-choice-art {background-image:url('/assets/materials/choices/first.jpg')}
+#starter-shop #deployment-view label:has([data-view-choice=overhead]) .deployment-choice-art {background-image:url('/assets/materials/choices/overhead.jpg')}
+#starter-shop #deployment-view .deployment-choice input {appearance:auto;width:17px;height:17px;margin:0;accent-color:var(--gold)}
+#starter-shop #deployment-view .deployment-choice span {align-self:start}
+#starter-shop #deployment-view .choice-foot {text-align:center;margin:var(--block) 0 0}
+
+/* A private host creates the room on deployment. An invited player enters a
+   code and reviews their side on the home screen before joining. */
+#starter-shop #deployment-friends .choice-invite svg {width:clamp(34px,5vw,56px);margin-bottom:7px}
+#starter-shop #deployment-friends .deployment-code {width:min(100%,290px);margin:10px 0 0;padding:0;border:0}
+#starter-shop #deployment-friends .deployment-code>div {display:grid;grid-template-columns:1fr;gap:10px;margin-top:8px}
+#starter-shop #deployment-friends .deployment-code label {color:var(--soft)}
+#starter-shop #deployment-friends [data-friends-code] {
+  min-height:48px;padding:6px;margin:0;color:var(--paper);font:600 24px/1.2 var(--cond);
+  letter-spacing:.26em;text-align:center;background:#08161b;border:1px solid #657578;border-radius:0
+}
+#starter-shop #deployment-friends [data-friends-code][aria-invalid=true] {border-color:var(--as-red,#f18c68)}
+#starter-shop #deployment-friends [data-friends-action=join] {
+  display:flex;justify-content:center;align-items:center;min-height:44px;padding:7px;
+  color:#161d21;background:linear-gradient(110deg,#c99e62,#f4d598 56%,#dcad69);
+  border:0;box-shadow:none;font:700 17px/1 var(--cond);letter-spacing:.1em;text-transform:uppercase
+}
+#starter-shop #deployment-friends [data-friends-action=join]:hover {filter:brightness(1.11)}
+#starter-shop #deployment-friends [data-friends-action=join]::after {display:none}
+#starter-shop #deployment-friends :is(.deployment-watch,[data-friends-status]) {margin:10px 0 0;font:500 var(--copy)/1.34 var(--text);color:var(--gold)}
+
+/* Hovering a row compares its cost. The native radio remains the only
+   selection and keyboard navigation still follows the original order. */
+#starter-shop #deployment-kit .choice-display {align-items:stretch;text-align:left}
+#starter-shop #deployment-kit .choice-display .fountain-gun {
+  width:100%;height:auto;aspect-ratio:35 / 13;scale:none;margin:var(--block) auto;
+  filter:brightness(1.16) drop-shadow(0 8px 6px #0008)
+}
+#starter-shop #deployment-kit .choice-display .kit-balance {
+  margin-top:var(--block);padding-top:13px;border-top:1px solid var(--rule);display:flex;
+  align-items:baseline;justify-content:space-between;gap:8px;font-family:var(--cond);font-size:1.2em
+}
+#starter-shop #deployment-kit .choice-display .kit-balance b {color:var(--gold);white-space:nowrap}
+#starter-shop #deployment-kit .choice-armory fieldset {
+  display:grid;grid-template-columns:1fr;grid-auto-rows:1fr;gap:0;padding:0;margin:0;
+  min-width:0;width:auto;height:auto;overflow:visible
+}
+#starter-shop #deployment-kit .choice-armory legend {position:absolute}
+#starter-shop #deployment-kit .choice-armory label.starter-card {
+  display:grid;grid-template-columns:20% minmax(0,1fr) auto;grid-template-rows:auto;
+  align-items:center;align-content:center;column-gap:10px;min-height:0;
+  margin:0;padding:clamp(7px,1.05vh,12px) 12px  clamp(7px,1.05vh,12px) 4px;
+  border:0;border-radius:0;border-bottom:1px solid var(--rule);overflow:visible;
+  box-shadow:none;background:none;color:var(--paper);text-align:left
+}
+#starter-shop #deployment-kit .choice-armory label.starter-card:last-child {border-bottom-color:transparent}
+#starter-shop #deployment-kit .choice-armory label.starter-card:has(input:checked) {
+  background:linear-gradient(90deg,#e4b45624,#e4b45606);box-shadow:inset 2px 0 var(--gold);color:var(--gold)
+}
+#starter-shop #deployment-kit .choice-armory label.starter-card::after {display:none}
+#starter-shop #deployment-kit .choice-armory label.starter-card:has(input:checked) b::after {
+  content:"";display:inline-block;width:10px;height:6px;margin:0 0 .2em .65em;
+  border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(-45deg)
+}
+#starter-shop #deployment-kit .choice-armory label.starter-card:has(input:focus-visible) {
+  outline:2px solid #ffdf99;outline-offset:-2px
+}
+#starter-shop #deployment-kit .choice-armory label.starter-card:hover {background-color:#f8fcf009}
+#starter-shop #deployment-kit .choice-armory label.starter-card:has(input:disabled) {opacity:1;color:#98a3a7;cursor:not-allowed}
+#starter-shop #deployment-kit .choice-armory label.starter-card .fountain-gun {
+  grid-area:1/1;justify-self:center;width:min(100%,94px);height:auto;max-height:none;margin:0;scale:none
+}
+#starter-shop #deployment-kit .choice-armory label.starter-card b {
+  grid-area:1/2;justify-self:start;text-align:left;color:inherit;
+  font:600 clamp(17px,2.2vh,23px)/1.13 var(--cond);text-transform:none;letter-spacing:.01em
+}
+#starter-shop #deployment-kit .choice-armory label.starter-card small {
+  grid-area:1/3;justify-self:end;text-align:right;font:600 clamp(16px,2vh,20px)/1.16 var(--cond);
+  max-width:none;color:var(--gold);font-variant-numeric:tabular-nums
+}
+#starter-shop #deployment-kit .choice-armory label.starter-card:has(input:disabled) small {color:var(--soft)}
+
+@media(max-height:740px),(max-width:870px) {
+  #starter-shop > .deployment-chooser:not([hidden]) {
+    --edge:22px;--block:16px;--heading:21px;--caption:14px;--copy:14px;
+    width:min(920px,calc(100vw - 42px));max-height:calc(100dvh - var(--head) - 18px)
+  }
+  #starter-shop .deployment-chooser :is(.choice-alternatives,.choice-parties) button {padding-block:10px;column-gap:9px}
+  #starter-shop #deployment-kit .choice-armory label.starter-card {padding-block:6px}
+  #starter-shop #deployment-kit .choice-armory label.starter-card .fountain-gun {width:min(100%,76px)}
+  #starter-shop #deployment-kit .choice-armory label.starter-card b {font-size:18px}
+  #starter-shop #deployment-kit .choice-armory label.starter-card small {font-size:16px}
+}
+@media(max-height:570px) {
+  #starter-shop > .deployment-chooser:not([hidden]) {
+    --edge:16px;--block:10px;--heading:17px;--caption:12px;--copy:13px;
+    width:min(880px,calc(100vw - 26px));max-height:calc(100dvh - var(--head) - 10px)
+  }
+  #starter-shop .deployment-chooser .deployment-chooser-head h2 {font-size:23px}
+  #starter-shop .deployment-chooser [data-chooser-back] {min-height:26px}
+  #starter-shop .deployment-chooser :is(.choice-alternatives,.choice-parties) button {grid-template-columns:28px minmax(0,1fr) 10px;gap:2px 8px;padding:7px 6px 7px 4px}
+  #starter-shop .deployment-chooser :is(.choice-alternatives,.choice-parties) button span {line-height:1.16}
+  #starter-shop #deployment-mode svg.choice-atlas {height:clamp(87px,29vh,149px);margin-bottom:4px}
+  #starter-shop #deployment-mode [data-mode-choice=tower-race] strong,
+  #starter-shop #deployment-friends h3,#starter-shop #deployment-kit .choice-display h3 {font-size:20px}
+  #starter-shop #deployment-mode [data-mode-choice=tower-race] span {line-height:1.25}
+  #starter-shop #deployment-view .deployment-choice-art {height:clamp(108px,38vh,212px)}
+  #starter-shop #deployment-friends .choice-invite svg {width:30px;margin-bottom:0}
+  #starter-shop #deployment-friends .deployment-code {margin-top:0}
+  #starter-shop #deployment-friends .deployment-code>div {grid-template-columns:minmax(0,1fr) auto;gap:5px}
+  #starter-shop #deployment-friends [data-friends-code] {min-height:36px;font-size:18px;letter-spacing:.19em}
+  #starter-shop #deployment-friends [data-friends-action=join] {min-height:36px;font-size:14px;letter-spacing:.04em}
+  #starter-shop #deployment-kit .choice-armory label.starter-card {padding:3px 5px;gap:5px}
+  #starter-shop #deployment-kit .choice-armory label.starter-card .fountain-gun {width:min(100%,63px)}
+  #starter-shop #deployment-kit .choice-armory label.starter-card b {font-size:16px}
+  #starter-shop #deployment-kit .choice-armory label.starter-card small {font-size:14px}
+  #starter-shop #deployment-kit .choice-display .kit-balance {padding-top:7px}
+}
+@media(max-height:406px) {
+  #starter-shop > .deployment-chooser:not([hidden]) {--edge:12px;--block:6px}
+  #starter-shop .deployment-chooser .deployment-chooser-head h2 {font-size:20px}
+  #starter-shop .deployment-chooser :is(.choice-alternatives,.choice-parties) button {padding-block:4px}
+  #starter-shop #deployment-kit .choice-armory label.starter-card .fountain-gun {width:min(100%,53px)}
+  #starter-shop #deployment-kit .choice-display .fountain-gun {width:min(100%,165px)}
+  #starter-shop #deployment-mode svg.choice-atlas {height:94px}
+}
+@media(max-width:580px) {
+  #starter-shop > .deployment-chooser:not([hidden]) {
+    --edge:14px;--block:12px;--copy:13px;--heading:18px;
+    width:calc(100vw - 16px);max-height:calc(100dvh - var(--head) - 12px)
+  }
+  #starter-shop .deployment-chooser .deployment-chooser-head {gap:6px;position:sticky;top:0;z-index:2;background:#112027}
+  #starter-shop .deployment-chooser .deployment-chooser-head h2 {font-size:21px}
+  #starter-shop .deployment-chooser [data-chooser-back] {font-size:13px}
+  #starter-shop .deployment-chooser :is(.choice-armory,.deployment-friends-actions,[data-local-modes]:not([hidden])),
+  #starter-shop #deployment-view .deployment-view-options {grid-template-columns:1fr}
+  #starter-shop #deployment-mode [data-mode-choice=tower-race] {padding:16px}
+  #starter-shop #deployment-mode svg.choice-atlas {height:111px;margin-bottom:5px}
+  #starter-shop #deployment-mode [data-mode-choice=tower-race] strong {font-size:21px}
+  #starter-shop #deployment-view .deployment-choice-art {height:clamp(100px,20vh,180px)}
+  #starter-shop #deployment-view .deployment-choice {gap:4px 8px}
+  #starter-shop #deployment-friends .choice-invite svg {width:34px}
+  #starter-shop #deployment-friends .deployment-code>div {grid-template-columns:minmax(0,1fr) auto}
+  #starter-shop #deployment-friends [data-friends-code] {font-size:19px;letter-spacing:.16em}
+  #starter-shop #deployment-kit .choice-display {position:relative;display:grid;grid-template-columns:28% 1fr;gap:5px 12px;padding:13px;align-items:center}
+  #starter-shop #deployment-kit .choice-display .fountain-gun {grid-area:1/1/4/2;margin:0;width:100%}
+  #starter-shop #deployment-kit .choice-display :is(small,h3,[data-choice-note]) {grid-column:2;margin:0}
+  #starter-shop #deployment-kit .choice-display h3 {font-size:18px}
+  #starter-shop #deployment-kit .choice-display small {font-size:12px}
+  #starter-shop #deployment-kit .choice-display .kit-balance {grid-column:1/-1;margin-top:3px;padding-top:6px}
+  #starter-shop #deployment-kit .choice-armory label.starter-card {padding:6px 3px;gap:6px}
+  #starter-shop #deployment-kit .choice-armory label.starter-card b {font-size:16px}
+  #starter-shop #deployment-kit .choice-armory label.starter-card small {font-size:14px}
+}
+@media(forced-colors:active) {
+  #starter-shop .deployment-chooser :is(button,label):is([aria-pressed=true],:has(input:checked)) {outline:2px solid Highlight}
+}
+
+/* An invite fixes the mode. Explain how to switch without discarding a
+   valid code or suggesting that the guest can change the host's rules. */
+#starter-shop > #deployment-mode:has([data-host-mode]:not([hidden])) {width:min(560px,calc(100vw - 28px))}
+#starter-shop #deployment-mode [data-host-mode][hidden]+.choice-host {display:none}
+#starter-shop #deployment-mode [data-host-mode]:not([hidden]) {
+  color:var(--gold);font:600 var(--heading)/1.22 var(--cond)
+}
+#starter-shop #deployment-mode [data-host-mode]:focus-visible {outline:2px solid #ffdf99;outline-offset:2px}
+#starter-shop #deployment-mode .choice-host p {font:inherit;color:var(--soft);margin:.55em 0 1.3em}
+#starter-shop #deployment-mode [data-change-party] {
+  display:inline-block;border:1px solid #c59f69;color:var(--gold);padding:8px 16px;
+  background:#16232a;font:650 16px/1.14 var(--cond);letter-spacing:.06em;text-transform:uppercase
+}
+#starter-shop #deployment-mode [data-change-party]:hover {background:#26343a;color:var(--paper)}

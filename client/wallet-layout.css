@@ -1,0 +1,86 @@
+/* The two right-hand HUD groups share an intrinsic row boundary. Keeping the
+   existing DOM order preserves the live regions and keyboard behavior. */
+#hud {
+  --edge-right: clamp(8px,1.6vw,20px);
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,min(31vw,22rem)) var(--edge-right);
+  grid-template-rows:minmax(0,1fr) auto auto var(--edge-right);
+}
+#hud .hud-bottom.right, #hud .cue-stack {
+  grid-column:2;
+  position:static;
+  justify-self:end;
+  min-width:0;
+  max-width:100%;
+}
+#hud .hud-bottom.right {
+  grid-row:3;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:3px;
+  transform:none;
+  zoom:var(--hs,1);
+}
+#hud .hud-bottom.right > * {min-width:0;max-width:100%;overflow-wrap:anywhere}
+#hud .cue-stack {grid-row:2;margin-bottom:5px}
+#hud #affordable-cue:not([hidden]) {display:flex;align-items:center;justify-content:flex-end;gap:.45em}
+#hud #affordable-text {min-width:0;line-height:1.2;text-wrap:pretty}
+#hud #lane-income {--feel-icon:12}
+/* The left rail is transformed at the chosen HUD scale. Give long ability
+   bindings the space left by the wallet's grid track before applying scale. */
+@media (min-width:551px) {
+  #hud .hud-bottom:not(.right) {
+    grid-column:1 / 2;
+    max-inline-size:calc((100% - 28px) / var(--hs,1));
+  }
+  #hud .hud-bottom:not(.right) .statblock {flex-shrink:0}
+  #hud #tool-state {min-inline-size:0;overflow-wrap:anywhere}
+}
+/* The desktop shortcut strip has an intrinsic width, including remapped keys.
+   Mirror the right-hand tracks so the strip keeps its centered position. */
+@media (min-width:781px) {
+  #hud:has(#keys:not([hidden])) {
+    --wallet-track:min(31vw,22rem);
+    grid-template-columns:var(--edge-right) var(--wallet-track) minmax(0,1fr)
+      auto minmax(0,1fr) var(--wallet-track) var(--edge-right);
+  }
+  #hud:has(#keys:not([hidden])) .hud-bottom:not(.right) {grid-column:1 / 4}
+  #hud:has(#keys:not([hidden])) :is(.hud-bottom.right,.cue-stack) {grid-column:-3 / -2}
+  #hud #keys {
+    grid-area:3 / 4;
+    position:static;
+    place-self:end center;
+    transform:translateY(calc(var(--edge-right) - 18px));
+  }
+}
+@media (max-width:780px) {
+  #hud {grid-template-columns:minmax(0,1fr) minmax(0,42vw) var(--edge-right)}
+}
+@media (max-width:780px) {
+  #hud #affordable-cue:not([hidden]) {display:block;text-align:start}
+  #hud #affordable-cue[data-weapon]::before {float:left;width:1.65em;height:1em;margin:.12em .35em 0 0}
+}
+@media (min-width:551px) and (max-width:780px) {
+  #hud {grid-template-columns:minmax(0,1fr) minmax(0,38vw) var(--edge-right)}
+  #hud #tool-state {anchor-name:--ability-chip}
+  #hud #resupply-guidance {
+    bottom:max(15%,calc(anchor(--ability-chip top,0px) + 6px));
+  }
+  #hud .hud-bottom.right .statblock {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 5px
+  }
+  #hud .hud-bottom.right .hud-meta {grid-column:1;grid-row:1;margin:0}
+  #hud .hud-bottom.right .stat-main {grid-column:2;grid-row:1 / 3}
+  #hud #wallet {grid-column:1;grid-row:2}
+  #hud :is(#lane-income,#savings-hud,#affordable-cue) {grid-column:1 / -1}
+}
+
+/* Keep a living operator's receipt above the action it just enabled. */
+#hud #resupply-guidance[data-satchel-equip]:not([hidden]) {
+  anchor-name:--supply-equip;
+}
+#hud[data-perspective=self]:has(#resupply-guidance[data-satchel-equip]:not([hidden])) ~ #modal[hidden] ~ #toast:not(:empty) {
+  bottom:calc(15% + 2.5rem);
+  bottom:calc(anchor(--supply-equip top) + 5px);
+  padding:.36em .75em;
+}

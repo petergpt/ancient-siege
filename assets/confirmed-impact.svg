@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="28" viewBox="0 0 12 28">
+  <defs>
+    <path id="strokes" d="M1.6 1.5l3.1 4.1m5.7-4.1L7.3 5.6M1.6 26.5l3.1-4.1m5.7 4.1l-3.1-4.1"/>
+  </defs>
+  <g fill="none" stroke-linecap="round">
+    <use href="#strokes" stroke="#181815" stroke-width="3"/>
+    <use href="#strokes" stroke="white" stroke-width="1.8"/>
+  </g>
+</svg>

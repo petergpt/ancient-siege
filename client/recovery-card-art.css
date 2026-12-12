@@ -1,0 +1,741 @@
+/* The HUD owns the observed player numbers, personal wallet and action labels. */
+#hud {
+  --vitals-ink:#f4f7e9;
+  --vitals-accent:#a9e2be;
+  --credit-ink:#f8d790;
+  --instrument-bg:#101c1af5;
+  --recovery-atlas:url(/assets/recovery-icons.svg);
+}
+#hud #back-in-action {display:contents}
+#hud .hud-bottom:not(.right) .statblock {
+  min-inline-size:clamp(122px,11vw,155px);
+  padding:7px 11px 9px;
+  border:1px solid #839b8b73;
+  border-inline-start:3px solid var(--vitals-accent);
+  background:linear-gradient(105deg,#1c2b27f8,var(--instrument-bg));
+  box-shadow:0 2px 5px #08100b4f;
+}
+#hud #op-name, #hud #gun-name {
+  margin:0;
+  color:#d1dace;
+  font:650 11px/1.16 var(--cond);
+  letter-spacing:.065em;
+}
+#hud .hud-bottom:not(.right) .stat-main {
+  align-items:center;
+  gap:6px;
+  color:var(--vitals-ink);
+}
+#hud .hud-bottom:not(.right) .stat-main .icon {display:none}
+#hud .hud-bottom:not(.right) .stat-main::before, #hud #wallet::before,
+#hud .hud-bottom.right .stat-main::before, #hud #resupply-guidance::before {
+  content:"";
+  display:block;
+  flex:none;
+  width:1em;
+  height:1em;
+  background:currentColor;
+  mask:var(--recovery-atlas) calc(var(--recovery-glyph) * 25%) center / 500% 100% no-repeat;
+}
+#hud .hud-bottom:not(.right) .stat-main::before {
+  --recovery-glyph:1;
+  color:var(--vitals-accent);
+  font-size:23px;
+}
+#hud #hp {
+  font:700 clamp(37px,3.3vw,49px)/1 var(--cond);
+  letter-spacing:-.045em;
+  font-variant-numeric:tabular-nums;
+}
+#hud #hp-owner {
+  align-self:end;
+  margin-bottom:.32em;
+  color:#d4e2d6;
+  font:650 12px/1 var(--cond);
+  letter-spacing:.035em;
+}
+#hud .statblock .health {
+  position:relative;
+  height:7px;
+  margin-top:4px;
+  background:#3b4b43;
+  outline:1px solid #95a1907d;
+}
+#hud .statblock .health::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),#16221ad9 calc(25% - 1px) 25%);
+}
+#hud #hp-bar {box-shadow:inset 0 1px #ffffff70}
+#hud #health-block[data-rally] #hp-owner {color:#95ffd7}
+#hud #health-block #hp-owner[data-crest] {white-space:pre;line-height:1.12;color:#ffe09a}
+#hud #health-block[data-rally] #hp-bar {box-shadow:0 0 9px #6feeba,inset 0 1px #fff9}
+/* The HUD already classifies the observed hero. Watching a descendant's
+   style attribute made every reticle adjustment invalidate this selector. */
+#hud .hud-bottom:not(.right) #health-block:is([data-health-state=low],[data-health-state=down]) {
+  --vitals-accent:#ffac90;
+  border-inline-start-style:double;
+  border-inline-start-width:4px;
+}
+#hud .hud-bottom.right {inline-size:min(100%,246px)}
+#hud .hud-bottom.right .statblock {
+  container-type:inline-size;
+  display:grid;
+  grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);
+  align-items:stretch;
+  inline-size:100%;
+  min-width:0;
+  max-width:100%;
+  padding:0;
+  gap:2px;
+  border:0;
+  background:none;
+}
+#hud .hud-bottom.right #gun-name, #hud .hud-bottom.right .stat-main {
+  grid-column:2;
+  padding-inline:9px;
+  border-inline:1px solid #728b8170;
+  background:var(--instrument-bg);
+}
+#hud .hud-bottom.right #gun-name {
+  grid-row:5;
+  justify-content:end;
+  padding-block:6px 0;
+  border-top:1px solid #728b8170;
+}
+#hud .hud-bottom.right .stat-main {
+  grid-row:6;
+  align-items:baseline;
+  gap:3px;
+  margin-top:-2px;
+  padding-block:1px 5px;
+  border-bottom:2px solid #98afa0;
+}
+#hud .hud-bottom.right .stat-main::before {
+  --recovery-glyph:2;
+  align-self:center;
+  margin-inline-end:2px;
+  color:#bdcec4;
+  font-size:16px;
+}
+#hud #ammo {
+  color:#f0f4e9;
+  font:700 clamp(29px,2.45vw,38px)/1 var(--cond);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+#hud #reserve {
+  color:#c7d5cd;
+  font:600 16px/1 var(--cond);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+#hud #ammo:is([data-ammo-state=reserve],[data-ammo-state=empty],[data-ammo-state=reload]) {
+  color:#ffd08d;
+}
+#hud[data-perspective=self] #ammo[data-ammo-state=loaded][data-low-ammo] {
+  color:#ffd08d;
+  text-decoration:underline 2px;
+  text-underline-offset:.08em;
+}
+#hud .hud-bottom.right .stat-main:has(#ammo[data-ammo-state=empty]) {
+  border-bottom:3px double #edbf80;
+}
+#hud .hud-bottom.right #wallet {
+  grid-column:1;
+  grid-row:5 / 7;
+  display:flex;
+  align-self:end;
+  align-items:center;
+  justify-content:start;
+  gap:6px;
+  box-sizing:border-box;
+  min-inline-size:78px;
+  block-size:55px;
+  padding:5px 6px;
+  border:1px solid #be9c657d;
+  border-bottom:2px solid #dbb779;
+  background:linear-gradient(112deg,#322c1ff5,#1c221bf7);
+  color:var(--credit-ink);
+  font:700 clamp(16px,8.2cqi,21px)/1.06 var(--cond);
+  letter-spacing:.005em;
+  text-align:start;
+  text-wrap:pretty;
+  font-variant-numeric:tabular-nums;
+}
+#hud:not(:has(#death:not([hidden]))) #wallet {white-space:nowrap}
+#hud #wallet::before {--recovery-glyph:0;font-size:clamp(16px,8.5cqi,21px)}
+#hud .hud-bottom.right :is(#lane-income,#savings-hud,#affordable-cue) {
+  grid-column:1 / -1;
+  justify-self:end;
+  max-inline-size:100%;
+  padding:2px 6px;
+  background:var(--instrument-bg);
+}
+#hud #lane-income {grid-row:3}
+#hud #savings-hud {grid-row:2}
+#hud #affordable-cue {grid-row:1}
+#hud:has(#death:not([hidden])) .hud-bottom:not(.right) .statblock {
+  --vitals-accent:#a9bdb3;
+}
+#hud:has(#death:not([hidden])) #hp {font-size:31px}
+#hud:has(#death:not([hidden])) #ammo {font-size:26px}
+#hud:has(#death:not([hidden])) .hud-bottom.right #wallet {font-size:17px}
+#hud #death[data-feel=death] {
+  --feel-panel:linear-gradient(110deg,#2e2622f9,#171f1cf8 72%);
+  border-color:#ab978164;
+  border-inline-start:3px solid var(--feel-accent);
+}
+#hud #death[data-state=down] .caplabel {
+  font:750 clamp(17px,1.64vw,24px)/1.05 var(--cond);
+  letter-spacing:.055em;
+  color:#ffc6aa;
+}
+#hud #death[data-state=reforming] {--feel-panel:linear-gradient(110deg,#243830fb,#18241ff8)}
+#hud #death[data-feel=death] #death-count {font-size:clamp(20px,1.9vw,29px)}
+#hud #death [data-recap-part=recent] {color:#cad0c3}
+#hud #death:has(#death-title):not([hidden]) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"title hp" "time time" "source source" "next next" "recovery recovery" "details details";
+  align-items:baseline;
+  gap:3px 14px;
+  max-inline-size:min(92vw,26rem);
+  pointer-events:auto;
+}
+#hud #death-title {
+  grid-area:title;
+  color:#ffc1a6;
+  font:750 clamp(18px,1.9vw,27px)/1.06 var(--cond);
+  letter-spacing:.055em;
+}
+#hud #death[data-state=reforming] #death-title {color:#bde9cc}
+#hud #death-owner-health {grid-area:hp;color:#e2d2bf;font:600 13px/1.1 var(--cond);white-space:nowrap}
+#hud #death:has(#death-title) #death-count {grid-area:time;margin:0;font-weight:700}
+#hud #death:has(#death-title) :is(#death-source,#death-next) {margin:0;font:600 14px/1.15 var(--cond);color:#e0dfd0}
+#hud #death-source {grid-area:source}
+#hud #death-next {grid-area:next}
+#hud #death-recovery {grid-area:recovery;margin-top:0}
+#hud #death #death-recovery-terms {margin:1px 0 4px;font:550 13px/1.15 var(--cond);color:#e4d7bb}
+#hud #damage-details {grid-area:details;margin:0;color:#ced3c7;font:550 13px/1.15 var(--cond)}
+#hud #damage-details > summary {width:max-content;max-width:100%;padding:2px 0;cursor:pointer}
+#hud #damage-details[open] {padding-top:3px;border-top:1px solid #8a978155}
+#hud #damage-details > summary:focus-visible {outline:2px solid #ffe1a3;outline-offset:1px}
+#hud #damage-details[open] p {font:550 13px/1.2 var(--cond)}
+#hud #ammo-reload:not([hidden]) {
+  grid-column:1 / -1;
+  grid-row:4;
+  justify-self:end;
+  max-inline-size:100%;
+  padding:3px 7px;
+  background:var(--instrument-bg);
+  color:#dceadf;
+  font:650 12px/1.15 var(--cond);
+}
+#hud #ammo-reload-progress {
+  display:block;
+  width:100%;
+  height:4px;
+  appearance:none;
+  margin-top:3px;
+  background:#364139;
+  accent-color:#a4d4bc;
+  border:0;
+}
+#hud #ammo-reload-progress::-webkit-progress-bar {background:#364139}
+#hud #ammo-reload-progress::-webkit-progress-value {background:#a4d4bc}
+#hud #ammo-reload-progress::-moz-progress-bar {background:#a4d4bc}
+#hud #knife-outcome:not([hidden]) {
+  position:absolute;
+  top:calc(50% + 1.05rem);
+  left:50%;
+  transform:translateX(-50%);
+  padding:.19em .48em;
+  border-inline-start:2px solid #abae9e;
+  background:#15201ce8;
+  color:#e1e5d6;
+  font:650 .86rem/1.1 var(--cond);
+  pointer-events:none;
+}
+#hud #knife-outcome[data-result=hit] {border-color:#f6cf8e;color:#ffe0a6}
+#hud[data-aim=optic] > #optic-ring:not([hidden]) {
+  position:absolute;
+  z-index:-1;
+  top:50%;
+  left:50%;
+  width:82vmin;
+  aspect-ratio:1;
+  box-sizing:border-box;
+  transform:translate(-50%,-50%);
+  border:1px solid #c0c3ae99;
+  border-radius:50%;
+  box-shadow:0 0 0 2px #151a16d9,0 0 0 120vmax rgb(8 13 11 / 56%);
+  pointer-events:none;
+}
+
+/* Native buttons preserve focus, the configured shortcut and confirmation. */
+:is(#death-recovery,#recovery-choice) :is(#recovery-action,[data-recovery]):not([hidden]),
+#recovery-action:not([hidden]) {
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:.42rem;
+  max-inline-size:100%;
+  min-height:32px;
+  padding:.27rem .54rem;
+  border:1px solid #e7c88e;
+  border-bottom-color:#a58656;
+  background:linear-gradient(145deg,#edce93,#c9aa72);
+  color:#1d241b;
+  text-align:start;
+  font:750 .95rem/1.12 var(--cond);
+  text-transform:none;
+  letter-spacing:.015em;
+}
+#death-recovery, #recovery-choice {--recovery-atlas:url(/assets/recovery-icons.svg)}
+:is(#death-recovery,#recovery-choice) [data-recovery-part=icon] {
+  display:inline-block;
+  flex:none;
+  width:2.6em;
+  height:1.35em;
+  background:currentColor;
+  mask:var(--offer-chassis,linear-gradient(transparent,transparent)) center / contain no-repeat;
+}
+[data-recovery-target=pistol] {--local-chassis:url(/assets/armory/pistol.svg)}
+[data-recovery-target=heavy] {--local-chassis:url(/assets/armory/heavy.svg)}
+[data-recovery-target=smg] {--local-chassis:url(/assets/armory/smg.svg)}
+[data-recovery-target=scatter] {--local-chassis:url(/assets/armory/scatter.svg)}
+[data-recovery-target=carbine] {--local-chassis:url(/assets/armory/carbine.svg)}
+[data-recovery-target=rifle] {--local-chassis:url(/assets/armory/rifle.svg)}
+[data-recovery-target=support] {--local-chassis:url(/assets/armory/support.svg)}
+[data-recovery-target=marksman] {--local-chassis:url(/assets/armory/marksman.svg)}
+#back-in-action[data-recovery-target], button[data-recovery-target] {--offer-chassis:var(--local-chassis)}
+:is(#death-recovery,#recovery-choice)[data-recovery-target]:not([data-recovery-target=""]) > :is(#recovery-terms,#death-recovery-terms) {
+  display:flex;
+  align-items:center;
+  gap:.35rem;
+}
+:is(#death-recovery,#recovery-choice)[data-recovery-target]:not([data-recovery-target=""]) > :is(#recovery-terms,#death-recovery-terms)::before {
+  content:"";
+  flex:none;
+  inline-size:2.3em;
+  block-size:1.12em;
+  background:#c0b299;
+  mask:var(--local-chassis,linear-gradient(transparent,transparent)) center / contain no-repeat;
+}
+:is(#death-recovery,#recovery-choice) [data-recovery-part=key] {
+  padding:.11em .32em;
+  border:1px solid currentColor;
+  border-bottom-width:2px;
+  border-radius:3px;
+  font:700 .8em var(--cond);
+}
+:is(#death-recovery,#recovery-choice) [data-recovery-part=price] {
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+:is(#death-recovery,#recovery-choice) button:focus-visible, #route-target:focus-visible {
+  outline:2px solid #fff8df;
+  outline-offset:2px;
+}
+#death-recovery-terms, #recovery-terms {
+  color:#d9d2bd;
+  font:550 .8rem/1.2 var(--cond);
+}
+#hud #resupply-guidance:not([hidden]) {
+  display:flex;
+  align-items:center;
+  gap:.4em;
+  max-inline-size:min(34rem,55vw);
+  padding:.35em .65em;
+  border-inline-start:2px solid #a8d3bd;
+  background:#16231ff2;
+  color:#f2efe3;
+  font:650 .92rem/1.14 var(--cond);
+}
+#hud #resupply-guidance::before {--recovery-glyph:3;color:#b9d9c3;font-size:1.25em}
+#hud #resupply-guidance:is([data-supply-action=swap],[data-supply-action=reload])::before {--recovery-glyph:2}
+#hud #resupply-guidance[data-supply-action=fountain]::before {--recovery-glyph:4}
+#hud #resupply-guidance [data-recovery-part=icon] {display:none}
+#hud #resupply-guidance [data-recovery-part=key] {
+  flex:none;
+  padding:.12em .35em;
+  border:1px solid #bdc9ba;
+  border-bottom-width:2px;
+  color:#eaf0df;
+  font:700 .86em var(--cond);
+}
+#hud #resupply-guidance [data-recovery-part=distance]:not([hidden]) {
+  flex:none;
+  padding-inline-start:.5em;
+  border-inline-start:1px solid #8fa59487;
+  color:#d1e5d5;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+#route-readout:not([hidden]) {
+  margin:.3rem 0 .55rem;
+  padding:.3rem .55rem;
+  border-inline-start:2px solid #98bba6;
+  background:#202c25;
+  color:#d7e6da;
+  font-variant-numeric:tabular-nums;
+}
+#recovery-choice:not([hidden]) {
+  margin-top:.45rem;
+  padding:.45rem 0;
+  border-block:1px solid #a89a7159;
+}
+.return-armory #buy-pads:has(#recovery-choice:not([hidden])) #return-kit {order:1}
+#recovery-choice #planner-recovery-action {width:100%}
+@media (max-width:780px), (max-height:520px) {
+  #hud .hud-bottom:not(.right) .statblock {min-inline-size:100px;padding:4px 7px 6px}
+  #hud #hp {font-size:32px}
+  #hud #hp-owner {font-size:10px}
+  #hud .hud-bottom:not(.right) .stat-main {gap:4px}
+  #hud .hud-bottom:not(.right) .stat-main::before {font-size:19px}
+  #hud #gun-name, #hud #op-name {font-size:10px;letter-spacing:.035em}
+  #hud .hud-bottom.right {inline-size:min(100%,210px)}
+  #hud .hud-bottom.right .statblock {gap:1px}
+  #hud .hud-bottom.right #gun-name {padding:3px 5px 0}
+  #hud .hud-bottom.right .stat-main {padding:1px 5px 2px;margin-top:-1px;gap:2px}
+  #hud .hud-bottom.right .stat-main::before {font-size:12px;margin-inline-end:1px}
+  #hud #ammo {font-size:26px}
+  #hud #reserve {font-size:14px}
+  #hud .hud-bottom.right #wallet {min-inline-size:0;block-size:48px;padding:4px 5px;gap:4px;font-size:16px}
+  #hud #wallet::before {font-size:15px}
+  #hud:has(#death:not([hidden])) .hud-bottom.right #wallet {font-size:13px}
+  #hud:has(#death:not([hidden])) #hp {font-size:24px}
+  #hud:has(#death:not([hidden])) #ammo {font-size:23px}
+  #hud #death[data-state=down] .caplabel {font-size:16px}
+  #hud #death[data-feel=death] #death-count {font-size:19px}
+  #hud #resupply-guidance:not([hidden]) {font-size:.8rem}
+  #death-recovery #recovery-action {min-height:26px}
+}
+@media (max-width:780px) and (max-height:520px) {
+  /* Keep the original translated sound-perspective node inside the native
+     captions group. Its visibility and reading order follow the real cue. */
+  #hud[data-perspective=ally] #health-block {anchor-name:--watched-health}
+  #hud[data-perspective=ally] #voice-state {anchor-name:--watched-voice}
+  #hud[data-perspective=ally] #caption-perspective:not([hidden]) {
+    position:fixed;
+    left:18px;
+    bottom:calc(31px + 71px * var(--hs,1));
+    left:calc(anchor(--watched-voice right) + 6px);
+    bottom:calc(anchor(--watched-health top) + 4px);
+    inline-size:max-content;
+    max-inline-size:min(32vw,16rem);
+    overflow-wrap:anywhere;
+    padding:2px 6px;
+  }
+  #hud[data-perspective=ally] .cue-stack {align-self:end}
+}
+@media (min-width:551px) and (max-width:780px) and (max-height:520px) {
+  #hud:has(#death-title):has(#death:not([hidden])) .cue-stack {
+    grid-column:1;
+    margin-inline-end:.65rem;
+    max-inline-size:min(25vw,14rem);
+  }
+  #hud #death[data-feel=death]:has(#death-title):not([hidden]) {
+    position:static;
+    grid-column:2;
+    grid-row:2;
+    align-self:end;
+    justify-self:end;
+    width:100%;
+    max-inline-size:100%;
+    max-block-size:min(35.5vh,160px);
+    margin:0 0 3px;
+    padding:5px 8px;
+    overflow:auto;
+    scrollbar-width:thin;
+    gap:2px 4px;
+    transform:none;
+  }
+  #hud #death:has(#death-title):has(#death-source:not([hidden])) {
+    grid-template-areas:"title hp" "time source" "next next" "recovery recovery" "details details";
+  }
+  #hud #death:has(#death-title) #death-source {
+    max-inline-size:9em;
+    text-align:end;
+    overflow-wrap:anywhere;
+  }
+  #hud #death[data-feel=death]:has(#damage-details[open]) {
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    scrollbar-gutter:stable;
+    scrollbar-color:#c4b792 #252b23;
+    scroll-padding-block:5px;
+  }
+  #hud #death-title {font-size:17px}
+  #hud #death-owner-health {font-size:11px}
+  #hud #death:has(#death-title) :is(#death-source,#death-next), #hud #damage-details,
+  #hud #death #death-recovery-terms {font-size:12px}
+  #hud #death #recovery-action {gap:4px;width:100%;padding:3px 5px;font-size:14px}
+  #hud #recovery-action [data-recovery-part=key] {margin-inline-start:auto}
+}
+@media (prefers-reduced-motion:reduce) {
+  #hud :is(#health-block,#hp-bar,#ammo-reload-progress,#knife-outcome,#optic-ring,#recovery-action) {
+    transition:none;
+    animation:none;
+  }
+}
+@media (forced-colors:active) {
+  #hud .statblock .health {outline-color:CanvasText}
+  #hud #hp-bar {forced-color-adjust:none;background:Highlight!important}
+  #hud .statblock .health::after {display:none}
+  #hud .hud-bottom:not(.right) .stat-main::before, #hud #wallet::before,
+  #hud .hud-bottom.right .stat-main::before, #hud #resupply-guidance::before,
+  :is(#death-recovery,#recovery-choice) [data-recovery-part=icon] {background:CanvasText}
+  #recovery-action:focus-visible, #route-target:focus-visible {outline-color:Highlight}
+}
+
+#hud #return-pad-choice:not([hidden]) {
+  display:flex;
+  width:100%;
+  align-items:center;
+  gap:5px;
+  margin-top:3px;
+  padding:4px 6px;
+  border:1px solid #789b8773;
+  border-inline-start:2px solid #a3c6ae;
+  background:#1c2c25;
+  color:#e1ebdf;
+  font:600 14px/1.13 var(--cond);
+  text-align:start;
+}
+#hud #return-pad-choice:not([hidden])::before {
+  content:"";
+  flex:none;
+  width:15px;
+  height:15px;
+  background:#bbd6bd;
+  mask:var(--recovery-atlas) 100% center / 500% 100% no-repeat;
+}
+#hud #return-pad-choice:focus-visible {
+  outline:2px solid #fff0c2;
+  outline-offset:-2px;
+}
+#hud:has(#return-pad-choice:not([hidden])) ~ #toast {
+  top:calc(86% + 4px);
+  bottom:auto;
+  padding:4px 9px;
+  font:600 14px/1.2 var(--cond);
+}
+@media (min-width:551px) and (max-width:780px) and (max-height:520px) {
+  #hud:has(#death-recovery:not([hidden])) #feed {font-size:11px;line-height:1.06}
+  #hud:has(#death-recovery:not([hidden])) #feed .feedline {
+    margin-bottom:2px;
+    padding:2px 3px;
+    letter-spacing:0;
+  }
+  #hud:has(#death-recovery:not([hidden])) #feed .icon {width:11px;height:11px;margin:0 3px}
+  #hud:has(#death-recovery:not([hidden])) #lane-income {font:650 13px/1.12 var(--cond)}
+  #hud #death[data-feel=death]:has(#death-recovery:not([hidden])) {
+    max-block-size:min(43vh,192px);
+    gap:1px 4px;
+  }
+  #hud #death:has(#death-recovery:not([hidden])) #death-recovery-terms {margin:0 0 2px}
+  #hud #death:has(#death-recovery:not([hidden])) #recovery-action {
+    min-height:25px;
+    padding:2px 5px;
+  }
+  #hud #return-pad-choice:not([hidden]) {
+    margin-top:2px;
+    padding:3px 5px;
+    font-size:14px;
+    text-wrap:balance;
+  }
+  #hud #death[data-feel=death]:has(#death-title):has(#return-pad-choice:not([hidden])) {
+    grid-template-areas:
+      "title hp"
+      "time source"
+      "terms terms"
+      "offer offer"
+      "settlement details"
+      "pad pad";
+    & #death-recovery {display:contents}
+    & #death-recovery-terms {grid-area:terms}
+    & #recovery-action {grid-area:offer}
+    & #death-recovery-state {grid-area:settlement}
+    & #return-pad-choice {grid-area:pad}
+  }
+  #hud #death[data-feel=death]:has(#return-pad-choice:not([hidden])):has(#damage-details[open]) {
+    max-block-size:min(38vh,169px);
+    grid-template-areas:
+      "title hp"
+      "time source"
+      "terms terms"
+      "offer offer"
+      "settlement settlement"
+      "details details"
+      "pad pad";
+    & #damage-details p {margin-block:1px;font-size:12px;line-height:1.13}
+  }
+  #hud:has(#return-pad-choice:not([hidden])) ~ #toast {
+    top:auto;
+    bottom:7px;
+    left:47%;
+    max-inline-size:25%;
+    padding:3px 6px;
+    font-size:12px;
+  }
+}
+@media (forced-colors:active) {
+  #hud #return-pad-choice:not([hidden])::before {background:ButtonText}
+  #hud #return-pad-choice:focus-visible {outline-color:Highlight}
+}
+/* Keep enlarged live readouts beside the forward sightline. */
+@media (min-width:551px) and (max-width:780px) and (max-height:520px) {
+  @container style(--hs: 1.25) or style(--hs: 1.3) or style(--hs: 1.35)
+          or style(--hs: 1.4) or style(--hs: 1.45) or style(--hs: 1.5) {
+    #hud[data-perspective=self] .hud-top {
+      top:3px;
+      inline-size:calc(46vw / var(--hs));
+    }
+    #hud[data-perspective=self] .matchbar {box-shadow:none}
+    #hud[data-perspective=self] .matchbar > div {
+      display:flex;
+      align-items:baseline;
+      justify-content:center;
+      flex:1 1 auto;
+      gap:.23em;
+      min-inline-size:0;
+      padding:0 3px;
+    }
+    #hud[data-perspective=self] .matchbar strong {line-height:1}
+    #hud[data-perspective=self] .matchbar small {
+      letter-spacing:.04em;
+    }
+    #hud[data-perspective=self] .hud-top > .objective-line {
+      box-sizing:border-box;
+      inline-size:calc(50% - 3px);
+      margin:0;
+      padding:2px 4px;
+      text-align:start;
+      line-height:1.12;
+      text-wrap:balance;
+      overflow-wrap:anywhere;
+      background:linear-gradient(90deg,#181b1cf2 75%,#181b1ce6);
+    }
+    #hud[data-perspective=self] #lane-contact:not([hidden]) {
+      border-inline-start:2px solid #c9b897;
+    }
+    /* A lone socket notice can use the space normally reserved for contacts. */
+    #hud[data-perspective=self] .hud-top:has(> #home-defense[data-exposed-socket]:not([hidden])):not(:has(> :is(#lane-contact,#local-tower-shield,#local-tower-action,#site-alert):not([hidden]))) {
+      & > #match-goal {inline-size:fit-content;max-inline-size:min(100%,var(--signal-room,100%))}
+      & > #home-defense {margin-block-start:0;padding:1px 3px}
+    }
+    /* The centered live objective uses 46vw. Wrap simultaneous sound captions
+       in the remaining right-hand space, keeping the full objective readable. */
+    #hud[data-perspective=self] #sound-caption:has(#caster-caption:not([hidden])) {
+      max-inline-size:calc(27vw - var(--edge-right) - 5px);
+    }
+  }
+}
+@media (min-width:551px) and (max-width:780px) and (max-height:520px) {
+  @container style(--hs: 1.25) or style(--hs: 1.3) or style(--hs: 1.35)
+          or style(--hs: 1.4) or style(--hs: 1.45) or style(--hs: 1.5) {
+    #hud[data-perspective=self]:has(#local-tower-shield:not([hidden])) .cue-stack {
+      max-inline-size:calc(27vw - var(--edge-right) - 5px);
+    }
+    /* The slot group can occupy the entire column even with short labels.
+       Keep the reward in the caption stack. Drop only the decorative portrait
+       so a translated award and a sound cue have room above the equipment. */
+    #hud[data-perspective=self]:has(#local-tower-shield:not([hidden])) #engagement-receipt:not([hidden]) {
+      inline-size:100%;
+      & [data-feel=elimination] {
+        min-block-size:0;
+        margin-block:0;
+        padding:2px .4rem;
+      }
+      & [data-feel=elimination]::before {display:none}
+    }
+  }
+}
+/* The central fountain Resume stays put as the transient right rail appears. */
+@media (min-width:551px) and (max-width:780px) {
+  #hud:has(#reinforcement-resume:not([hidden])) .hud-bottom.right #affordable-cue:not([hidden]) {
+    max-inline-size:min(100%,calc((50vw - var(--edge-right) - 120px) / var(--hs,1)));
+  }
+}
+/* Fit the four living combat reports above the compact weapon bindings. */
+@media (min-width:551px) and (max-width:780px) and (max-height:520px) {
+  @container style(--hs: 1.25) or style(--hs: 1.3) or style(--hs: 1.35)
+          or style(--hs: 1.4) or style(--hs: 1.45) or style(--hs: 1.5) {
+    #hud[data-perspective=self] #feed {
+      font-size:12px;
+      line-height:1.12;
+    }
+    #hud[data-perspective=self] #feed .feedline {
+      margin-bottom:2px;
+      padding:2px 4px;
+      letter-spacing:0;
+    }
+    #hud[data-perspective=self] #feed .icon {
+      width:12px;
+      height:12px;
+      margin-inline:3px;
+    }
+  }
+}
+
+/* Keep the public feed readable beside simultaneous local warnings. A public site
+   or urgent warning uses the existing full caption stack. */
+@media (min-width:551px) and (max-width:780px) and (max-height:520px) {
+  @container style(--hs:1.25) or style(--hs:1.3) or style(--hs:1.35)
+          or style(--hs:1.4) or style(--hs:1.45) or style(--hs:1.5) {
+    #hud[data-perspective=self]:has(#feed .feedline) #sound-caption:has(#socket-interaction-caption:not([hidden])):has(#caster-caption:not([hidden])):not(:has(:is(#socket0-caption,#socket1-caption,#arrival-caption,#burst-caption):not([hidden]))) {
+      position:relative;
+      gap:1px;
+      & .cue-caption {padding:1px 5px;line-height:1.08;letter-spacing:0}
+      & #caster-caption {
+        position:absolute;
+        inset-inline-end:calc(100% + 5px);
+        inset-block-start:0;
+        inline-size:calc(23vw - 15px);
+        box-sizing:border-box;
+      }
+    }
+  }
+}
+
+/* Keep radio and local sounds between the map and the public feed. */
+@media (min-width:624px) and (max-width:656px) and (min-height:450px) and (max-height:520px) {
+  @container style(--hs:1.5) {
+    #hud[data-perspective=self]:has(#feed .feedline):has(#radio-subtitle:not([hidden])):has(#ordinary-caption:not([hidden])):has(#socket-interaction-caption:not([hidden])):has(#caster-caption:not([hidden])):not(:has(:is(#socket0-caption,#socket1-caption):not([hidden]))) {
+      & .cue-stack {
+        position:fixed;
+        inset:32% 27% auto;
+        inline-size:46vw;
+        max-inline-size:none;
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:2px 30px;
+        align-items:start;
+        justify-self:stretch;
+
+        & #sound-caption {display:contents}
+        & .cue-caption {
+          box-sizing:border-box;
+          padding:1px 5px;
+          line-height:1.08;
+          letter-spacing:0;
+        }
+        & #radio-subtitle {grid-area:1 / 1}
+        & #caster-caption {grid-area:1 / 2;position:static;inline-size:auto}
+        & #socket-interaction-caption {grid-area:2 / 2}
+        & #ordinary-caption {grid-area:2 / 1}
+        & #arrival-caption {grid-area:3 / 1}
+        & #burst-caption {grid-area:3 / 2}
+      }
+      /* The earned receipt raises the weapon rail. Wrap the feed above it. */
+      &:has(#lane-income:not([hidden])) #feed {
+        top:3px;
+        right:4px;
+        max-inline-size:calc((27vw - 8px) / var(--hs));
+      }
+    }
+  }
+}

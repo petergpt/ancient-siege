@@ -1,0 +1,64 @@
+/* Ancient Siege · common palette and spacing for the front end and field. */
+:root {
+  --as-ink:#0b1318;
+  --as-panel:#111e24;
+  --as-text:#f6f2e5;
+  --as-muted:#b1c0c1;
+  --as-gold:#e9be73;
+  --as-line:#bad0cc30;
+  --as-teal:#72d8be;
+  --as-red:#f18c68;
+  --entry-head-height:76px;
+}
+@media(max-height:680px),(max-width:740px){:root{--entry-head-height:54px}}
+
+/* Leave each panel's content grid and scroll area to its own stylesheet. */
+#modal {background-color:#03090dbc}
+#modal .modalbox {
+  color:var(--as-text);background:linear-gradient(128deg,var(--as-panel),var(--as-ink) 70%);
+  border:1px solid #e9be7359;border-top:2px solid var(--as-gold);
+  box-shadow:0 20px 72px #0009;scrollbar-color:#66797a var(--as-ink)
+}
+#modal .modal-head {border-bottom-color:var(--as-line)}
+#modal .modal-head #panel-title {color:var(--as-text);font-family:var(--hero);letter-spacing:.01em}
+#modal .modal-head #panel-tag {color:var(--as-gold)}
+#modal .modal-head .keyicon {border-color:var(--as-line);color:var(--as-text);background:transparent}
+#modal .modal-head .keyicon:hover {border-color:currentColor;color:var(--as-gold)}
+#modal :is(button,summary,select,input,a):focus-visible,#starter-shop :is(button,summary):focus-visible {
+  outline:2px solid #ffe3a5;outline-offset:2px
+}
+@media(forced-colors:active) {
+  #modal .modalbox {border-color:CanvasText}
+  #modal :is(button,summary,select,input,a):focus-visible,#starter-shop :is(button,summary):focus-visible {outline-color:Highlight}
+}
+
+/* The download indicator sits below the masthead, clear of the order button.
+   Errors have an interactive retry of their own. */
+html[data-entry-default=solo] #startup:not([role=alert]) {
+  pointer-events:none;inset:var(--entry-head-height) 0 auto;max-width:none;width:100%;padding:0;
+  background:linear-gradient(to right,var(--as-gold) var(--loaded,0%),transparent 0) top/100% 2px no-repeat;
+  font:500 13px/1.25 var(--text);color:var(--as-muted);text-align:right
+}
+html[data-entry-default=solo] #startup:not([role=alert]) p {
+  display:inline-block;margin:2px 0 0;padding:5px 12px;background:#091519e6;color:inherit;font:inherit
+}
+#startup[role=alert],#seat-invite-choice>div {
+  padding:clamp(18px,3.2vw,44px);border:1px solid var(--as-line);border-top:2px solid var(--as-gold);
+  color:var(--as-text);background:linear-gradient(135deg,var(--as-panel),var(--as-ink));
+  box-shadow:0 22px 74px #0009;font:500 clamp(15px,1.25vw,19px)/1.5 var(--text)
+}
+#startup[role=alert] {inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(490px,92vw);max-height:90dvh;overflow:auto;overflow-wrap:anywhere}
+#startup[role=alert] strong,#seat-invite-choice h1 {font:800 clamp(24px,3.2vw,40px)/1.12 var(--hero)}
+#startup[role=alert] a {color:var(--as-gold)}
+#seat-invite-choice:not([hidden]) {background:#061014da;overflow:auto}
+#seat-invite-choice>div {width:min(560px,100%)}
+#seat-invite-choice h1::before {
+  content:"";display:block;width:40px;height:45px;margin-bottom:20px;background:url('/assets/siege-mark.svg') center/contain no-repeat
+}
+#seat-invite-choice .seat-choice-actions {display:grid;gap:10px}
+#seat-invite-choice button,#startup[role=alert] button {
+  padding:12px 16px;color:var(--as-text);border:1px solid var(--as-line);background:transparent;
+  font:650 19px/1.2 var(--cond);letter-spacing:.02em
+}
+#seat-invite-choice .primary,#startup[role=alert] button {color:var(--as-ink);background:var(--as-gold)}
+#seat-invite-choice button:hover,#startup[role=alert] button:hover {border-color:#fff0c7;filter:brightness(1.1)}

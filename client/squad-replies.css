@@ -1,0 +1,83 @@
+#map-orders .squad-replies {
+  background:linear-gradient(107deg,color-mix(in srgb,var(--ally) 10%,#101920),#101920);
+  border-inline-start:2px solid var(--ally);
+  padding:.6em .8em;
+  margin:0 0 .6em;
+}
+#map-orders .reply-title {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px .5em}
+#map-orders .reply-title b {font:700 1.28em/1.1 var(--cond);color:#ffe0a6}
+#map-orders .reply-title time {font:600 1em/1 var(--cond);font-variant-numeric:tabular-nums;color:#f5e9d2}
+#map-orders .reply-caller {font:.86em/1.4 var(--text);overflow-wrap:anywhere;color:#d6dfe0}
+#map-orders .reply-roster {font:600 1em/1.2 var(--cond);color:#dcebea;margin-top:.24em}
+#map-orders .reply-roster>div {display:flex;align-items:center;flex-wrap:wrap;gap:.24em .65em;margin-top:.28em}
+#map-orders .reply-roster strong {font:700 .94em/1 var(--cond);color:var(--ally)}
+#map-orders .reply-roster [data-response=pass] strong {color:#c0c7d0}
+#map-orders .reply-roster span {display:inline-flex;align-items:center;gap:.28em;max-width:100%;overflow-wrap:anywhere}
+#map-orders .reply-roster i {
+  flex:none;width:1.65em;height:1.65em;background:var(--rampart-portraits) no-repeat;
+  background-size:500% 200%;border-bottom:2px solid var(--ally);
+}
+#map-orders .reply-roster [data-response=pass] i {filter:grayscale(1)}
+#map-orders .reply-actions:not([hidden]) {display:flex;gap:6px;margin-top:.5em}
+#map-orders .reply-actions button {flex:1}
+#map-orders .reply-actions button[data-squad-reply=join] {background:#21493e;border-color:#5ea589;color:#c6ffeb}
+#map-orders .reply-actions button[data-squad-reply=withdraw] {color:#ffd69d;border-color:#b68c59}
+#hud #squad-faces:empty {display:none}
+
+#map-orders .wave-rally {
+  margin:.35em 0 .5em;background:#102a26;border:1px solid #397664;border-radius:4px;
+}
+#map-orders .wave-rally summary {
+  cursor:pointer;padding:.53em .7em;font:700 1.13em/1.2 var(--cond);color:#aeffe2;
+}
+#map-orders .wave-rally summary:hover {background:#1b3d34}
+#map-orders .wave-rally summary svg {display:inline-block;vertical-align:middle;width:1.2em;height:1.2em;margin-right:.45em}
+#map-orders .wave-rally p,#map-orders .rally-detail {color:#d4e7df;font:.91em/1.35 var(--text);margin:.2em .7em .6em}
+#map-orders .rally-detail {margin:.4em 0 0}
+#map-orders .rally-options {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(5.7em,100%),1fr));gap:.35em;padding:.5em;
+}
+#map-orders .rally-options button {min-width:0;padding:.4em .22em;white-space:normal}
+#map-orders .rally-options small {display:block;color:#c5e4da;font:500 .95em/1.24 var(--cond)}
+#map-orders .squad-replies[data-rally] {margin-top:.35em}
+#map-orders .rally-report {
+  padding:.4em .7em;border-inline-start:2px solid var(--brass);background:#0f1c20;
+}
+#map-orders .rally-report strong {color:#ffe0a6;font:700 1.08em/1.2 var(--cond)}
+#map-orders .rally-report span {display:block;margin-top:.25em;font:.91em/1.35 var(--text);color:#d4e7df}
+#map-orders .wave-rally {container-type:inline-size}
+@container (min-width:260px) {
+  #map-orders .rally-options {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+#map-orders .vanguard-offer > :is(button,div) {
+  box-sizing:border-box;width:100%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.18em .47em;
+  padding:.55em .7em;text-align:left;white-space:normal;line-height:1.15;
+  color:#ffe4a5;background:linear-gradient(110deg,#49351d,#221f19);border:1px solid #a37b40;border-radius:4px;
+}
+#map-orders .vanguard-offer span {grid-column:2/-1;color:#f1d9ad;font:500 .92em/1.2 var(--cond)}
+#map-orders .vanguard-offer button:hover {background:#513d23;border-color:#ecbf73}
+#map-orders .vanguard-offer svg {fill:currentColor;width:1.3em;height:1.3em;flex:none}
+#map-orders .vanguard-offer small {margin-left:auto;white-space:nowrap;font:600 1em var(--cond);color:#fff1d5}
+#map-orders .rally-options [data-vanguard] {border-color:#d0a254;color:#ffe4a5}
+
+/* The purchase is separate from private squad orders. */
+#map-orders .hire-card .decision-options {
+  display:grid;gap:.36em;min-width:0;font:500 .94em/1.25 var(--text);
+  text-align:start;overflow-wrap:anywhere;
+}
+#map-orders .hire-card p {margin:0;padding:0}
+#map-orders .hire-card :is(p,.hire-confirm,.hire-orders span):empty,
+#map-orders .hire-orders:has(span:first-child:empty+span:empty) {display:none}
+#map-orders .hire-card .hire-orders {font:650 1.05em/1.25 var(--cond)}
+#map-orders .hire-orders span {display:block;color:#9ce9cb}
+#map-orders .hire-orders span+span {color:#ffb59b}
+#map-orders .hire-card .hire-lanes:not([hidden]) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3em}
+#map-orders .hire-card button {
+  width:100%;min-width:0;min-height:2.12em;padding:.32em .15em;border:1px solid #837459;
+  border-radius:3px;color:#ffe9bd;background:#181c1d;white-space:normal;font:650 1.07em/1.1 var(--cond);
+}
+#map-orders .hire-card button[aria-pressed=true] {border-color:#ffda94;box-shadow:inset 0 -2px #ffda94;background:#49351d}
+#map-orders .hire-card button:disabled {opacity:.62;cursor:default}
+#map-orders .hire-card #hire-terms {font-size:.88em;color:#ddd8cc}
+#map-orders .hire-card [data-hire-vanguard]:not(:disabled) {color:#231a0c;background:#f0c781;border-color:#ffdc99}

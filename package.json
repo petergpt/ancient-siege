@@ -1,0 +1,45 @@
+{
+  "name": "ancient-siege",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "type": "module",
+  "scripts": {
+    "setup:world": "node scripts/prepare-world.mjs",
+    "prestart": "node scripts/prepare-world.mjs",
+    "start": "node server/index.js",
+    "pregateway": "node scripts/prepare-world.mjs",
+    "gateway": "node server/gateway.js",
+    "pretest": "node scripts/prepare-world.mjs",
+    "test": "node --test tests/*.test.js",
+    "monitor": "node scripts/monitor.mjs",
+    "prequality": "node scripts/prepare-world.mjs",
+    "quality": "node scripts/quality/measure.mjs",
+    "prequality:orders": "node scripts/prepare-world.mjs",
+    "quality:orders": "node scripts/quality/browser-orders.mjs",
+    "prequality:trial": "node scripts/prepare-world.mjs",
+    "quality:trial": "node scripts/quality/defense-trial.mjs",
+    "prebuild:sites": "node scripts/prepare-world.mjs",
+    "build:sites": "node scripts/build-sites.mjs",
+    "prebuild:solo": "node scripts/prepare-world.mjs",
+    "build:solo": "node scripts/build-sites.mjs --standalone"
+  },
+  "dependencies": {
+    "@jsquash/webp": "1.5.0",
+    "three": "0.181.2",
+    "ws": "8.23.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "^1.65.1"
+  },
+  "license": "MIT",
+  "description": "A 5v5 browser shooter with three lanes, hero abilities and destructible towers.",
+  "homepage": "https://ancient-siege-playtest.petergostev.chatgpt.site",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/petergpt/ancient-siege.git"
+  }
+}

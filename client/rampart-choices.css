@@ -1,0 +1,372 @@
+/* Shared artwork only. Landing and chooser layouts own their own sizing. */
+.fountain-gun[data-weapon="pistol"]   {--rampart-gun:url('/assets/rampart/gun-pistol.webp')}
+.fountain-gun[data-weapon="heavy"]    {--rampart-gun:url('/assets/rampart/gun-heavy.webp')}
+.fountain-gun[data-weapon="smg"]      {--rampart-gun:url('/assets/rampart/gun-smg.webp')}
+.fountain-gun[data-weapon="scatter"]  {--rampart-gun:url('/assets/rampart/gun-scatter.webp')}
+.fountain-gun[data-weapon="rifle"]    {--rampart-gun:url('/assets/rampart/gun-rifle.webp')}
+.fountain-gun[data-weapon="carbine"]  {--rampart-gun:url('/assets/rampart/gun-carbine.webp')}
+.fountain-gun[data-weapon="marksman"] {--rampart-gun:url('/assets/rampart/gun-marksman.webp')}
+.fountain-gun[data-weapon="support"]  {--rampart-gun:url('/assets/rampart/gun-support.webp')}
+
+/* Secondary pages retain the real form, native focus order and the same
+   single-action choices. The frame scales independently of the play field. */
+#starter-shop > .deployment-chooser:not([hidden]) {
+  --paper:#fff1d6;
+  --soft:#c1d0d5;
+  --gold:#ffda91;
+  --rule:#dcbb803b;
+  --panel:#132734;
+  --setting:url('/assets/rampart/setting.svg') 32;
+  --trim:linear-gradient(90deg,#82603b20,#fde2a4 22%,#af854dbd 73%,#e5bf7124);
+  --light:radial-gradient(ellipse at 44% 20%,#31607059,transparent 69%);
+  background:linear-gradient(112deg,#20384585,transparent 64%),linear-gradient(#112532fa,#081521fc);
+  box-shadow:0 24px 80px #000b,0 0 0 200vmax #030a11a6,inset 0 0 0 1px #ebc37a3b;
+  border-block:1px solid #dbb475a6;
+  scrollbar-color:#8e805f #071621;
+  & .deployment-chooser-head {
+    background-image:var(--trim);
+    background-repeat:no-repeat;background-size:100% 1px;background-position:left bottom;
+    border:0
+  }
+  & .deployment-chooser-head h2 {
+    color:var(--paper);font-weight:800;letter-spacing:.035em;text-shadow:0 2px 6px #030a14b0
+  }
+  & .deployment-chooser-head h2::before {
+    content:"";display:inline-block;width:.32em;height:.32em;margin:0 .67em .18em .18em;
+    background:linear-gradient(135deg,#ffe8aa,#c7914f);
+    outline:1px solid #c49858;outline-offset:.09em;transform:rotate(45deg)
+  }
+  & [data-chooser-back] {
+    padding-inline:1.1em .95em;border:1px solid #dab57855;
+    background:linear-gradient(#31434b80,#1324337a);color:#f4d291
+  }
+  & [data-chooser-back]:hover {background-color:#80643c50;border-color:var(--gold)}
+  & :is(.choice-alternatives,.choice-parties) button {
+    background:linear-gradient(100deg,#36596521,transparent);
+    border-color:var(--rule);transition:background-color .16s
+  }
+  & :is(.choice-alternatives,.choice-parties) button[aria-pressed=true] {
+    background:linear-gradient(90deg,#b987463f,#dda44f0a);
+    box-shadow:inset 2px 0 var(--gold);color:var(--gold)
+  }
+  & :is(.choice-alternatives,.choice-parties) button:hover:not(:disabled) {background-color:#5d9dab32}
+  & :is(.choice-alternatives,.choice-parties) svg {filter:drop-shadow(0 2px 3px #0009)}
+  & :is(.choice-alternatives,.choice-parties) button[aria-pressed=false]:enabled:not(:hover) svg {color:#d5be8c}
+  & :is(.choice-display,.choice-invite,[data-mode-choice=tower-race]) {
+    isolation:isolate;position:relative
+  }
+  & :is(.choice-display,.choice-invite,[data-mode-choice=tower-race])::before {
+    display:block;content:"";pointer-events:none;position:absolute;inset:0;z-index:1;
+    border:23px solid transparent;border-image:var(--setting);background:none;opacity:.67
+  }
+}
+#starter-shop > #deployment-mode.deployment-chooser [data-mode-choice=tower-race] {
+  background:radial-gradient(ellipse at 81% 10%,#9c4e3438,transparent 56%),
+    radial-gradient(ellipse at 12% 36%,#21897f4f,transparent 53%),linear-gradient(#142832,#091723);
+  & .choice-atlas {filter:drop-shadow(0 6px 5px #020b13a6)}
+  &[aria-pressed=true] {box-shadow:none}
+  &[aria-pressed=true]::before,&:hover::before {opacity:1}
+  &[aria-pressed=true]::after {width:14px;height:8px;border-width:0 0 2px 2px}
+  &:hover {background-color:#1f4252}
+}
+#starter-shop > #deployment-friends.deployment-chooser {
+  & .choice-invite {background:var(--light),linear-gradient(#182d3b,#091724)}
+  & .choice-invite svg {filter:drop-shadow(0 2px 4px #020a14c9)}
+  & [data-friends-code] {background:#07141f;border-color:#667e89;box-shadow:inset 0 2px 6px #0006}
+  & [data-friends-code][aria-invalid=true] {border-color:#ff9e76}
+  & [data-friends-action=join] {
+    background:linear-gradient(#f9df9a,#ecc67c 48%,#e4b765 51%,#bd8d4a);
+    color:#2c1c0c;box-shadow:inset 0 0 0 1px #ffe8b3,inset 0 0 0 3px #67512875
+  }
+}
+#starter-shop > #deployment-view.deployment-chooser {
+  & .deployment-choice {
+    background:linear-gradient(#182c37,#0c1c29);
+    box-shadow:inset 0 0 0 1px #7b9ba84a
+  }
+  & .deployment-choice-art {
+    position:relative;outline:1px solid #81999a7d;outline-offset:-1px;
+    box-shadow:inset 0 -32px 30px -26px #030b12bb
+  }
+  & .deployment-choice:has(input:checked) {
+    background:linear-gradient(#243d4a,#24353b);box-shadow:inset 0 0 0 1px #ebc57d99,inset 0 -2px var(--gold)
+  }
+  & .deployment-choice:has(input:checked) .deployment-choice-art {outline-color:#ebc57dc4}
+  & .deployment-choice:hover .deployment-choice-art {filter:brightness(1.09)}
+  & .deployment-choice:has(input:focus-visible) {outline:2px solid #ffde99;outline-offset:2px}
+}
+
+/* Keep the same weapon model from the draft through checkout and debrief.
+   These images load on demand. Keep the vector silhouettes in
+   contrast mode and if the legacy atlas fallback is explicitly active. */
+@supports (background-image:image-set(url("") type("image/webp"))) {
+  @media (forced-colors:none) {
+    #modal .fountain-gun[data-weapon]:not([data-fallback]),
+    #respawn-shop .fountain-gun[data-weapon]:not([data-fallback]),
+    #starter-shop > #deployment-kit.deployment-chooser .fountain-gun:not([data-fallback]) {
+      background:var(--rampart-gun) center/contain no-repeat
+    }
+    #modal #fountain-preview {filter:drop-shadow(1px 10px 5px #0009) brightness(1.08)}
+    #modal #fountain-stock .fountain-gun {filter:drop-shadow(0 3px 2px #000a) brightness(1.08)}
+  }
+}
+#starter-shop > #deployment-kit.deployment-chooser {
+  & .choice-display {
+    background:radial-gradient(ellipse at 48% 35%,#37626ab0,transparent 65%),
+      linear-gradient(#142d39,#0b1926 78%);box-shadow:inset 0 0 42px #03111c8a
+  }
+  & .choice-display .fountain-gun {
+    filter:drop-shadow(2px 11px 5px #020d19a6);
+    transform:rotate(-6deg)
+  }
+  & .choice-display .kit-balance b {font-weight:700}
+  & .choice-display:has(.fountain-gun[data-weapon=marksman]) .kit-balance b {color:#ffad86}
+  & .choice-display h3 {margin-top:0;color:#ffebc1;font-weight:800}
+  & .choice-display small {letter-spacing:.115em;font-weight:600}
+  & .choice-display [data-choice-preview] {color:#96e1d7}
+  & .choice-armory label.starter-card {position:relative;cursor:pointer}
+  & .choice-armory label.starter-card::before {display:none}
+  & .choice-armory label.starter-card .fountain-gun {
+    filter:drop-shadow(1px 3px 2px #020b12a0);
+    transform:none
+  }
+  & .choice-armory label.starter-card:has(input:disabled) .fountain-gun {filter:saturate(.48) brightness(.78)}
+  & .choice-armory label.starter-card:has(input:disabled) small {color:#d5a78b}
+  & .choice-armory label.starter-card:has([data-starter-weapon=pistol]) small {color:#90e3ce}
+}
+@media(min-width:581px) and (min-height:500px) {
+  #starter-shop > #deployment-kit.deployment-chooser {
+    & .choice-display::after {
+      content:"";position:absolute;z-index:-1;pointer-events:none;
+      inset:8% 1% 40%;background:url('/assets/rampart/gunsmith.svg') center/contain no-repeat;opacity:.52
+    }
+    & .choice-display small {text-align:center}
+    & .choice-display .fountain-gun {margin-block:1.3em 1.55em}
+  }
+}
+
+/* Each card's image and label share a single radio target. The two-column
+   rack keeps the same left-to-right sequence as the existing keyboard path. */
+@media(min-width:900px) and (min-height:610px) {
+  #starter-shop > #deployment-kit.deployment-chooser {
+    --edge:clamp(20px,2.45vw,47px);--block:clamp(15px,2.35dvh,32px);
+    --shelf:clamp(92px,14.35dvh,178px);
+    width:min(1480px,calc(100vw - 62px),max(1060px,135dvh));
+    & .choice-armory {gap:calc(.69 * var(--edge));grid-template-columns:minmax(0,41fr) minmax(0,59fr)}
+    & .choice-armory fieldset {
+      grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:var(--shelf);
+      gap:clamp(6px,1.04dvh,13px)
+    }
+    & .choice-display {
+      justify-content:flex-start;padding:calc(var(--block) * 1.28) clamp(20px,2vw,38px)
+    }
+    & .choice-display::after {inset:10% 0 47%}
+    & .choice-display .fountain-gun {
+      width:100%;height:calc(1.32 * var(--shelf));max-height:none;
+      min-height:0;aspect-ratio:auto;flex:1 1 0;margin:calc(var(--block) * 1.2) auto
+    }
+    & .choice-display .fountain-gun:is([data-weapon=pistol],[data-weapon=heavy]) {width:57%;transform:rotate(-9deg)}
+    & .choice-display h3 {font-size:clamp(22px,min(2.28vw,3.66vh),37px);line-height:1.12;margin-bottom:.22em}
+    & .choice-display [data-choice-note] {font-size:clamp(14px,min(1.25vw,1.92vh),19px);line-height:1.32;min-height:2.64em}
+    & .choice-display .kit-balance {font:600 clamp(17px,2.3vh,24px)/1.2 var(--cond);padding-top:.6em;margin-top:.68em}
+    & .choice-display .kit-balance b {font-size:1.18em}
+    & .choice-armory label.starter-card {
+      grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr) auto;
+      gap:clamp(4px,.85dvh,9px) 5px;align-content:stretch;
+      padding:clamp(8px,1.36dvh,18px) clamp(10px,1.15vw,19px) clamp(9px,1.23dvh,14px);
+      color:#e9ede7;border:0;background:radial-gradient(ellipse at 54% 0%,#2d4a56b5,transparent 82%),#11222f;
+      box-shadow:inset 0 0 0 1px #98bdbb30,inset 0 1px #c3e3df1a;
+      transition:background-color .14s,box-shadow .14s
+    }
+    & .choice-armory label.starter-card .fountain-gun {
+      grid-area:1/1/2/-1;width:92%;height:100%;min-height:0;
+      max-height:none;max-width:none;aspect-ratio:auto;transition:transform .15s
+    }
+    & .choice-armory label.starter-card b {
+      grid-area:2/1;text-align:left;
+      font-size:clamp(16px,min(1.57vw,2.52dvh),24px);font-weight:550;line-height:1.05
+    }
+    & .choice-armory label.starter-card small {
+      grid-area:2/2;line-height:1.06;letter-spacing:.02em;
+      font-size:clamp(15px,min(1.31vw,2.19dvh),21px)
+    }
+    & .choice-armory label.starter-card:has(input:disabled) {
+      color:#abb9be;background:#0b1925
+    }
+    & .choice-armory label.starter-card:has(input:disabled) small {
+      font-size:clamp(13px,min(1.18vw,2.04dvh),18px);letter-spacing:0
+    }
+    & .choice-armory label.starter-card:has(input:enabled):hover {
+      background-color:#265062;box-shadow:inset 0 0 0 1px #bbdfde9e
+    }
+    & .choice-armory label.starter-card:hover .fountain-gun {transform:translateY(-2px)}
+    & .choice-armory label.starter-card:has(input:checked) {
+      color:var(--gold);background:radial-gradient(ellipse at 48% 4%,#876a3b45,transparent 80%),#2b3434;
+      box-shadow:inset 0 0 0 1px #fcd990,inset 0 -3px #daac60,inset 0 0 26px #d6ad5824
+    }
+    & .choice-armory label.starter-card:has(input:checked) b::after {display:none}
+    & .choice-armory label.starter-card:has(input:checked)::after {
+      content:"";display:block;position:absolute;right:auto;top:9px;left:9px;
+      width:clamp(17px,2.65dvh,26px);height:auto;aspect-ratio:1;
+      background:linear-gradient(#ffeba9,#e4ab55);
+      clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);transform:none
+    }
+    & .choice-armory label.starter-card:has(input:checked)::before {
+      content:"";display:block;position:absolute;inset:calc(9px + clamp(5px,.8dvh,8px)) auto auto calc(9px + clamp(5px,.77dvh,7px));
+      width:clamp(6px,1.05dvh,10px);height:clamp(3px,.52dvh,5px);
+      background:none;opacity:1;z-index:1;border:solid #281f11;border-width:0 0 2px 2px;
+      transform:rotate(-45deg)
+    }
+    & .choice-armory label.starter-card:has(input:focus-visible) {outline-offset:1px}
+  }
+}
+
+#starter-shop > #deployment-kit.deployment-chooser .choice-specs {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;
+  margin:.7em 0 0;padding:0;text-align:center;color:var(--paper);
+  & div+div {border-left:1px solid var(--rule)}
+  & dt {font:600 clamp(13px,min(1.15vw,1.8vh),17px)/1.15 var(--cond);letter-spacing:.055em;text-transform:uppercase;color:var(--soft)}
+  & dd {margin:3px 0 0;color:#ffdfa4;font:600 clamp(19px,min(2.1vw,3.05vh),30px)/1.04 var(--cond);font-variant-numeric:tabular-nums}
+}
+@media (min-width:581px) and (max-width:899px),(max-height:609px) {
+  #starter-shop > #deployment-kit.deployment-chooser {
+    & .choice-display {padding-inline:clamp(12px,2.3vw,20px)}
+    & .choice-display .fountain-gun {margin-block:var(--block)}
+    & .choice-specs dt {letter-spacing:0;font-size:13px;text-transform:none}
+    & .choice-specs dd {font-size:17px}
+  }
+}
+@media (max-width:580px) {
+  #starter-shop > .deployment-chooser:not([hidden]) {
+    & .deployment-chooser-head {background-color:#122633}
+    & .deployment-chooser-head h2 {letter-spacing:0}
+    & .deployment-chooser-head h2::before {display:none}
+    & [data-chooser-back] {padding-inline:9px 6px;letter-spacing:.07em}
+  }
+  #starter-shop > #deployment-kit.deployment-chooser {
+    & .choice-display .fountain-gun {margin:0;aspect-ratio:1.8}
+    & .choice-specs {grid-column:1/-1;margin:.6em 0 0}
+    & .choice-specs dt {font-size:13px}
+    & .choice-specs dd {font-size:18px}
+  }
+}
+@media (min-width:581px) and (max-height:460px) {
+  #starter-shop > #deployment-kit.deployment-chooser {
+    /* Keep the right-hand targets fixed as longer names and descriptions
+       wrap. The preview image takes up whichever space remains. */
+    & .choice-display {height:clamp(235px,66dvh,273px)}
+    & .choice-display h3 {font-size:clamp(16px,2.72vw,19px);line-height:1.1}
+    & .choice-display small {font-size:12px;letter-spacing:.07em}
+    & .choice-display .fountain-gun {
+      width:min(94%,215px);margin-block:6px;flex:1 1 0;min-height:0;aspect-ratio:auto
+    }
+    & .choice-display .kit-balance {padding-top:5px;margin-top:6px}
+    & .choice-display [data-choice-note] {line-height:1.24;min-height:2.48em}
+    & .choice-specs {margin-top:6px}
+    & .choice-specs dd {margin-top:1px}
+  }
+}
+@media (max-height:355px) {
+  #starter-shop > #deployment-kit.deployment-chooser .choice-specs {display:none}
+}
+@media (max-height:406px) {
+  #starter-shop > .deployment-chooser:not([hidden]) .deployment-chooser-head h2::before {display:none}
+}
+
+/* The roster uses the same atlas and team order as the match portraits.
+   The half-width crops in the queue keep each face centred in its own tile. */
+#modal .profile-layout {
+  --brass:#ffdb94;
+  --muted:#bbcbcf;
+  --rule:#e9c47f42;
+  --tint:#94ecd9;
+  &[data-faction=dire] {--tint:#ffa98a}
+  &[data-faction=both] {--tint:var(--brass)}
+  & .operator-factions button {
+    background:linear-gradient(#29455338,#0c1b2666);
+    font-family:var(--cond);font-size:1.14em;letter-spacing:.04em
+  }
+  & .operator-factions button[data-team][aria-pressed=true] {
+    background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tint) 11%,transparent),transparent)
+  }
+  & .operator-grid .operator-row {
+    background:linear-gradient(#203945,#10202c);border-color:#7c918e78;
+    box-shadow:inset 0 0 0 1px #91a9ac38;isolation:isolate
+  }
+  & .operator-grid .operator-portrait {position:relative;filter:none}
+  & .operator-grid .portrait-cut {
+    --mist:#4c928b;--sky:#183441;
+    background:url('/assets/hero-arch.svg') center top / auto 100% no-repeat,
+      radial-gradient(ellipse at 50% 44%,#d8dfbe 0%,var(--mist) 44%,var(--sky) 84%)
+  }
+  &[data-faction=dire] .portrait-cut,
+  &[data-faction=both] .portrait-cut:last-child {--mist:#b56647;--sky:#402533}
+  & .operator-grid .portrait-cut::before {
+    width:clamp(100cqh,100cqw,122cqh);margin-top:0;
+    background-image:var(--rampart-portraits);
+    transform:none;
+    filter:drop-shadow(0 -1px 1px #ffde9c77) drop-shadow(-2px 3px 6px #0612225e)
+  }
+  & .operator-grid .operator-portrait::after {
+    position:absolute;inset:0;pointer-events:none;content:"";
+    background:linear-gradient(transparent 73%,#07182470);
+    box-shadow:inset 0 0 0 1px #d7eddf28,inset 0 0 21px -5px #020b1666
+  }
+  & .operator-grid .operator-name {color:#ffebc5}
+  & .operator-grid .operator-row:is(:hover,:focus-visible) .operator-portrait {filter:brightness(1.12)}
+  & .operator-grid .operator-row[aria-pressed=true] {
+    color:var(--brass);border-color:#ffda8c;
+    box-shadow:inset 0 0 0 1px #e1ba77b3,0 2px 9px #0004;
+    background:linear-gradient(0deg,#443b2b,#1a2a32 43%)
+  }
+  & .operator-grid .operator-row[aria-pressed=true] .operator-portrait::after {
+    border:clamp(15px,2vw,26px) solid transparent;
+    border-image:url('/assets/rampart/setting.svg') 32
+  }
+  & .operator-grid .operator-row[aria-pressed=true] .operator-name small {color:var(--brass)}
+  & .operator-grid .tick {background:linear-gradient(#ffeeb6,#e6b566);color:#342214}
+  & .profile-intro h3 {font-family:var(--cond);font-weight:600;color:#fff0d4;letter-spacing:.01em}
+  & .profile-identity .icon {filter:drop-shadow(0 2px 3px #040b11)}
+  & #operator-ability kbd {
+    border-color:#e4b46980;background:linear-gradient(#3b3e37,#151e24);
+    color:#ffde96;border-radius:1px
+  }
+  & .hero-book label {
+    color:#dfe9e8;background:linear-gradient(#1a303bb0,#15263188);
+    box-shadow:inset -1px 0 #b2e2f214
+  }
+  & .hero-book label small {color:#b7cece;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+  & .hero-book label:hover {background-color:#2f4a58}
+  & .hero-book input:checked+label {
+    color:#ffdc91;background:linear-gradient(#4d4b3a,#34352e);
+    box-shadow:inset 0 0 0 1px #cca56780,inset 0 -2px #d9ab62
+  }
+  & .hero-book input:checked+label small {color:#ffe2a1}
+  & .hero-book p strong {font-family:var(--cond);font-weight:600;letter-spacing:.012em}
+  & .hero-book svg {
+    background:
+      repeating-linear-gradient(0deg,#89cfcd0b 0 1px,transparent 1px 14px),
+      repeating-linear-gradient(90deg,#89cfcd0b 0 1px,transparent 1px 14px),
+      radial-gradient(ellipse at 43% 60%,#28424c,#0f202c);
+    box-shadow:inset 0 0 0 1px #7aa6b24f
+  }
+}
+@media (min-width:1000px) and (min-height:721px) {
+  #modal .profile-layout:not([data-faction=both]) .operator-grid .operator-name {
+    font:800 clamp(18px,2.5vh,25px)/1.17 var(--hero);letter-spacing:.05em
+  }
+  #modal .profile-layout .hero-book label {
+    padding-block:10px 11px;
+    & > span {display:block;font-size:.78em;letter-spacing:.055em;text-transform:uppercase;color:var(--muted);margin:0 0 3px}
+  }
+  #modal .profile-layout .hero-book input:checked+label>span {color:#efcb88}
+}
+@media(prefers-reduced-motion:reduce) {
+  #starter-shop > .deployment-chooser:not([hidden]) :is(button,.starter-card,.fountain-gun) {transition:none}
+}
+@media(forced-colors:active) {
+  #starter-shop > .deployment-chooser:not([hidden]) :is(.choice-display,.choice-invite,[data-mode-choice=tower-race])::before,
+  #starter-shop > #deployment-kit.deployment-chooser .choice-display::after {display:none}
+  #modal .profile-layout .operator-grid .tick {background:CanvasText;color:Canvas}
+  #modal .profile-layout .hero-book svg {background:#111e24}
+}

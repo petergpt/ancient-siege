@@ -1,0 +1,279 @@
+/* A shared counter keeps the field plan and the fountain order in the same
+   places. Only the catalog scrolls. The decision and its cost stay visible. */
+.supply-counter {
+  --type:clamp(.95,calc(.5 + var(--shop-scale,1) * .5),1.25);
+  --rim:24px;
+
+  --scenery:url('/assets/armory/radiant-exit.webp');
+  flex:1;min-width:0;min-height:0;
+  display:grid;grid-template-columns:minmax(0,1.63fr) minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr);
+  grid-template-areas:"ledger offer" "rack offer";
+  font:500 calc(15px * var(--type))/1.3 var(--text);
+}
+.supply-counter[data-team="1"] {--scenery:url('/assets/armory/dire-exit.webp')}
+.supply-counter .fountain-ledger {
+  grid-area:ledger;display:flex;align-items:center;gap:16px;min-width:0;
+  margin:0 var(--rim);padding:13px 0;border-bottom:1px solid var(--as-line);
+}
+#modal .supply-counter .balance,#modal .supply-counter .fountain-kit {
+  display:flex;align-items:center;justify-content:flex-start;gap:8px;
+  margin:0;padding:0;border:0;background:none;min-width:0;
+}
+.supply-counter .balance img {width:23px;height:23px}
+.supply-counter .balance span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#modal .supply-counter #buy-cash {
+  font:700 calc(27px * var(--type))/1 var(--cond);
+  white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--as-gold);
+}
+.supply-counter .fountain-kit small,#fountain-offer-label,#fountain-stats dt,#fountain-stock-title,#fountain-stock h4 {
+  margin:0;font:600 .94em/1.15 var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--as-muted);
+}
+#fountain-kit {font-weight:500}
+/* The same free action is reachable from either catalog and while browsing
+   services. Keep enough room for the wallet and the Assault shortcuts. */
+#modal .fountain-ledger:has(#fountain-loan:not([hidden])) {
+  flex-wrap:wrap;row-gap:4px;padding-block:5px;
+}
+#modal .fountain-ledger:has(#fountain-loan:not([hidden])) .fountain-kit {display:none}
+#modal .fountain-ledger:has(#fountain-loan:not([hidden])) #buy-cash {line-height:1.16}
+#modal .fountain-ledger:has(#fountain-loan:not([hidden])):has(#open-talents) {
+  column-gap:7px;
+  & #fountain-loan .fountain-gun {display:none}
+}
+#modal #fountain-loan {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  max-width:100%;min-height:40px;padding:5px 13px;border:1px solid var(--as-gold);
+  background:var(--as-gold);color:var(--as-ink);font:700 1.1em/1.1 var(--cond);
+  text-transform:none;letter-spacing:.01em;
+}
+#modal #fountain-loan .fountain-gun {width:38px;height:21px;filter:brightness(.32)}
+#modal #fountain-loan:focus-visible {box-shadow:inset 0 0 0 4px var(--as-ink)}
+#modal #fountain-loan:disabled {color:var(--as-muted);background:var(--as-line);border-color:transparent}
+#modal #fountain-loan[aria-busy] {cursor:progress}
+@media(max-width:960px),(max-height:636px) {
+  #modal #fountain-loan {min-height:35px;font-size:1.03em;padding-inline:9px}
+  #modal #fountain-loan .fountain-gun {display:none}
+  #modal .fountain-ledger:has(#fountain-loan:not([hidden])):has(#open-talents) {
+    display:grid;grid-template-columns:max-content minmax(0,1fr);justify-items:start;
+    & :is(#open-aid,#open-talents) {margin-inline-start:0}
+  }
+}
+@media(max-width:580px) {
+  #modal .fountain-ledger:has(#fountain-loan:not([hidden])):has(#open-talents) {grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:961px) and (min-height:637px) {
+  #modal .fountain-ledger:has(#fountain-loan:not([hidden])):has(#open-talents) :is(#open-talents,#open-aid) {
+    gap:4px;padding-inline:6px;font-size:.9em;
+  }
+}
+@media(pointer:coarse) {
+  #modal #fountain-loan {min-height:44px}
+}
+.supply-counter .fountain-ledger:has(#open-talents) {flex-wrap:wrap}
+.supply-counter .fountain-ledger:has(#open-talents) .balance {flex:none}
+.supply-counter .fountain-ledger:has(#open-talents) .fountain-kit {flex:1;flex-wrap:wrap;row-gap:1px;overflow-wrap:anywhere}
+.supply-counter .fountain-rack {
+  grid-area:rack;min-width:0;min-height:0;display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;gap:5px;padding:10px var(--rim) 12px;
+}
+.supply-counter .fountain-stock-head {
+  display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;
+}
+#fountain-catalog-toggle,.supply-counter [data-clear-draft],#fountain-tools>summary {
+  cursor:pointer;min-height:30px;padding:4px 0;border:0;background:none;color:var(--as-gold);
+  font:500 .95em/1.2 var(--text);letter-spacing:0;text-transform:none;
+}
+#fountain-catalog-toggle::after {content:"  ›";margin-left:4px}
+#fountain-stock {
+  display:grid;grid-template-rows:minmax(166px,2fr) auto minmax(86px,1fr);
+  min-height:0;gap:7px;overflow:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:var(--as-muted) var(--as-ink);
+}
+#fountain-stock h4 {padding-top:11px;border-top:1px solid var(--as-line)}
+#fountain-stock :is(.primary-stock,.extra-stock) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 7px}
+#fountain-stock .extra-stock:not(:has([data-item=armor])) {grid-template-columns:repeat(4,minmax(0,1fr))}
+#fountain-stock .primary-stock {grid-template-rows:repeat(2,minmax(0,1fr))}
+.supply-counter:has(#fountain-catalog-toggle[aria-expanded=false]) #fountain-stock {
+  grid-template-rows:minmax(96px,40%) auto auto;align-content:start;
+}
+.supply-counter:has(#fountain-catalog-toggle[aria-expanded=false]) #fountain-stock .primary-stock {grid-template-rows:auto}
+.supply-counter:has(#fountain-catalog-toggle[aria-expanded=false]) #fountain-stock:not(:has(.extra-stock button:not([hidden]))) h4 {display:none}
+#modal #fountain-stock .equipment {
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;
+  justify-items:center;align-items:center;gap:1px;min-width:0;min-height:0!important;
+  padding:4px 5px 7px;text-align:center;border:0;border-radius:0;background:none;
+  color:var(--as-text);box-shadow:none;
+}
+#modal #fountain-stock .equipment:hover:enabled {background:#e9be730e}
+#modal #fountain-stock .equipment[aria-pressed=true] {
+  background:linear-gradient(0deg,#e9be7325,#e9be7308);box-shadow:inset 0 -2px var(--as-gold);
+}
+#fountain-stock .equipment[aria-pressed=true]::after {
+  content:"✓";position:absolute;right:4px;top:3px;color:var(--as-ink);background:var(--as-gold);
+  width:17px;height:17px;font:700 13px/17px var(--text);text-align:center;
+}
+#fountain-stock .equipment:disabled {opacity:.67}
+#modal #fountain-stock .fountain-gun {
+  width:auto;height:100%;max-width:95%;max-height:65px;min-height:0;
+  filter:drop-shadow(0 4px 2px #0008) brightness(1.24);
+}
+#modal #fountain-stock .supply-glyph {display:block;width:33px;height:100%;max-height:33px;color:var(--as-teal);stroke-width:1.45}
+#fountain-stock .item-name {min-width:0;font:600 1em/1.1 var(--text);letter-spacing:0}
+#fountain-stock .cost {margin:0;white-space:nowrap;color:var(--as-gold);font:600 1em/1.1 var(--cond);letter-spacing:.035em;font-variant-numeric:tabular-nums}
+#fountain-stock [data-owned=true] .cost {color:var(--as-teal)}
+#fountain-stock [data-over-budget] .cost {color:var(--as-red)}
+#fountain-stock [data-over-budget]:not(.selected) :is(.fountain-gun,.supply-glyph) {opacity:.7}
+#fountain-stock [data-saving-for=true] .cost::before {content:"◇ "}
+#fountain-empty {margin:0;color:var(--as-muted);grid-row:1}
+#fountain-tools {min-height:0;border-top:1px solid var(--as-line);padding-top:5px}
+/* The dialog's Tab loop tests layout boxes. Explicitly collapse hidden
+   services on browsers that keep boxes for closed details descendants. */
+#fountain-tools:not([open])>.fountain-services,
+#fountain-tools:not([open])>summary span+span,#fountain-tools[open]>summary span:first-child {display:none}
+#fountain-tools[open] {border:0;padding:0}
+#fountain-tools[open]>summary {position:sticky;top:0;z-index:1;background:var(--as-panel);padding:8px 0}
+.supply-counter .fountain-rack:has(#fountain-tools[open]) {display:block;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.supply-counter .fountain-rack:has(#fountain-tools[open]) :is(.fountain-stock-head,#fountain-stock) {display:none}
+.supply-counter .fountain-services {padding:10px 3px 0 0}
+.supply-counter .fountain-services :is(.form-line,.panel-actions) {margin:3px 0 12px;gap:8px;flex-wrap:wrap}
+.supply-counter .fountain-services :is(select,button) {max-width:100%;min-height:34px;padding:6px 10px;font:600 1em/1.15 var(--text);background:var(--as-ink);border-color:var(--as-line);letter-spacing:0;text-transform:none}
+.supply-counter .fountain-services h3 {margin:15px 0 4px;color:var(--as-gold);font:600 1em var(--cond);letter-spacing:.09em;text-transform:uppercase}
+#buy-squad {white-space:pre-line;line-height:1.6}
+#fountain-offer {
+  grid-area:offer;display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto;
+  border-left:1px solid var(--as-line);background:var(--as-ink);scrollbar-width:thin;
+}
+.fountain-preview-stage {
+  container-type:size;flex:1 1 auto;min-height:65px;display:grid;position:relative;isolation:isolate;place-items:center;overflow:hidden;
+  background:linear-gradient(0deg,var(--as-ink),#09151ace 55%,#101d24ac),var(--scenery) center / cover;
+}
+.fountain-preview-stage::before,.fountain-preview-stage::after {
+  content:"";position:absolute;pointer-events:none;z-index:-1;width:42%;aspect-ratio:1;
+  transform:rotate(45deg);border:1px solid #e9be7336;
+}
+.fountain-preview-stage::after {width:40%;border-color:#e9be731c;background:#e9be7307}
+#fountain-preview {
+  position:absolute;width:min(86%,390px,190cqh);height:auto;transform:rotate(-9deg);
+  filter:drop-shadow(0 12px 6px #0009) brightness(1.3);
+}
+#fountain-offer [data-supply] {display:grid;position:absolute;inset:0;place-items:center}
+#fountain-offer .supply-glyph {width:30%;height:60%;color:var(--as-teal);stroke-width:1.1;filter:drop-shadow(0 5px 3px #03080a66)}
+#order-preview {
+  position:absolute;inset:7% 10%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-auto-rows:minmax(0,1fr);place-items:center;gap:5px;
+}
+#order-preview .fountain-gun {width:auto;height:95%;max-width:100%;max-height:60px;filter:brightness(1.3)}
+#fountain-offer #order-preview .supply-glyph {width:60%;height:72%;max-height:57px}
+#order-lines {list-style:none;padding:0;margin:9px 0 0}
+#order-lines li {display:flex;align-items:baseline;justify-content:space-between;gap:5px;padding:3px 0}
+#order-lines b {white-space:nowrap;font:600 1.06em var(--cond);color:var(--as-gold)}
+#fountain-offer .fountain-summary {padding:15px var(--rim)}
+#fountain-offer-label {color:var(--as-gold)}
+#fountain-selection {margin:6px 0;font:600 1.85em/1.1 var(--text);letter-spacing:-.02em;text-transform:none;overflow-wrap:anywhere}
+.supply-counter[data-bundle] #fountain-selection {font-size:1.37em;line-height:1.3}
+#fountain-specs,#away-shop #buy-location {margin:0;color:var(--as-muted);line-height:1.4}
+#fountain-stats {display:grid;grid-template-columns:1fr 1.1fr .87fr .88fr;gap:4px;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--as-line)}
+#fountain-stats dt {font-size:.82em}
+#fountain-stats dd {margin:3px 0 0;font:600 1.35em/1 var(--cond);font-variant-numeric:tabular-nums;white-space:nowrap}
+#fountain-offer .fountain-checkout {display:grid;gap:9px;padding:0 var(--rim) 21px}
+#fountain-offer .fountain-total {display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:34px}
+#modal #fountain-offer :is(#purchase-info,#buy-location,#field-budget) {margin:0;font:500 1em/1.35 var(--text);color:var(--as-text)}
+#modal #fountain-offer #purchase-info {color:var(--as-teal)}
+#modal #away-shop[data-view=field] #buy-location {color:var(--as-muted)}
+#modal #fountain-offer :is(#buy-location,#field-budget)[data-short] {color:var(--as-red)}
+#fountain-offer #purchase-info:empty {display:none}
+#fountain-offer #reinforcement-loan {margin:0;border-color:var(--as-gold);font-size:.9em}
+#fountain-offer #loan-election-status {margin:0}
+#modal #away-shop .fountain-ledger .balance {background:none;padding:0}
+@media(min-width:961px) and (min-height:637px) {
+  #fountain-stock:has([data-item=armor]) {grid-template-rows:minmax(168px,2fr) auto minmax(104px,1fr)}
+  #modal #fountain-stock .extra-stock:has([data-item=armor]) .equipment {
+    grid-template-columns:minmax(0,30%) minmax(0,1fr);grid-template-rows:1fr 1fr;
+    justify-items:start;gap:0 7px;padding:3px;text-align:left;
+  }
+  #modal #fountain-stock .extra-stock:has([data-item=armor]) :is(.fountain-gun,.supply-glyph) {grid-row:1/3;justify-self:center;width:100%;height:auto;max-height:32px}
+  #fountain-stock .extra-stock:has([data-item=armor]) .item-name {align-self:end;font-size:.9em}
+  #fountain-stock .extra-stock:has([data-item=armor]) .cost {align-self:start}
+}
+@media(max-width:960px),(max-height:636px) {
+  .supply-counter {--rim:13px;--type:clamp(.91,calc(.66 + var(--shop-scale,1) * .26),1.04);grid-template-columns:minmax(0,1.56fr) minmax(0,1fr)}
+  .supply-counter .fountain-ledger {padding:5px 0;gap:8px}
+  .supply-counter .fountain-kit {display:none!important}
+  #modal .supply-counter #buy-cash {font-size:1.46em}
+  .supply-counter .fountain-rack {padding-block:4px 5px;gap:1px}
+  #fountain-stock {grid-template-rows:minmax(111px,3fr) auto minmax(74px,2fr);gap:2px}
+  #fountain-stock :is(.primary-stock,.extra-stock),#fountain-stock .extra-stock:not(:has([data-item=armor])) {
+    grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:1px 5px;
+  }
+  #fountain-stock:has([data-item=armor]) {grid-template-rows:minmax(109px,1fr) auto minmax(109px,1fr)}
+  #modal #fountain-stock .equipment {
+    grid-template-columns:minmax(0,29%) minmax(0,1fr);grid-template-rows:1fr 1fr;
+    justify-items:start;gap:0 6px;padding:1px 2px;text-align:left;
+  }
+  #modal #fountain-stock .equipment[aria-pressed=true] {box-shadow:inset 2px 0 var(--as-gold)}
+  #fountain-stock .equipment[aria-pressed=true]::after {right:2px;top:auto;bottom:2px;width:13px;height:13px;font-size:11px;line-height:13px}
+  #modal #fountain-stock :is(.fountain-gun,.supply-glyph) {grid-row:1/3;justify-self:center;height:auto;width:100%;max-height:38px}
+  #modal #fountain-stock .supply-glyph {width:25px;height:25px}
+  #fountain-stock .item-name {align-self:end;font-size:.9em}
+  #fountain-stock .cost {align-self:start;font-size:.94em}
+  #fountain-stock h4 {padding-top:4px}
+  #fountain-tools {padding-top:1px}
+  #order-lines {margin-top:4px}
+  #order-lines li {padding:0}
+  #fountain-offer .fountain-summary {padding-block:7px}
+  #fountain-offer .fountain-checkout {gap:5px;padding-bottom:10px}
+  #fountain-selection {font-size:1.48em;margin:3px 0}
+  .supply-counter[data-bundle] #fountain-selection {font-size:1.12em}
+  #fountain-stats {margin-top:7px;padding-top:7px}
+  #fountain-stats dt {letter-spacing:.04em}
+  #fountain-stats dd {font-size:1.13em}
+  #fountain-offer .fountain-total {min-height:24px}
+  #away-shop[data-view=field] #fountain-offer {font-size:.92em}
+  #away-shop[data-view=field] .fountain-preview-stage {min-height:48px}
+  #modal #away-shop[data-view=field] #buy-location {font-size:.92em}
+}
+@media(max-height:415px),(max-width:650px) {
+  .supply-counter {--rim:9px;--type:.9;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr)}
+  #fountain-catalog-toggle,.supply-counter [data-clear-draft],#fountain-tools>summary {min-height:22px;padding-block:2px}
+  #fountain-stats {margin-top:4px;padding-top:5px}
+  #fountain-offer .fountain-checkout {padding-bottom:6px}
+}
+@media(max-width:650px) {
+  #fountain-stock :is(.primary-stock,.extra-stock),#fountain-stock .extra-stock:not(:has([data-item=armor])) {grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(42px,1fr)}
+  #fountain-stock,#fountain-stock:has([data-item=armor]),.supply-counter:has(#fountain-catalog-toggle[aria-expanded=false]) #fountain-stock {grid-template-rows:auto auto auto}
+  .supply-counter .fountain-stock-head,.supply-counter .fountain-ledger,#fountain-offer .fountain-total {flex-wrap:wrap}
+  #fountain-stats {display:flex;flex-wrap:wrap;gap:7px 12px}
+}
+
+/* A player who just lost their primary may have only a sidearm and supplies
+   in budget. Give those items the whole rack, including at phone widths. */
+.supply-counter:has(#fountain-catalog-toggle[aria-expanded=false]) #fountain-stock:not(:has(.primary-stock [data-item]:not([hidden]))) {
+  grid-template-rows:auto;align-content:stretch;
+  & :is(.primary-stock,h4) {display:none}
+  & .extra-stock {grid-template-rows:none;grid-auto-rows:minmax(46px,1fr)}
+  & .extra-stock:not(:has([data-item]:not([hidden]))) {display:none}
+  @media(min-width:961px) and (min-height:637px) {
+    & .extra-stock {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(105px,1fr)}
+    & .extra-stock:not(:has([data-item=armor])) .equipment {
+      grid-template-rows:minmax(0,79px) auto auto;align-content:center;row-gap:4px;
+    }
+    & .extra-stock .supply-glyph {width:44px;height:44px;max-height:100%}
+  }
+}
+#fountain-stock .item-quote {display:contents}
+#fountain-stock .lane-effect {display:none}
+@media (min-width:1000px) and (min-height:630px) {
+  #fountain-stock .primary-stock .item-quote:has(.lane-effect) {
+    display:inline-flex;align-items:center;justify-content:center;gap:.4em;max-width:100%;
+    white-space:nowrap;
+  }
+  #fountain-stock .primary-stock .lane-effect {
+    display:inline-flex;align-items:center;gap:.2em;color:#97ded1;
+    font:600 .92em/1 var(--cond);letter-spacing:.02em;
+    border-inline-end:1px solid #ffffff39;padding-inline-end:.42em;
+  }
+  #fountain-stock :is([data-item=marksman],[data-item=support]) .lane-effect {color:#ffdaa2}
+  #fountain-stock :is([data-item=scatter],[data-item=rifle]) .lane-effect {color:#b6ccfb}
+  #fountain-stock .lane-effect svg {width:1.04em;height:1.04em;stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round}
+}

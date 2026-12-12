@@ -1,0 +1,125 @@
+/* The gameplay owner controls these elements, live regions and their contents.
+   Every symbol duplicates a state that already has a text explanation. */
+#hud [data-feel] {
+  --feel-ink:#f2f1e4;
+  --feel-accent:#d2bb83;
+  --feel-panel:linear-gradient(110deg,#172421f5,#111b1bec);
+  --feel-icon:0;
+}
+#hud [data-feel=elimination]::before,
+#hud [data-feel=bounty]::before,
+#hud #death[data-feel=death] > .caplabel::before,
+#hud :is([data-feel=shield],[data-feel=action])::before {
+  content:"";
+  display:inline-block;
+  flex:none;
+  width:1.16em;
+  height:1.16em;
+  background:var(--feel-accent);
+  mask:url(/assets/engagement-icons.svg) calc(var(--feel-icon) * 100% / 12) 50% / 1300% 100% no-repeat;
+}
+#hud #engagement-receipt {
+  width:max-content;
+  max-width:min(20rem,100%);
+  text-align:start;
+  pointer-events:none;
+}
+#engagement-receipt [data-feel=elimination] {
+  position:relative;
+  margin-block:.25rem 0;
+  padding:.36rem .68rem .39rem 2.14rem;
+  border-inline-start:2px solid var(--feel-accent);
+  box-shadow:0 2px 6px #0002;
+  background:var(--feel-panel);
+  color:var(--feel-ink);
+  /* The source includes a text separator between its two semantic spans. */
+  font-size:0;
+}
+#hud #engagement-receipt [data-feel=elimination]::before {
+  position:absolute;
+  left:.49rem;
+  top:.44rem;
+  font-size:1rem;
+}
+#engagement-receipt [data-feel=elimination] > span:first-child {
+  display:block;
+  font:650 .96rem/1.15 var(--cond);
+  letter-spacing:.025em;
+}
+#hud [data-feel=elimination][data-kind=creep] { --feel-icon:1; --feel-accent:#9fb9a4; }
+#hud [data-feel=elimination][data-kind=lane] { --feel-icon:7; --feel-accent:#96adac; }
+#hud [data-feel=elimination][data-state=assisted] { --feel-icon:7; }
+#hud #engagement-receipt [data-feel=bounty] {
+  --feel-icon:2;
+  display:inline-flex;
+  align-items:center;
+  gap:.31em;
+  margin-top:.19rem;
+  color:#e4d7ae;
+  font:600 .84rem/1.15 var(--cond);
+  letter-spacing:.028em;
+}
+#hud #engagement-receipt [data-feel=bounty]:is([data-kind=creep],[data-kind=lane]) {
+  --feel-icon:12;
+  color:#e9d59e;
+}
+#hud #engagement-receipt [data-feel=bounty][data-kind=operator] { color:#d9dece; }
+#hud #engagement-receipt [data-feel=bounty][data-state=unpaid] {
+  --feel-accent:#bdc9c2;
+  color:#c9d1cb;
+}
+#hud #death[data-feel=death] {
+  --feel-icon:3;
+  --feel-accent:#e4a38b;
+  max-width:min(92vw,32rem);
+  width:max-content;
+  padding:.8rem 1.1rem .85rem;
+  border:1px solid #e3dcc32e;
+  border-inline-start:3px solid var(--feel-accent);
+  background:var(--feel-panel);
+  text-align:start;
+}
+#hud #death[data-state=reforming] { --feel-accent:#a4d6c4; --feel-icon:10; }
+#hud #death[data-kind=tower][data-state=down] { --feel-icon:6; }
+#hud #death[data-kind=creep][data-state=down] { --feel-icon:1; }
+#hud #death[data-feel=death] .caplabel { gap:.45rem; color:var(--feel-accent); }
+#hud #death[data-feel=death] #death-count {
+  margin:.18rem 0 .32rem;
+  color:var(--feel-ink);
+  font:700 clamp(1.45rem,2.2vw,1.95rem)/1.05 var(--cond);
+  font-variant-numeric:tabular-nums;
+}
+#hud #death[data-feel=death] p { margin:.28rem 0 0; line-height:1.35; }
+#hud :is(#local-tower-shield,#local-tower-action):not([hidden]) {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:.42rem;
+  width:fit-content;
+  max-width:100%;
+  margin:.2rem auto 0;
+  padding:.19rem .56rem;
+  border-inline-start:2px solid var(--feel-accent);
+  background:var(--feel-panel);
+  color:var(--feel-ink);
+  line-height:1.18;
+}
+#hud [data-feel=shield] { --feel-icon:4; }
+#hud [data-feel=shield][data-state=blocked] { --feel-accent:#eab393; }
+#hud [data-feel=shield][data-state=open] { --feel-icon:5; --feel-accent:#acf0ce; }
+#hud [data-feel=shield][data-state=grace] { --feel-icon:10; --feel-accent:#f1d4a0; }
+#hud [data-feel=shield][data-state=destroyed] { --feel-icon:11; }
+#hud [data-feel=action] { --feel-icon:7; --feel-accent:#b9c6c2; }
+#hud [data-feel=action][data-state=fire] { --feel-icon:9; }
+#hud [data-feel=action]:is([data-state=approach],[data-state=advance]) { --feel-icon:8; }
+#hud [data-feel=action][data-state=regroup] { --feel-icon:10; }
+#hud [data-feel=action][data-available=true] { --feel-accent:#bcddcb; }
+@media (max-height:520px), (max-width:580px) {
+  #hud #engagement-receipt { max-width:100%; }
+  #engagement-receipt [data-feel=elimination] { padding:.26rem .36rem .26rem 1.62rem; }
+  #hud #engagement-receipt [data-feel=elimination]::before { left:.26rem; top:.34rem; font-size:.87rem; }
+  #hud #death[data-feel=death] { padding:.45rem .65rem; }
+}
+@media (forced-colors:active) {
+  #hud [data-feel]::before, #hud #death[data-feel] > .caplabel::before { background:CanvasText; }
+}

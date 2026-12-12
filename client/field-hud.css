@@ -1,0 +1,205 @@
+@import url("./squad-replies.css");
+#hud {
+  --r:#79e1c8;--d:#ff8267;--vitals-accent:var(--r);--credit-ink:#ffda82;
+  --instrument-bg:#081423ed;--hud-glass:linear-gradient(105deg,#0a1623f2,#0b1521d9);
+}
+#hud .hud-top {top:0}
+#hud .matchbar {background:transparent;box-shadow:none;border:0;align-items:flex-start;width:max-content;margin:auto}
+#hud .matchbar .seat-rack {display:flex;min-width:0;gap:2px;background:#07131be6;padding:0 3px 3px}
+#hud .seat-rack i,#hud #squad-faces i {
+  display:block;width:clamp(25px,2.56vw,44px);aspect-ratio:.91;
+  background-color:#19424d;background-image:var(--rampart-portraits);background-size:500% 200%;background-repeat:no-repeat;
+  border-bottom:2px solid var(--r);box-shadow:inset 0 -5px 9px #010a14a3;
+}
+#hud #dire-lineup i {background-color:#602e31;border-color:var(--d)}
+#hud .seat-rack i.mine {outline:2px solid #ffe698;outline-offset:-2px}
+#hud .seat-rack i.out {filter:grayscale(1);opacity:.36}
+#hud .matchbar :is(.rad,.dire,.time) {background:var(--hud-glass);min-width:66px;padding:4px 10px;border:0;border-bottom:2px solid currentColor;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#hud .matchbar .rad {color:var(--r)}
+#hud .matchbar .dire {color:var(--d)}
+#hud .matchbar .time {color:#f9e5bf;background:#07121eee;min-width:81px;border-bottom-color:#e2b874}
+#hud .matchbar small {letter-spacing:.11em;font:600 11px/1.13 var(--cond);text-transform:uppercase;color:inherit}
+#hud .matchbar .team-headline strong,#hud .matchbar #clock {font:700 26px/1.04 var(--cond);font-variant-numeric:tabular-nums}
+#hud .team-headline>span,#hud .matchbar .team-detail:not([hidden]) {position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px}
+#hud .matchbar [data-counts-alive] .team-headline>span {position:static;clip-path:none;width:auto;height:auto;overflow:visible}
+#hud #regular-points-key {width:fit-content;margin:auto;border:0;padding:3px 9px;color:#e9e5db;background:#09121ee6;font-size:13px}
+#hud .objective-line {background:linear-gradient(90deg,transparent,#091524d9 15% 85%,transparent);padding:5px 15px;font-size:14px;line-height:1.15}
+#hud #squad-call:not([hidden]) {display:flex;align-items:center;gap:7px;padding:5px 6px;margin-top:4px;border-left:2px solid #f7d88c;background:var(--hud-glass);text-align:left}
+#hud #squad-faces {display:flex;gap:1px}
+#hud #squad-faces i {width:clamp(21px,1.95vw,30px);border:0}
+#hud #squad-call b,#hud #squad-call span {display:block;line-height:1.05}
+#hud #squad-call b {color:#f7d999;font:700 15px/1 var(--cond)}
+#hud #squad-call[data-order=defend] b {color:#ffae89}
+#hud #squad-call[data-push=escort]:not([hidden]) {border-left-color:#c1dceb}
+#hud #squad-call[data-push=escort]:not([hidden]) b {color:#c1dceb}
+#hud #squad-call[data-push=open]:not([hidden]) {border-left-color:#ffdb87}
+#hud #squad-call[data-push=open]:not([hidden]) b {color:#ffdb87}
+#hud #squad-call span {font:600 12px var(--cond);color:#c9d5de}
+#hud #order-bearing {margin-left:auto;flex:none;width:16px;height:17px;clip-path:polygon(50% 0,100% 100%,50% 74%,0 100%);background:#f9d686}
+#hud .hud-bottom:not(.right) #health-block,#hud .hud-bottom.right .statblock,#hud .hud-bottom.right #wallet,#hud #tool-state,#hud #weapon-slots [data-weapon-slot],#hud #keys,#hud #opening-push:not(:empty),#hud #hud-hint {
+  background:var(--hud-glass);border-color:#a4bed044;color:#f6f2e8;
+}
+#hud .hud-bottom:not(.right) #health-block {border-left:3px solid var(--vitals-accent)}
+#hud .hud-bottom.right #wallet {color:var(--credit-ink);border-color:#efc7865c}
+#hud #weapon-slots [aria-current=true] {color:#ffda8f;border-color:#dfb973}
+#hud #weapon-slots [data-slot-name] {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#hud #weapon-slots kbd {font-size:13px}
+#hud #weapon-slots [data-slot-picture] {width:32px;height:15px}
+#hud #weapon-slots [data-weapon-slot] {padding:4px 7px}
+#hud #gun-name,#hud #op-name {color:#d3dfe8;font-size:12px}
+#hud #keys {background:linear-gradient(90deg,transparent,#08111ee8 14% 86%,transparent);border:none;padding-inline:23px}
+#hud #opening-push:not(:empty) {border-inline-start:2px solid #e5b970}
+#hud #opening-status[data-phase=go] {background:none;border:none;box-shadow:none;text-shadow:0 2px 8px #061320,0 0 18px #122330}
+#hud #opening-status[data-phase=go] :is(#opening-label,#opening-detail) {display:none}
+#hud #opening-status:not([data-phase=go]) {background:var(--hud-glass)}
+#hud #opening-status[data-phase=go] #opening-clock {color:#ffecbc}
+#hud #arena-look-hint {background:var(--hud-glass)}
+#modal .modalbox:has(#match-resume),#modal .modalbox:has(.operator-grid),#modal .modalbox:has(.doc-grid) {background:linear-gradient(145deg,#142537fa,#091520fc);border-color:#948671;border-top:2px solid #ecc881}
+#modal .modalbox:has(#match-resume) .modal-head,#modal .modalbox:has(.operator-grid) .modal-head,#modal .modalbox:has(.doc-grid) .modal-head {background:transparent}
+#modal .modalbox:has(#match-resume) #match-resume {background:linear-gradient(115deg,#c69954,#ffdfa0,#d2a361)}
+@media(max-width:1080px),(max-height:600px) {
+  #hud .matchbar .seat-rack {display:none}
+  #hud .matchbar .team-detail:not([hidden]) {position:static;clip-path:none;overflow:visible;width:auto;height:auto}
+  #hud .matchbar :is(.rad,.dire,.time) {padding:3px 7px;min-width:60px}
+  #hud #squad-faces {display:none}
+}
+@media(max-width:800px) {
+  #hud #weapon-slots [data-slot-picture] {width:18px;height:11px}
+  #hud #weapon-slots [data-weapon-slot] {padding:1px 3px}
+  #hud #squad-call:not([hidden]) {padding:3px}
+  #hud #squad-call span {font-size:11px}
+}
+@media(min-width:1081px) {
+  #hud:has(.seat-rack i:nth-child(6)) .seat-rack i {width:2.15vw;max-width:38px}
+  #hud .hud-top {max-width:62vw}
+}
+#bounty-burst {position:absolute;left:56%;bottom:55%;font-family:var(--cond);color:#fff2bd;pointer-events:none;text-shadow:0 2px 3px #28170b,0 0 7px #332418;line-height:1;white-space:nowrap}
+#bounty-burst b,#bounty-burst span {display:block;animation:loot-float 1.65s both}
+#bounty-burst b {font-weight:700;color:#ffdc63;font-size:clamp(28px,3.4vw,48px);-webkit-text-stroke:1px #633b0f;paint-order:stroke fill}
+#bounty-burst span {font-size:clamp(14px,1.5vw,22px)}
+#bounty-burst i {position:absolute;top:12%;left:-2.25em;width:2em;aspect-ratio:1;background:url('/assets/owner-finish-coin.svg') center/contain no-repeat;filter:drop-shadow(0 2px 4px #462500);animation:loot-spin 1.5s both;--drift:-6px}
+#bounty-burst i:first-child {width:1.5em;--drift:-24px;animation-delay:.11s}
+#bounty-burst i:nth-child(2) {width:1.25em;--drift:4px;animation-delay:.15s}
+@keyframes loot-float {0% {transform:translateY(17px);opacity:0}10% {transform:translateY(-4px);opacity:1}24%,77% {transform:translateY(0);opacity:1}100% {transform:translateY(-13px);opacity:0}}
+@keyframes loot-spin {0% {opacity:0;transform:translateY(10px)}12% {opacity:1}35% {transform:translate(var(--drift),-25px) rotateY(360deg)}70% {opacity:1;transform:translate(var(--drift),1px) rotateY(720deg)}100% {opacity:0;transform:translate(var(--drift),-8px) rotateY(720deg)}}
+#hud[data-perspective=victim] #death[data-feel=death]:not([hidden]) {padding:11px 16px;align-items:center;gap:8px 15px;background:linear-gradient(115deg,#371a1ef7,#101928f5 70%);border:1px solid #c7866b80;border-top:2px solid #ff916d;box-shadow:0 12px 42px #090b15a1}
+#hud[data-perspective=victim] #death[data-feel=death] #death-count {color:#ffe4b6;font-size:18px}
+#hud[data-perspective=victim]:has(#death[data-state=down]) #death-announcement:not(:empty) {background:linear-gradient(90deg,transparent,#411a1ce0 30% 70%,transparent);border:0;font-family:var(--hero);padding:.3em 2em;text-shadow:0 2px 12px #100811}
+#hud[data-perspective=victim] #death #death-view-skip {color:#d2dde8;background:#15293c;border-color:#638194}
+@media(prefers-reduced-motion:reduce) {#bounty-burst :is(b,span,i) {animation:none}#bounty-burst i:not(:first-child) {display:none}}
+html:not([data-overhead-camera]):not([data-overhead-active]) #hud #crosshair,
+html:not([data-overhead-camera]):not([data-overhead-active]) #hud #crosshair i {box-shadow:0 0 0 1px #06111acd,0 0 3px #04121f}
+#hud[data-quiet-motion] #bounty-burst :is(b,span,i) {animation:none}
+#hud[data-quiet-motion] #bounty-burst i:not(:first-child) {display:none}
+#hud[data-large-hud] .matchbar .seat-rack {display:none}
+#hud[data-large-hud] .matchbar .team-detail:not([hidden]) {position:static;clip-path:none;overflow:visible;width:auto;height:auto}
+#hud #lane-follow:not([hidden]) {display:block;font:600 13px/1.2 var(--cond);color:#d2e6ee;padding:3px 7px;border-left:2px solid #d0b278;background:#0b1521de;white-space:pre}
+#hud #lane-follow[data-active] {color:#9df7db;border-left-color:currentColor;background:#10342ff2}
+#hud #hero-rank:not([hidden]) {
+  margin-top:6px;display:grid;grid-template-columns:auto minmax(12px,1fr) auto;
+  align-items:center;gap:3px 6px;color:var(--as-text,#f6f2e5);
+  font:600 13px/1.15 var(--cond);font-variant-numeric:tabular-nums;
+}
+#hero-rank b,#rank-notes .rank-detail {color:var(--as-gold,#e9be73)}
+#hero-rank i {height:4px;background:#46585f}
+#hero-rank i::before {content:'';display:block;height:100%;width:var(--earned);background:var(--as-gold,#e9be73)}
+#rank-notes {contain:inline-size;font:650 14px/1.2 var(--cond);overflow-wrap:anywhere}
+#rank-notes span:not(:empty) {display:block;padding-bottom:3px}
+#rank-notes .rank-gain {color:var(--as-teal,#72d8be)}
+#rank-notes[data-promoted] .rank-detail {font-weight:750}
+#rank-notes[data-promoted] .rank-detail::before {
+  content:'';display:inline-block;width:.4em;height:.4em;margin-right:.45em;
+  border-top:2px solid;border-left:2px solid;transform:rotate(45deg);
+}
+#rank-notes span:empty {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:1100px),(max-height:660px) {
+  #rank-notes {font-size:12px;line-height:1.1}
+}
+@media(forced-colors:active) {
+  #hero-rank i {forced-color-adjust:none;background:GrayText}
+  #hero-rank i::before {background:Highlight}
+}
+#hud .seat-rack {position:relative}
+#hud .tower-track {display:flex;gap:2px;position:absolute;top:100%;left:0;right:0;padding:0 3px 3px;color:var(--r);background:#07131be6}
+#hud #dire-lineup .tower-track {color:var(--d)}
+#hud .tower-track b {flex:1;height:4px;background:linear-gradient(90deg,currentColor var(--left),#465264 var(--left))}
+#hud .tower-track b:nth-child(3n+4) {margin-left:4px}
+#hud .tower-track b.exposed {color:#ffce68;box-shadow:0 0 4px #ffaf5399}
+/* The feed and personal coin total already identify the same elimination.
+   Retain distinct assists, shared credit, payback and capped-wallet notices. */
+#hud #feed>small,
+#hud:has(#lane-income [data-earning=finish]) #engagement-receipt [data-kind=operator][data-state=eliminated]:not([data-duel]):has([data-state=earned]),
+#hud:has(#lane-income [data-earning=finish]) #engagement-receipt [data-kind=creep][data-personal-paid] {
+  position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0;margin:0;border:0
+}
+
+#hud #signature-line:not([hidden]) {
+  display:block;margin-top:.2em;font:600 13px/1.15 var(--cond);
+  text-transform:none;letter-spacing:.015em;color:#ffda8e
+}
+#hud #signature-line[data-gain] {color:#8df3cb}
+#hud #signature-line, #hud #channel {overflow-wrap:anywhere}
+#hud #channel-box[data-dressing-result] {
+  color:#ffda8e;border-left:3px solid currentColor;background:#101b20ed
+}
+#hud #channel-box[data-healed] {color:#8df3cb}
+#hud #channel-box[data-dressing-result] .channel-track {display:none}
+/* In short windows the expanded ability card can cover a second line below
+   the reticle. Keep the patient, timer and settlement in the same clear gap. */
+@media(min-width:551px) and (max-width:1020px) and (max-height:560px) {
+  #hud[data-perspective=self]:has(#signature-line:not([hidden])) .interaction-feedback:not(:has(#reinforcement-resume:not([hidden]))) {
+    top:auto;bottom:calc(50% + 16px);max-width:38vw;gap:3px
+  }
+  #hud[data-perspective=self]:has(#signature-line:not([hidden])) .interaction-feedback :is(.hud-hint,.channel-box) {
+    max-width:100%;padding:4px 8px;overflow-wrap:anywhere
+  }
+  #hud #channel-box .channel-track {max-width:100%;margin-inline:auto}
+}
+
+/* The short receipt replaces the passive callsign while XP is changing.
+   Keep the full callsign available to assistive technology. */
+#hud #rank-notes:not([hidden]):has(span:not(:empty)) + #op-name {
+  position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%);margin:0;
+}
+#hud #health-block #hero-rank b {
+  font-weight:800;line-height:1.12;color:var(--as-gold);white-space:nowrap;
+}
+#hud #hero-rank .rank-progress {white-space:nowrap}
+#hud #hero-rank i {height:5px;background:#46585f}
+#hud #hero-rank i::before {background:linear-gradient(to right,#d8a256,#ffe6a6)}
+#hud #health-block #hero-rank b::after {content:attr(data-style)}
+#hud #health-block #hero-rank[data-promoted] b {
+  text-shadow:none;color:#101921;background:var(--as-gold);padding:1px 5px 1px 3px;
+  clip-path:polygon(0 0,100% 0,100% 68%,84% 100%,0 100%);
+}
+#hud #rank-notes[data-promoted] .rank-gain {font-weight:800;color:var(--as-text)}
+#hud #rank-notes[data-promoted] .rank-detail::before {
+  width:.7em;height:.72em;margin-right:.32em;background:currentColor;border:none;transform:none;
+  clip-path:polygon(50% 0,100% 33%,100% 57%,50% 25%,0 57%,0 33%,50% 0,
+    50% 43%,100% 76%,100% 100%,50% 68%,0 100%,0 76%,50% 43%);
+}
+@media(prefers-reduced-motion:no-preference) {
+  #hud:not([data-quiet-motion]) #hero-rank[data-promoted] b {animation:level-crest .55s ease-out}
+  #hud:not([data-quiet-motion]) #hero-rank:not([data-promoted]) i::before {transition:width .22s ease-out}
+}
+@keyframes level-crest {
+  from {background:#fff8d9;transform:translateY(2px)}
+  to {background:var(--as-gold);transform:none}
+}
+@media(forced-colors:active) {
+  #hud #hero-rank i {background:GrayText}
+  #hud #hero-rank i::before {background:Highlight}
+  #hud #health-block #hero-rank[data-promoted] b {forced-color-adjust:none;color:HighlightText;background:Highlight}
+}
+
+@media(max-width:1020px) {
+  #hud[data-large-hud] #health-block #hero-rank:not([hidden]) {
+    position:relative;grid-template-columns:auto 1fr;gap:2px;justify-items:start;
+  }
+  #hud[data-large-hud] #health-block #hero-rank b {line-height:1.08;padding-block:0}
+  #hud[data-large-hud] #health-block #hero-rank b::after {content:none}
+  /* Reuse the bottom padding. A new row would obscure a nearby ally
+     during a treatment at the largest scale in short overhead views. */
+  #hud[data-large-hud] #health-block #hero-rank i {position:absolute;inset:auto 0 -3px;width:100%;height:2px}
+  #hud[data-large-hud] #health-block #hero-rank .rank-progress {justify-self:end}
+}

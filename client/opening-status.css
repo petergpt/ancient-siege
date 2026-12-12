@@ -1,0 +1,69 @@
+#opening-status {pointer-events:none;color:#f6efd9;font-family:var(--cond);font-variant-numeric:tabular-nums}
+#hud > #opening-status {
+  position:absolute;left:50%;top:36%;transform:translate(-50%,-50%) scale(var(--hs,1));
+  width:max-content;max-width:56vw;padding:8px 20px;text-align:center;
+  border-block:1px solid #ac9870aa;background:#151c17ed;box-shadow:0 2px 16px #0005;
+}
+#opening-readout {display:grid;justify-items:center;line-height:1.15}
+#opening-label {font-size:13px;font-weight:650;letter-spacing:.055em;text-transform:uppercase}
+#opening-clock {font:750 clamp(34px,5.8vh,62px)/1 var(--hero);color:#ffe0a1}
+#opening-detail {font-size:14px}
+#opening-status[data-phase=go] #opening-clock {color:#c4f3bd}
+#opening-announcement {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#opening-panel-slot {min-width:0}
+#opening-panel-slot:empty,#opening-panel-slot:has(> [hidden]) {display:none}
+#opening-panel-slot #opening-status {margin-inline:8px;padding:2px 8px;border-left:2px solid #bda370}
+#opening-panel-slot #opening-readout {grid-template-columns:auto auto;justify-content:start;justify-items:start;align-items:center;gap:1px 5px}
+#opening-panel-slot #opening-clock {font-size:22px}
+#opening-panel-slot #opening-detail {grid-column:1/-1;font-size:12px}
+#opening-panel-slot #opening-status {pointer-events:auto}
+.modalbox:has(#match-resume) .modal-head {
+  top:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;
+  align-items:center;background:#1e271f;
+}
+.modalbox:has(#match-resume) .modal-head > div:first-child {grid-column:1;grid-row:1;min-width:0}
+.modalbox:has(#match-resume) #panel-tag {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.modalbox:has(#match-resume) #opening-panel-slot {grid-column:1/-1;grid-row:2}
+.modalbox:has(#match-resume) #opening-status {margin:0;padding:2px 8px}
+.modalbox:has(#match-resume) #opening-readout {grid-template-columns:auto auto minmax(0,1fr);gap:2px 7px}
+.modalbox:has(#match-resume) #opening-detail {grid-column:auto}
+.modal-head #match-resume {
+  grid-column:2;grid-row:1;margin:0;gap:7px;padding:0 12px;min-height:36px;
+  color:#1c251e;background:#ead7a2;border:1px solid #fff0c5;font-weight:700;
+}
+.modal-head #match-resume .icon {width:14px;height:14px}
+@media (max-width:500px) {
+  .modalbox:has(#match-resume) #opening-readout {grid-template-columns:auto auto}
+  .modalbox:has(#match-resume) #opening-detail {grid-column:1/-1}
+}
+@media (max-height:520px) {
+  #hud > #opening-status {top:39%;padding:4px 12px}
+  #opening-label {font-size:12px}
+  #opening-clock {font-size:32px}
+  #opening-detail {font-size:13px}
+}
+
+/* Share the elimination column so the objective cannot cover the clock or horn. */
+#feed {anchor-name:--elimination-feed}
+#opening-push {position:absolute;position-anchor:--elimination-feed;top:anchor(bottom);right:anchor(right);transform:scale(var(--hs));transform-origin:top right}
+#opening-push:not(:empty) {
+  box-sizing:border-box;
+  inline-size:min(16rem,calc((26vw - 14px) / var(--hs)));
+  margin-inline-start:auto;
+  padding:4px 6px;
+  background:#18211df2;
+  border-inline-start:2px solid #c8b787;
+  color:#fff1ce;
+  text-align:start;
+  font:600 13px/1.15 var(--cond);
+  overflow-wrap:anywhere;
+}
+/* A compact feed can fill its column. Keep the short receipt in the
+   scoreboard flow so danger, tower and contact rows keep their own space. */
+.hud-top > #opening-push:not(:empty) {
+  position:static;
+  transform:none;
+  inline-size:100%;
+  text-align:center;
+  padding:2px 4px;
+}

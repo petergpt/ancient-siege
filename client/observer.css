@@ -1,0 +1,162 @@
+/* The river scene belongs to entry. Once a feed opens, only the match paints the stage. */
+body.observer {
+  display:flex; flex-direction:column; height:100vh; height:100dvh; overflow:auto;
+  background:var(--as-ink); color:var(--as-text); --gutter:clamp(18px,5vw,88px);
+}
+.obs-mast {
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex:none;
+  padding:0 var(--gutter); height:var(--entry-head-height);
+  border-bottom:1px solid var(--as-line);
+}
+.obs-mast .brand {
+  flex:initial; display:flex; align-items:center; gap:11px;
+  font:800 clamp(15px,1.6vw,21px)/1 var(--hero); letter-spacing:.03em;
+}
+.obs-mast a {
+  padding:9px 0; color:var(--as-gold); text-decoration:none;
+  font:600 15px var(--cond); letter-spacing:.06em; text-transform:uppercase;
+}
+.obs-mast a:hover {text-decoration:underline; text-underline-offset:4px}
+.observer main {flex:1 0 auto; display:grid}
+.observer main:has(.obs-join:not([hidden])) {
+  background:linear-gradient(90deg,var(--as-ink) 24%,#0b1318f7 35%,#0b131882 56%,transparent 81%),
+    linear-gradient(0deg,#050a0d80,transparent 32%),url('/assets/materials/choices/overhead.jpg') right center / 72% 100% no-repeat;
+  background-size:auto,auto,max(72vw, calc((100dvh - var(--entry-head-height)) * 1.635)) auto;
+}
+.obs-join {
+  align-self:center; width:min(410px, 40vw); margin:0 0 0 max(var(--gutter),9vw); padding:36px 0;
+}
+.obs-kicker,.obs-join label,.obs-sidebar h2,.obs-team h3,#obs-phase {
+  font:600 15px/1.25 var(--cond); text-transform:uppercase; letter-spacing:.1em;
+}
+.obs-kicker {display:flex; align-items:center; gap:12px; color:var(--as-gold)}
+.obs-kicker::before {content:''; width:34px; height:1px; background:currentColor}
+.obs-join h1 {
+  font:800 clamp(35px,4.15vw,65px)/1.12 var(--hero); letter-spacing:-.035em;
+  width:max-content; max-width:calc(100vw - 2 * var(--gutter)); margin:12px 0;
+}
+.obs-join p {font:500 17px/1.54 var(--text); color:var(--as-muted); margin:0 0 28px}
+.obs-join label {display:block; margin-top:18px}
+.obs-join input {
+  display:block; width:100%; margin-top:7px; padding:11px 13px; min-height:46px;
+  background:#101c22e8; border:1px solid #bad0cc61; border-radius:0; font:500 18px var(--text);
+}
+#observe-room {letter-spacing:.08em}
+.obs-join input:hover,.obs-join input:focus {border-color:var(--as-gold)}
+#obs-help {display:block; margin-top:8px; color:var(--as-muted); font:500 14px/1.4 var(--text)}
+.obs-join button {
+  width:100%; margin-top:25px; min-height:50px; color:var(--as-ink); background:var(--as-gold);
+  border:1px solid #f4cf8a; box-shadow:none; font:700 18px var(--cond);
+}
+.obs-join button:hover {background:#ffdb99}
+.obs-join button span:last-child {font:500 24px var(--text)}
+#observe-notice {color:var(--as-gold); margin:12px 0 0; font-size:15px}
+#observe-notice:empty {margin:0}
+
+/* A fixed viewport with a scrolling roster keeps the selected camera in sight. */
+.observer:has(#observe-live:not([hidden])) .obs-mast {height:42px; padding-inline:18px}
+.observer:has(#observe-live:not([hidden])) .brand {font-size:15px}
+.observer:has(#observe-live:not([hidden])) .brand img {width:22px;height:27px}
+.observer main:has(#observe-live:not([hidden])) {flex:1 0 320px; min-height:0; grid-template-rows:minmax(0,1fr)}
+#observe-live {display:flex; flex-direction:column; min-width:0; min-height:0}
+.obs-bar {
+  display:flex; align-items:center; gap:18px; padding:9px 18px; border-bottom:1px solid var(--as-line);
+}
+#obs-clock {font:700 32px/1 var(--cond); min-width:2em; font-variant-numeric:tabular-nums}
+.obs-meta {min-width:0; overflow-wrap:anywhere}
+#obs-phase {color:var(--as-gold)}
+#obs-match {font:500 12px var(--text); color:var(--as-muted)}
+.obs-controls {display:flex; flex-wrap:wrap; gap:6px; margin-left:auto; justify-content:flex-end}
+.obs-controls button {
+  min-height:36px; padding:6px 13px; background:transparent; border-color:var(--as-line);
+  font:600 15px var(--cond); letter-spacing:.06em;
+}
+.obs-controls button:hover,.obs-controls button[aria-pressed=true],#obs-now {
+  border-color:var(--as-gold); color:var(--as-gold); background:#e9be730d;
+}
+.obs-content {display:grid; flex:1; grid-template-columns:minmax(0,1fr) clamp(245px,23vw,345px); min-height:0}
+.obs-screen {display:flex; flex-direction:column; min-height:0; min-width:0}
+.obs-stage {
+  flex:1; min-height:0; position:relative; display:grid; place-items:center;
+  background:#070f13; container-type:size; overflow:hidden;
+}
+#obs-world {position:absolute; inset:0; width:100%; height:100%; min-width:0; min-height:0}
+#obs-overhead {width:min(100cqw,100cqh); height:min(100cqw,100cqh)}
+#obs-message {
+  position:absolute; max-width:90%; margin:auto; padding:12px 16px;
+  background:var(--as-ink); color:var(--as-gold); border-block:1px solid var(--as-line);
+  font:600 18px var(--cond); text-align:center;
+}
+#obs-bottom {
+  min-height:36px; padding:7px; text-align:center; overflow-wrap:anywhere;
+  border-top:1px solid var(--as-line); font:600 16px/1.3 var(--cond); letter-spacing:.04em;
+}
+.obs-count-title {color:var(--as-muted)}
+#obs-bottom b {font-weight:600; color:var(--as-teal)}
+#obs-bottom i {font-style:normal; color:var(--as-red)}
+.obs-sidebar {
+  min-height:0; overflow:auto; background:var(--as-panel); border-left:1px solid var(--as-line);
+  padding:16px; scrollbar-color:#526469 var(--as-panel);
+}
+.obs-sidebar h2 {color:var(--as-gold); margin:0 0 8px; font-size:17px}
+#obs-roster + h2 {margin-top:20px; border-top:1px solid var(--as-line); padding-top:14px}
+.obs-team {--team:var(--as-teal)}
+.obs-team.dire {--team:var(--as-red)}
+.obs-team h3 {color:var(--team); margin:10px 0 4px}
+.obs-sidebar button {
+  display:flex; align-items:center; gap:8px; width:100%; min-height:39px;
+  padding:4px 6px; text-align:left; border-left:2px solid transparent; font:500 14px var(--text);
+}
+.obs-sidebar button i {
+  width:29px; height:29px; flex:none;
+  background:url('/assets/rampart-portraits.webp') 0 0 / 500% 200% no-repeat,
+    radial-gradient(ellipse at 50% 52%,color-mix(in srgb,var(--team) 46%,#0d1e28),#12202a 85%);
+}
+.obs-sidebar button span {min-width:0; overflow-wrap:anywhere}
+.obs-sidebar button small {
+  flex:none; margin-left:auto; color:var(--as-muted); font:600 14px var(--cond); font-variant-numeric:tabular-nums;
+}
+.obs-sidebar button:hover:enabled {background:#ffffff0d}
+.obs-sidebar button[aria-pressed=true] {border-color:var(--as-gold); color:var(--as-gold); background:#e9be7317}
+#obs-kills {color:var(--as-muted)}
+#obs-kills button {color:var(--as-text)}
+@media (max-width:880px) {
+  .obs-join {margin-left:var(--gutter); width:min(395px,52vw)}
+  .observer main:has(.obs-join:not([hidden])) {
+    background-image:linear-gradient(90deg,#0b1318 5%,#0b1318f2 39%,#0b1318bd 59%,transparent),none,url('/assets/materials/choices/overhead.jpg');
+    background-size:auto,auto,cover; background-position:center;
+  }
+  .obs-bar {padding:7px 12px;gap:12px}
+  .obs-controls button {padding:5px 9px;font-size:14px}
+  .obs-content {grid-template-columns:minmax(0,1fr) 218px}
+  .obs-sidebar {padding:10px}
+}
+@media (max-height:670px) {
+  .obs-join {padding-block:18px}
+  .obs-join h1 {margin:5px 0; font-size:clamp(30px,4.1vw,46px)}
+  .obs-join p {margin-bottom:12px; font-size:15px; line-height:1.4}
+  .obs-join label,.obs-join button {margin-top:12px}
+  .obs-join input {min-height:40px; padding:8px 10px; margin-top:4px}
+  .obs-join button {min-height:44px}
+}
+@media (max-width:620px) {
+  .obs-mast .brand {gap:6px}
+  .obs-mast a {font-size:13px;letter-spacing:.02em}
+  .observer main:has(.obs-join:not([hidden])) {
+    background:linear-gradient(0deg,var(--as-ink) 25%,#0b1318f5 57%,#0b131899 95%),url('/assets/materials/choices/overhead.jpg') center top / auto 75% no-repeat;
+  }
+  .obs-join {width:auto; margin:0 var(--gutter); align-self:end; padding-block:26px}
+  .obs-join p,#obs-help {color:var(--as-text)}
+  .obs-bar {display:grid; grid-template-columns:auto minmax(0,1fr); gap:6px}
+  .obs-controls {grid-column:1/-1; margin:0; justify-content:flex-start}
+  .obs-controls button {min-height:34px; letter-spacing:.02em; padding:5px 7px}
+  #obs-phase {font-size:14px}
+  .obs-content {grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1.7fr) minmax(108px,1fr)}
+  .obs-sidebar {border:0; border-top:1px solid var(--as-line); padding:12px 16px}
+  .obs-sidebar button {min-height:44px}
+  .obs-count-title {display:none}
+  #obs-bottom {font-size:14px; min-height:30px; padding:5px}
+}
+@media (forced-colors:active) {
+  .obs-sidebar button[aria-pressed=true],.obs-controls button[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-2px}
+}

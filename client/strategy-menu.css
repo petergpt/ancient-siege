@@ -1,0 +1,413 @@
+/* Strategy menus only. The map keeps its measured board, scroll rail and
+   public target coordinates. Both sides read the defense rows in map order. */
+#modal .modalbox:has(:is(.match-board,.tactical-board)) {
+  --brass:var(--as-gold);
+  --rad:var(--as-teal);
+  --dire:var(--as-red);
+  --r:var(--rad);
+  --d:var(--dire);
+  --rule:var(--as-line);
+  --quiet:var(--as-muted);
+  --paper:var(--as-text);
+  --deep:var(--as-ink);
+  /* Match the common shell over the older panel-specific backgrounds. */
+  color:var(--paper);
+  background:linear-gradient(128deg,var(--as-panel),var(--deep) 70%);
+  border-color:#e9be7359;
+  border-top-color:var(--brass);
+  box-shadow:0 20px 72px #0009;
+  scrollbar-color:#66797a var(--deep)
+}
+#modal .modalbox:has(.tactical-board) #panel-title {color:var(--paper);letter-spacing:.01em}
+#modal :is(.tactical-board,.match-board) :is(button,select,summary):focus-visible {
+  outline:2px solid var(--brass);outline-offset:1px
+}
+#modal .tactical-board .legend {color:var(--paper)}
+#modal .tactical-board .map-surface {box-shadow:0 0 0 1px #b4985d77}
+#modal .tactical-board .map-surface::after {opacity:.75}
+#map-command-preview {color:var(--quiet);font-size:.82em}
+#map-command-preview[data-located] {color:var(--brass);font-weight:650}
+#map-orders :is(h3,h4),#siege-orders .answer-heading strong {
+  font:700 1.24em/1.1 var(--cond);color:var(--paper);letter-spacing:.015em
+}
+#map-orders .order-audience,.match-board .board-wave {
+  font:650 .76em/1.15 var(--cond);letter-spacing:.085em;text-transform:uppercase;color:var(--quiet)
+}
+#map-orders .map-orders-heading {margin:0 0 .6em}
+#map-orders button[data-siege-jump] {border:0;background:none;color:var(--brass);padding:.3em}
+#map-orders button[data-siege-jump][data-urgent] {color:var(--rival)}
+#map-orders .squad-replies {
+  background:linear-gradient(90deg,color-mix(in srgb,var(--ally) 7%,transparent),transparent);
+  border-color:var(--ally);padding:.5em .65em
+}
+#map-orders .reply-title b {color:var(--paper);font-size:1.13em}
+#map-orders .reply-caller {font-size:.8em;color:var(--quiet)}
+#map-orders .reply-title time {color:var(--brass)}
+
+/* A shared verb above each column lets the eye compare the three targets.
+   The complete action stays on every button's accessible name. One-action
+   modes keep the verb inside each row. Collapsed home lanes have no defend. */
+#map-orders .lane-head {display:none}
+#map-orders .lane-command:has(.lane-options[data-split]) .lane-head,
+#map-orders .lane-options {
+  display:grid;grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,1.14fr));
+  gap:.45em;align-items:stretch
+}
+#map-orders .lane-head>span {
+  text-align:center;font:700 .94em/1.25 var(--cond);letter-spacing:.075em;text-transform:uppercase;color:var(--paper)
+}
+#map-orders .lane-head>span:first-child {text-align:start;color:var(--quiet)}
+#map-orders .lane-head>span:nth-child(2) {color:var(--ally)}
+#map-orders .lane-head>span:nth-child(3) {color:var(--rival)}
+#map-orders .lane-head {
+  position:sticky;top:0;z-index:2;padding:.28em 0 .35em;
+  background:var(--deep);box-shadow:0 -3px var(--deep)
+}
+#map-orders .lane-grid:has([data-split]) button {scroll-margin-top:2em}
+#map-orders .lane-options {padding:.36em 0;border-color:var(--rule)}
+#map-orders .lane-name strong {color:var(--paper)}
+#map-orders .lane-name svg {color:var(--quiet)}
+#map-orders .lane-name .lane-meter {height:3px;margin:.12em .32em .15em .12em}
+#map-orders .lane-options button {
+  --action:var(--quiet);
+  min-height:2.65em;padding:.31em .2em .36em;gap:.12em;
+  background-color:color-mix(in srgb,var(--action) 7%,var(--deep));
+  color:var(--paper);border:0;border-radius:0;box-shadow:inset 0 -1px color-mix(in srgb,var(--action) 52%,transparent);
+}
+#map-orders .lane-options button small {font:600 .93em/1.12 var(--cond);color:var(--quiet)}
+#map-orders .lane-options small span+span::before {content:' · '}
+#map-orders .lane-command:has(.lane-options[data-split]) [data-lane-hold] {--action:var(--ally)}
+#map-orders .lane-command:has(.lane-options[data-split]) [data-lane-order] {grid-column:3;--action:var(--rival)}
+#map-orders .lane-command:has(.lane-options[data-split]) .lane-options button:has(small:not(:empty)) .lane-call {display:none}
+#map-orders .lane-command:has(.lane-options[data-split]) .lane-options button small {
+  font:650 1em/1.15 var(--cond);color:inherit
+}
+#map-orders .lane-grid:has([data-split]) small span {display:block}
+#map-orders .lane-grid:has([data-split]) small span+span {font-size:.87em;font-weight:550;color:var(--quiet)}
+#map-orders .lane-grid:has([data-split]) small span+span::before {content:none}
+#map-orders .lane-grid:has([data-split]) small span:first-child::before {
+  content:'';display:inline-block;width:.78em;height:.82em;
+  margin-inline-end:.27em;vertical-align:-.02em;background:var(--action);
+  clip-path:polygon(50% 0,94% 14%,86% 64%,50% 100%,14% 64%,6% 14%,50% 0,50% 16%,21% 25%,28% 58%,50% 81%,72% 58%,79% 25%,50% 16%)
+}
+#map-orders .lane-grid:has([data-split]) [data-lane-order] small span:first-child::before {
+  clip-path:polygon(0 0,40% 0,86% 50%,40% 100%,0 100%,45% 50%)
+}
+#map-orders .lane-command:has(.lane-options[data-split]) .lane-options:not([data-split])::before {
+  content:'—';align-self:center;text-align:center;color:var(--quiet);grid-column:2;grid-row:1
+}
+#map-orders .lane-options button[data-damaged] {
+  background-image:linear-gradient(to right,var(--action) var(--health),#03090a66 var(--health));
+  background-size:100% 3px
+}
+#map-orders .lane-options button:is([data-incoming],[data-threat],[data-open]) {
+  background-color:color-mix(in srgb,currentColor 14%,var(--deep));box-shadow:inset 2px 0 currentColor
+}
+#map-orders .lane-options button[data-incoming] {color:var(--brass)}
+#map-orders .lane-options button[data-threat] {color:#ffac8a}
+#map-orders .lane-options button[data-open] {color:#8be8c7}
+#map-orders .lane-options button[data-active] {
+  box-shadow:inset 3px 0 var(--brass);color:#ffdb97;background-color:#3b301d
+}
+#map-orders .lane-grid:has([data-split]) button[data-active] small span:first-child::before {
+  clip-path:polygon(0 49%,14% 35%,39% 60%,86% 8%,100% 21%,39% 90%);background:var(--brass)
+}
+#map-orders button[data-ping="Group up"],#modal .map-tools .panel-actions button {
+  border:0;border-block:1px solid var(--rule);border-radius:0;background:none;color:var(--paper);
+  min-height:2.18em;padding:.32em .4em
+}
+#map-orders button[data-ping="Group up"][data-active] {color:var(--brass);background:#e9be7312}
+#siege-orders .siege-clock,#siege-orders time {color:var(--brass)}
+#map-orders #siege-intent,#map-orders [data-answer-note] {font-size:.82em;color:var(--quiet);text-wrap:pretty}
+#map-orders #siege-orders button {
+  border:0;border-radius:0;background:#bad0cc10;color:var(--paper);box-shadow:inset 0 -1px #bad0cc60
+}
+#map-orders #siege-orders button[aria-pressed=true] {
+  color:var(--brass);background:#e9be7312;box-shadow:inset 0 -2px var(--brass)
+}
+#map-orders #siege-orders .siege-source:not([hidden]) {flex-wrap:wrap}
+#map-orders #siege-orders .siege-source strong {
+  flex-basis:100%;color:var(--brass);font:650 .8em/1.15 var(--cond);
+  letter-spacing:.085em;text-transform:uppercase;margin-top:.35em
+}
+#map-orders #siege-orders button[data-siege-from] {
+  color:var(--deep);background:var(--brass);box-shadow:none
+}
+#map-orders #siege-orders button[data-active] {color:var(--brass);box-shadow:inset 0 -2px var(--brass)}
+#map-orders button:is(:hover,:focus-visible,[data-hover]):not([aria-disabled=true]),
+#modal .map-tools .panel-actions button:is(:hover,:focus-visible) {
+  outline-color:var(--brass);filter:brightness(1.16)
+}
+#map-orders button[aria-disabled=true] {opacity:.64;cursor:wait}
+/* A parked pointer can still hover the previous lane after keyboard focus
+   moves. Reserve the gold destination outline for the actual map preview. */
+#map-orders:has([data-preview]) :is([data-lane-hold],[data-lane-order],[data-answer]):hover:not(:focus-visible,[data-preview]) {
+  outline:none;filter:none
+}
+#map-orders button[data-preview] {outline:2px solid var(--brass);outline-offset:1px}
+#map-orders:has([data-preview]) button:focus-visible:not([data-preview]) {outline:1px dashed var(--paper)}
+#modal .map-tools {border-top:0;padding-top:0}
+#modal .map-tools .recovery-route>span {color:var(--quiet);font-size:.8em}
+#modal .map-tools select {background:var(--deep);border-color:var(--rule);color:var(--paper)}
+#modal .map-tools .map-key {color:var(--quiet)}
+#modal .map-tools .map-key summary {color:var(--brass)}
+@media(max-width:955px),(max-height:640px) {
+  #map-orders .lane-options {padding:.23em 0}
+  #map-orders .lane-options button {min-height:2.36em}
+  #map-orders .map-orders-heading {margin-bottom:.36em}
+}
+@media(max-width:625px) {
+  #map-orders .lane-head {top:47px}
+  #map-orders .lane-grid:has([data-split]) button {scroll-margin-top:86px}
+}
+
+/* Hold Tab. Put the clock, next wave and radio in reach before the two
+   aligned team columns. Keep the full objective below the live comparison. */
+#modal .match-board {color:var(--paper)}
+#modal .match-board .board-rule {gap:6px 16px;padding:.3em 0 1em;flex-wrap:wrap}
+#modal .match-board .board-rule time {font-size:1.88em;color:var(--brass)}
+#modal .match-board .board-wave {font-size:1.05em;color:var(--paper);letter-spacing:.065em}
+#modal .match-board .board-wave:empty {display:none}
+#modal .match-board .board-rule small {margin:0;color:var(--brass);font:600 1.05em/1.2 var(--cond)}
+#modal .match-board .board-radio {display:flex;flex-wrap:wrap;gap:.45em;margin-inline-start:auto}
+#modal .match-board .board-radio button {
+  margin:0;padding:.38em .86em;min-height:2.1em;
+  color:var(--brass);background:#e9be730a;border:1px solid #e9be7366;border-radius:0;
+  font:650 1.1em/1.15 var(--cond);text-transform:none;letter-spacing:.02em
+}
+#modal .match-board .board-radio [data-panel=comms] {color:var(--paper);border-color:var(--rule);background:none}
+#modal .match-board .board-radio button:hover {border-color:var(--brass);background:#e9be7318}
+#modal .match-board .board-team {--side:var(--rad)}
+#modal .match-board .board-team[data-side="1"] {--side:var(--dire)}
+#modal .match-board .board-team header {
+  padding:.55em 0;gap:.7em;flex-wrap:wrap;
+  background:none;border-top:2px solid var(--side)
+}
+#modal .match-board .board-team header strong {
+  display:flex;align-items:center;gap:.36em;color:var(--side);
+  font:700 1.68em/1 var(--cond);letter-spacing:.015em
+}
+#modal .match-board .board-team header strong::before {
+  content:'';display:block;width:.73em;height:.85em;background:currentColor;
+  clip-path:polygon(50% 0,64% 47%,100% 20%,87% 69%,50% 100%,13% 69%,0 20%,36% 47%)
+}
+#modal .match-board .board-team[data-side="1"] header strong::before {
+  clip-path:polygon(0 0,41% 33%,50% 9%,59% 33%,100% 0,87% 72%,60% 98%,68% 42%,50% 67%,32% 42%,40% 98%,13% 72%)
+}
+#modal .match-board .board-team header span {color:var(--quiet);font-size:.94em}
+#modal .match-board .board-team header b {
+  margin-inline-start:auto;color:var(--side);font:650 1.22em/1 var(--cond)
+}
+#modal .match-board .defenses {background:none;padding:0}
+#modal .match-board .fort-row {border-color:var(--rule);min-height:2.12em}
+#modal .match-board .fort-row strong {font-weight:600}
+#modal .match-board .fort-key,#modal .match-board .team-table th {
+  color:var(--quiet);font:650 .98em/1.1 var(--cond);text-transform:uppercase;letter-spacing:.07em
+}
+#modal .match-board .fort-key strong {font-weight:650}
+#modal .match-board .fort {height:.45em;background:#334044;border:0}
+#modal .match-board .fort.gone {
+  background:linear-gradient(155deg,transparent 46%,#a6bab8 47% 53%,transparent 54%),#273638
+}
+#modal .match-board .fort.open {outline:1px solid var(--brass);outline-offset:2px}
+#modal .match-board .fort.open::before {background:var(--brass)}
+#modal .match-board .base-line {padding:.68em 0 .55em}
+#modal .match-board .base-line>b {font-weight:500}
+#modal .match-board .core-life i {height:.4em}
+#modal .match-board .defenses p {
+  margin:.16em 0 .8em;color:var(--paper);text-wrap:pretty;font-size:.96em;line-height:1.32
+}
+#modal .match-board .defenses:has(.open,.vulnerable,.breach) p {color:var(--brass)}
+#modal .match-board .team-table {width:100%;margin:0;color:var(--paper);font:500 1em/1.15 var(--text)}
+#modal .match-board .team-table :is(td,th) {padding:.37em .28em;border-color:var(--rule)}
+#modal .match-board .team-table th {padding-block:.58em;border-block:1px solid var(--rule)}
+#modal .match-board .team-table th:first-child {width:36%}
+#modal .match-board .team-table th:nth-child(2) {width:20%}
+#modal .match-board .team-table th:nth-child(3) {width:17%}
+#modal .match-board .team-table td:nth-child(2) {white-space:nowrap;font-family:var(--cond);font-weight:600;font-size:1.08em}
+#modal .match-board .board-player {display:flex;align-items:center;gap:.6em}
+#modal .match-board .board-player>span {min-width:0;overflow-wrap:anywhere;font-weight:600}
+#modal .match-board .board-face {flex:none;margin:0}
+#modal .match-board .board-player small {display:inline-block;margin-inline-start:.42em;color:var(--quiet);font:600 .83em/1 var(--cond);letter-spacing:.055em}
+#modal .match-board .team-table tr.self small {color:var(--brass)}
+#modal .match-board tr[data-out] td {color:var(--quiet)}
+#modal .match-board .board-goal {margin:1.1em 0 0;padding-top:.78em;border-top:1px solid var(--rule);color:var(--quiet);font-size:.93em;line-height:1.32}
+@media(min-width:610px) {
+  #modal .match-board .board-sides {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;column-gap:clamp(16px,3vw,42px);row-gap:0}
+  #modal .match-board .board-team {display:grid;grid-row:1/4;grid-template-rows:subgrid}
+  #modal .match-board .board-team[data-side="0"] {grid-column:1}
+  #modal .match-board .board-team[data-side="1"] {grid-column:2}
+  #modal .match-board .board-team .team-table {grid-row:3;align-self:start}
+}
+@media(max-width:900px),(max-height:640px) {
+  #modal .match-board .board-rule {gap:4px 10px;padding:.15em 0 .45em}
+  #modal .match-board .board-rule time {font-size:1.53em}
+  #modal .match-board .board-radio button {font-size:1.05em;padding:.26em .6em;min-height:1.9em}
+  #modal .match-board .board-team header {padding:.38em 0;gap:.5em}
+  #modal .match-board .board-team header strong {font-size:1.42em}
+  #modal .match-board .fort-row {min-height:1.68em;gap:6px}
+  #modal .match-board .base-line {padding:.4em 0;gap:6px}
+  #modal .match-board .defenses p {margin:.1em 0 .4em;line-height:1.21}
+  #modal .match-board .team-table :is(td,th) {padding:.24em .12em}
+  #modal .match-board .team-table th {letter-spacing:.04em}
+  #modal .match-board .team-table th:first-child {width:34%}
+  #modal .match-board .team-table th:nth-child(2) {width:19%}
+  #modal .match-board .team-table td:nth-child(n+3) {font:550 1.14em/1.12 var(--cond)}
+  #modal .match-board .team-table td:nth-child(2) {white-space:normal}
+  #modal .match-board .board-player {gap:.33em}
+  #modal .match-board .board-goal {margin-top:.55em;padding-top:.45em}
+}
+@media(max-width:390px) {
+  #modal .match-board .team-table th:nth-child(2) {width:22%}
+  #modal .match-board .team-table td:nth-child(2) {white-space:normal}
+  #modal .match-board .fort-row {grid-template-columns:1fr 1fr .95fr 1.36fr}
+}
+@media(forced-colors:active) {
+  #modal .modalbox:has(:is(.match-board,.tactical-board)) {border-color:CanvasText}
+  #modal :is(.tactical-board,.match-board) :is(button,select,summary):focus-visible,
+  #map-orders button[data-preview] {outline-color:Highlight}
+  #map-orders .lane-options button,#map-orders #siege-orders button {border:1px solid ButtonText}
+  #map-orders .lane-options button[data-active],#map-orders #siege-orders button[aria-pressed=true] {border:2px solid Highlight}
+  #map-orders .lane-grid:has([data-split]) small span:first-child::before,
+  #modal .match-board .board-team header strong::before {forced-color-adjust:none;background:CanvasText}
+  #modal .match-board .fort,#modal .match-board .core-life i {forced-color-adjust:none;background:Canvas;outline:1px solid CanvasText}
+  #modal .match-board .fort::before,#modal .match-board .core-life i::before {background:CanvasText}
+  #modal .match-board .fort.open {outline:2px solid Highlight}
+}
+
+/* A new call, status word or rival commitment must not move a live target
+   under the pointer. Keep the rows tall enough for their changing labels. */
+#map-orders .lane-options[data-split] button {min-height:3.95em}
+#map-orders .lane-options[data-split] button b:empty {display:block;min-height:1.1em}
+/* A single-action row has room for the shield status beside its verb.
+   Keep a second line for the target so changing shields or losing the
+   final tower can't move the next choice under a stationary pointer. */
+#map-orders .lane-grid:not(:has([data-split])) [data-lane-order] {
+  grid-template-columns:auto auto;grid-template-rows:auto auto;
+  justify-content:center;align-items:center;column-gap:.35em
+}
+#map-orders .lane-grid:not(:has([data-split])) [data-lane-order] b {grid-row:1;grid-column:2}
+#map-orders .lane-grid:not(:has([data-split])) [data-lane-order] .lane-call {grid-row:1;grid-column:1}
+#map-orders .lane-grid:not(:has([data-split])) [data-lane-order]:has(b:empty) .lane-call {grid-column:1/-1}
+#map-orders .lane-grid:not(:has([data-split])) [data-lane-order] small {
+  grid-row:2;grid-column:1/-1;display:block
+}
+#map-orders .lane-grid:not(:has([data-split])) [data-lane-order] small:empty::before {content:"\00a0"}
+#map-orders #siege-orders .siege-options:not([hidden]) {margin-top:.4em}
+#map-orders #siege-orders:has(.siege-options:not([hidden])) #siege-intent {min-height:3.9em}
+
+/* The team orders remain in one place, even as several timed offers overlap.
+   Compact screens use the clock row to jump directly to a decision. */
+#map-orders .map-orders-heading {margin:0;min-height:2em}
+#map-orders #recap-jump {margin-inline-start:auto}
+#map-orders .map-jumps {display:none}
+#map-orders .map-jumps:has([data-map-jump]:not([hidden])) {
+  display:flex;align-items:stretch;gap:.36em;margin:.25em 0 .45em;
+}
+#map-orders button[data-orders-top] {
+  display:none;padding:0;width:2.25em;min-height:2em;border-color:var(--rule);
+  color:var(--quiet);background:transparent;
+}
+#map-orders [data-orders-top] svg {width:1.12em;height:1.12em}
+#map-orders .map-jumps button[data-map-jump] {
+  flex:1;display:flex;align-items:center;justify-content:center;gap:.35em;
+  margin:0;padding:.34em .15em;min-height:2.22em;background:#e9be730c;
+  color:var(--brass);border:1px solid #e9be735c;font-size:.95em
+}
+#map-orders .map-jumps button[data-urgent] {color:#ffb191;border-color:#da865d}
+#map-orders .map-jumps time {font-weight:550;white-space:nowrap;font-variant-numeric:tabular-nums}
+#map-orders .map-jumps time:empty {display:none}
+#map-orders .my-road {
+  display:grid;grid-template-columns:max-content 1fr;align-items:baseline;
+  margin:.15em 0 .7em;padding-top:.58em;gap:.36em .5em;
+}
+#map-orders .my-road small {margin:0;font-size:.82em;color:var(--quiet);text-align:end}
+#map-orders .my-road div {grid-column:1/-1}
+#map-orders .my-road button {min-height:2.18em;padding:.35em .12em;background-color:#203138}
+#map-orders .my-road button[aria-pressed=true] {background:#14352e}
+#map-orders .wave-rally summary {font-size:1.04em;padding:.44em .6em}
+#map-orders .vanguard-offer {margin-top:.4em}
+#map-orders .squad-replies {margin:.4em 0}
+#map-orders .squad-replies:has(.reply-actions:not([hidden])) {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);
+  align-items:center;column-gap:.35em
+}
+#map-orders .squad-replies > :is(.reply-caller,.reply-roster,.reply-route,.rally-detail) {grid-column:1/-1}
+#map-orders .squad-replies .reply-actions:not([hidden]) {
+  grid-column:2;grid-row:1;margin:0;gap:.32em;
+}
+#map-orders .squad-replies .reply-actions button {padding-inline:.18em;font-size:1em}
+#map-orders .map-decision,.tactical-side > .map-decision {
+  min-width:0;margin:0 0 .48em;background:#afc7c90a;border:1px solid var(--rule);
+}
+.tactical-side .map-decision > summary {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;
+  align-items:center;gap:0 .4em;min-height:2.7em;padding:.54em .58em;
+  list-style:none;cursor:pointer;line-height:1.15;color:var(--paper);
+}
+.tactical-side .map-decision > summary::-webkit-details-marker {display:none}
+.tactical-side .map-decision > summary svg {
+  width:1.22em;height:1.2em;color:var(--brass);align-self:center;
+}
+.tactical-side .map-decision > summary time {
+  white-space:nowrap;color:var(--brass);font-size:.93em;font-variant-numeric:tabular-nums;
+}
+.tactical-side .map-decision > summary small {
+  grid-column:2/-1;grid-row:2;font-size:.93em;color:#ffb191;margin-top:.25em
+}
+.tactical-side .map-decision > summary small:empty,
+.tactical-side .map-decision[open] > summary small {display:none}
+.tactical-side .map-decision > summary::after {
+  content:'';grid-row:1;grid-column:4;width:.47em;height:.47em;margin-inline:.34em .17em;
+  border:solid var(--quiet);border-width:0 2px 2px 0;transform:rotate(-45deg)
+}
+.tactical-side .map-decision[open] > summary::after {transform:rotate(45deg);margin-bottom:.2em}
+.tactical-side .map-decision[open] > summary {background:#deb2600e;color:#ffda92}
+.tactical-side .map-decision > summary:hover {background:#deb26019}
+.tactical-side .map-decision .decision-options {padding:.54em .62em .68em}
+#map-orders .map-decision #siege-intent {margin:.1em 0 .52em;line-height:1.3}
+#map-orders #siege-orders .siege-dispatch {margin:.62em 0 0}
+#map-orders #siege-orders .siege-answer {
+  margin:.6em 0 0;padding:.55em 0 0;border:0;border-top:1px solid var(--rule)
+}
+#map-orders #siege-orders .answer-heading strong {font-size:1.06em}
+#map-orders #siege-orders [data-answer-note] {margin: .45em 0 0}
+.tactical-side .map-history:has(#siege-recap[hidden]) {display:none}
+.tactical-side .map-history summary,.tactical-side .map-key summary {
+  color:var(--brass);cursor:pointer;padding:.42em .15em
+}
+.tactical-side .map-history #siege-recap {margin:.25em 0 .65em;font-size:.95em}
+#modal .tactical-side .map-tools {margin-top:.42em}
+#modal .tactical-side .map-tools .recovery-route {padding-top:.2em}
+#modal .tactical-side .map-tools .map-roshan {font-size:.92em}
+@media(min-width:1190px) {
+  #map-orders:has(#siege-orders:not([hidden])) .map-jumps:has(button:not([hidden])) {display:none}
+  /* Keep the active decision identifiable when a compact, scrolled rail
+     becomes two columns or the player scrolls through a long countercall. */
+  #modal .tactical-side .map-decision[open] > summary {
+    position:sticky;top:0;z-index:1;background:#212727
+  }
+  #modal .tactical-side .map-decision button {scroll-margin-top:3.5em}
+}
+@media(min-width:626px) and (max-width:1189px) {
+  /* All four shortcuts must still be reachable after a jump. The rail
+     owns the scroll area through the Bell, the recap and the map key. */
+  #map-orders:not([hidden]):has(#siege-orders:not([hidden])),
+  #map-orders:has(#siege-orders:not([hidden])) .lane-command {display:contents}
+  #map-orders .map-jumps {
+    position:sticky;top:0;z-index:3;background:var(--deep);box-shadow:0 0 0 3px var(--deep);
+  }
+  #map-orders button[data-orders-top] {display:grid;place-items:center}
+  #map-orders:has(#siege-orders:not([hidden])) .lane-head {top:2.4em}
+  #modal .tactical-side:has(#siege-orders:not([hidden])) :is(.map-decision,summary,button,select,#siege-recap) {scroll-margin-top:2.7em}
+  #modal .tactical-side #map-orders:has(#siege-orders:not([hidden])) .lane-grid button {scroll-margin-top:4.8em}
+}
+@media(max-width:955px),(max-height:640px){
+  #map-orders .lane-options[data-split] button {min-height:3.68em;padding:.24em .12em}
+  #map-orders .lane-options {padding-block:.23em}
+  #map-orders .my-road {margin:.1em 0 .45em;padding-top:.35em;gap:.25em .3em}
+  #map-orders .map-orders-heading {min-height:1.8em}
+  #map-orders .map-jumps button[data-map-jump] {font-size:.9em}
+  #map-orders #siege-orders:has(.siege-options:not([hidden])) #siege-intent {min-height:3.9em}
+  #map-orders #siege-orders button {min-height:2.2em}
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <!-- A brass arch and two broken ramparts behind each field portrait. -->
+  <path fill="#d8eee1" opacity=".12" d="M0 132 21 97 30 109 69 55 98 81 146 50 167 77 183 61 240 121v119H0Z"/>
+  <path fill="#071921" opacity=".4" d="M0 110 21 120 25 137 39 144 43 130 48 155 72 163 99 201 154 184 178 157 191 148 193 121 197 127 201 91 207 130 214 125 218 142 240 129v111H0Z"/>
+  <g stroke="#ffe4a7">
+    <circle cx="120" cy="111" r="92" opacity=".52"/>
+    <circle cx="120" cy="111" r="96" stroke-dasharray="1 7.04" stroke-width="3" opacity=".57"/>
+    <circle cx="120" cy="111" r="102" opacity=".26"/>
+    <path opacity=".4" d="M4 84V28L28 4h56m72 0h56l24 24v56M7 49V30l23-23h19m142 0h19l23 23v19"/>
+  </g>
+  <g fill="#ffdf93">
+    <path d="m120 3 4 10-4 15-4-15zM18 111l9-3 10 3-10 3zm204 0-9 3-10-3 10-3z"/>
+    <path opacity=".8" d="m24 27 3-6 3 6-3 6zm186 0 3-6 3 6-3 6zM56 16l1-3 1 3-1 2zm121 3 2-3 1 3-1 3zM8 87l1-2 1 2-1 3zm217-15 2-4 2 4-2 3zM47 53l2-4 2 4-2 4zm141-12 1-3 2 3-2 3z"/>
+  </g>
+</svg>

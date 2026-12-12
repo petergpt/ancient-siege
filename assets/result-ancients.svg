@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="230" height="86" viewBox="0 0 230 86">
+  <defs>
+    <g id="charge" stroke-linejoin="round">
+      <path d="m-8-4 12-2 6 3v7L-2 7l-6-3z" fill="#352c27" stroke="#e0bc7d" stroke-width="1.2"/>
+      <path d="m-8-4 12-2 6 3L-2 0z" fill="#c5a165"/>
+      <path d="M-2 0v7l12-3v-7z" fill="#846445"/>
+      <path d="m-5-4 2-.4L3-.7v6.3l-2 .4V.1zm6-1.1 2-.4L8-2v6.3l-1.9.5v-6.3z" fill="#e6d2a1"/>
+      <path d="M6-6c3.5-4.4 8.2 1.1 10.7-4.5" fill="none" stroke="#dcad62" stroke-width="1.35"/>
+      <path d="m17-15 .8 3.2 3.2-1.5-2 2.6 2.4 1.8-3.3-.5-1.5 3.5-.1-3.6-3.1-.2 2.8-1.4z" fill="#f3cb70"/>
+      <circle cx="17.25" cy="-10.7" r="1.2" fill="#fff2c9"/>
+    </g>
+  </defs>
+
+  <!-- Dire. The hooked, six-sided buttresses surround an exposed, split core. -->
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="m6 75 8-1 7-4 13-3 32-1 23 5 16 5-8 1-16-1-12 4-24 2-17-3-12-1z" fill="#35332b"/>
+    <path d="m12 77 14 1 7 2m12 2 14 .5m15-3 15-2m9-2 7 1" fill="none" stroke="#9c835c" stroke-width="1"/>
+    <path d="m19 65 12-8 34-4 23 7 3 7-12 6-29 5-22-4-10-4z" fill="#3b3430" stroke="#c8aa75" stroke-width="1.1"/>
+    <path d="m20 65 15 4 32-5 19-4-9 6-27 7-21-3z" fill="#ac8e65"/>
+    <path d="m29 71 21 4 26-6 8-3m-49 8 12 2" fill="none" stroke="#8c7153" stroke-width="1"/>
+    <path d="m32 62-6-14-2-13 4-8 1 12 7 6 3 11z" fill="#5d5149" stroke="#b8986d" stroke-width="1.1"/>
+    <path d="m32 58 1-12-5-7m3 8-3-4" fill="none" stroke="#d3ad75"/>
+    <path d="m67 56 6-17 9-9 6-12-1 14-5 12-2 12-7 7z" fill="#4e4340" stroke="#c0a276" stroke-width="1.1"/>
+    <path d="m72 55 5-13 6-8-4 12-2 9z" fill="#9c8261"/>
+    <path d="m44 61-1-16 6-9 6-18 6 12-2 9 5 12-1 10-11 8z" fill="#bc824e"/>
+    <path d="m48 56 1-12 6-6-1-11 5 8-5 11 4 7-6 9z" fill="#f1bc75"/>
+    <path d="m29 56-1-12-6-10-2-13 2-13 4 12 8 9 7 8-3 5 6 3 5 11 3 13-12-3z" fill="#423b39" stroke="#bba37a" stroke-width="1.3"/>
+    <path d="m22 13 3 10 7 9 5 6-5 1-5-6-4-11z" fill="#aa9070"/>
+    <path d="m28 36 8 6 3 5 6 4 4 13-6-3-4-10-7-4z" fill="#7b6855"/>
+    <path d="m30 42 6 7 4 9m-9-10 5 7m-9-26 4 5" fill="none" stroke="#c1a67c" stroke-width=".8"/>
+    <path d="m54 68 5-12 4-8-2-10 6 4 1-7 8 5-4 12-2 11-9 6z" fill="#5c4d44" stroke="#c8a575" stroke-width="1.2"/>
+    <path d="m60 62 6-13-2-7 4 3 2-5 3 1-4 12-4 10z" fill="#a0845f"/>
+    <path d="m64 32 4-9 1-8-4-12 8 7 5 11-2 13-7-4-2 5z" fill="#544744" stroke="#c7ac80" stroke-width="1.2"/>
+    <path d="m67 6 6 8 3 9-2 6-1-10z" fill="#a78b68"/>
+    <path d="m45 33-3-10 3-9 4 10-1 5z" fill="#68574c" stroke="#a38e71"/>
+    <path d="m79 36 3 1-2 5-3-2zM57 13l1-4 2 2-1 3zM17 49l3 2-1 3-3-3z" fill="#b7a27b"/>
+    <path d="m13 69 7-6 5 1-3 5-6 2zm14 5 5-5 5 4-6 3zm28 1 5-3 6 2-7 3z" fill="#85745e" stroke="#c0a67c" stroke-width=".7"/>
+    <use href="#charge" transform="translate(81 70)"/>
+  </g>
+
+  <!-- Radiant. Pale, tapering stone arches curl into a flowering canopy. -->
+  <g transform="translate(115)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m6 76 13-2 8-4 26-6 26 3 13 6 13 3-12 1-13 2-19 2-19-1-15-2-13 1z" fill="#34372f"/>
+    <path d="m11 78 12-1m13 4 16 1m13-.4 11-1.3m19-3 8-.2" fill="none" stroke="#a59873"/>
+    <path d="m19 65 13-8 24-5 22 3 12 9-1 5-12 5-26 5-24-4-9-5z" fill="#726d58" stroke="#d0bf97" stroke-width="1.1"/>
+    <path d="m19 65 18 4 14 1 29-7 7 1-13 6-24 5-21-3z" fill="#c9bc94"/>
+    <path d="m29 73 23 4 23-5m-20-5 15-4" fill="none" stroke="#504e43" stroke-width="1.2"/>
+    <path d="M28 65c5-9 9-14 6-22l-7-10-7-7 8 1 11 10c4 6 7 13 4 21l-2 8-8 4z" fill="#8e8e73" stroke="#d9cb9e" stroke-width="1.25"/>
+    <path d="M31 64c6-8 10-13 7-21l-7-11m1 31 7-6" fill="none" stroke="#d5c79a" stroke-width="1.3"/>
+    <path d="M64 65c-4-11-4-15 0-23l13-13 4-13 3 11-2 9-8 9-3 8 1 9 6 4-8 3z" fill="#999a7b" stroke="#ddd0ac" stroke-width="1.25"/>
+    <path d="m68 60 1-12 6-9 6-6m-12 29 3 3" fill="none" stroke="#f1deac" stroke-width="1.4"/>
+    <path d="m44 65 1-12 7-17 5-7 5 13-2 14-8 10z" fill="#818f7d" stroke="#dccba1" stroke-width="1.2"/>
+    <path d="m51 58 2-13 4-9 2 8-5 14z" fill="#c5d3b6"/>
+    <path d="M37 70c6-7 9-13 7-20l-4-9 6 2-1-6 5 4 2 11-3 8 5 6-8 4z" fill="#d5c69b" stroke="#f0dfb7" stroke-width="1.1"/>
+    <path d="m39 29-5-8 1-9 3 8 8 7 4 8-6-2 1 5z" fill="#ccbf96" stroke="#edddb4" stroke-width="1.2"/>
+    <path d="m38 24 6 6m3 16 2 9-3 7m-4 6 4-2" fill="none" stroke="#82795f" stroke-width="1.1"/>
+    <path d="M27 32c-1-7-5-11-12-13l8 1 5 3-2-8 5 10 8 5m32 7c5-8 15-9 20-16m-10 9 10-2M37 19l6-9 6-4m-6 5 7 1" fill="none" stroke="#c6b084" stroke-width="1.6"/>
+    <path d="M15 19q-6-1-7-5 6-.2 9 4zm8 2q-8-2-8-7 6 1 8 7zm3-3q-4-3-3-8 5 3 4 8zm6 9q-2-5 1-9 2 4-1 9zM41 14q-6-4-4-8 4 2 4 8zm3-4q-1-6 4-8 1 4-4 8zm4 2q6-5 11-2-4 4-11 2zM81 19q-2-7 3-10 2 4-3 10zm7 7q1-7 8-8-1 5-8 8zm1 3q6-4 10-1-4 3-10 1z" fill="#b8bc91"/>
+    <path d="m51 22 2-2 2 2-2 3zm-2 9 3-3 2 3-2 3zm34 10 3-2 1 3-3 2z" fill="#d5c59b"/>
+    <path d="m15 68 7-6 5 2-4 6-7 1zm14 5 5-4 5 4-7 2zm25 2 6-4 6 2-6 3z" fill="#a89d7d" stroke="#dbcb9f" stroke-width=".8"/>
+    <use href="#charge" transform="translate(81 70)"/>
+  </g>
+</svg>

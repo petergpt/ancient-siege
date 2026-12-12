@@ -1,0 +1,95 @@
+/* The paused field, the connection notice and reconnect never share a slot. */
+body:has(#seat-recovery[open]) :is(#hud,#modal,#toast,#restoring) {visibility:hidden}
+body:has(#modal:not([hidden]) #match-resume) #hud #match-goal {visibility:hidden}
+#seat-recovery {
+  box-sizing:border-box;width:min(28rem,calc(100vw - 36px));max-width:none;
+  padding:clamp(16px,3vw,26px);margin:auto;
+  background:linear-gradient(135deg,#15283a,#081421);
+  color:#f7f1e2;border:1px solid #927c5a;border-top:2px solid #e9c482;
+  box-shadow:0 24px 70px #020a15a8;
+}
+#seat-recovery::backdrop {background:#04101b85}
+#seat-recovery h2 {font:700 clamp(24px,3vw,31px)/1.1 var(--hero);margin:0 0 12px}
+#seat-recovery p {font:500 17px/1.28 var(--cond);margin:7px 0}
+#seat-recovery #recovery-message {color:#ffdc9d}
+#seat-recovery .seat-choice-actions {margin-top:18px}
+#seat-recovery button {font:650 16px/1.2 var(--cond);padding:9px 16px;min-height:40px}
+#seat-recovery .primary {background:#e9c482;color:#101a24;border-color:#ffe3ad}
+#seat-recovery .secondary {background:transparent;color:#f5e8cd;border-color:#697782}
+#seat-recovery button:focus-visible {outline:2px solid #fff2cb;outline-offset:3px}
+#modal .field-pause-state {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-bottom:13px;font:550 15px/1.18 var(--cond);
+}
+#modal .field-pause-state #host-pause-control {flex:none;max-width:48%;min-height:36px;color:#f9d89a;border-color:#b19a73}
+#match-status {padding-left:11px;border-left:3px solid #74d7c2;min-width:0}
+#match-status[data-team="1"] {border-left-color:#ff8968}
+#match-status strong {display:block;font-weight:700;color:#ffda98;font-size:17px}
+#match-place {color:#f4f1e6}
+#match-return:not([hidden]) {display:block;color:#c1d5df}
+#modal #pause-arena-look {grid-column:1/-1;color:#ccdae3}
+#modal .field-pause :is(.field-camera-choice label,.menu-row) {background:#112332;border-color:#526577}
+#modal .field-pause .field-camera-choice label:has(input:checked) {background:#2c2c2a;border-color:#d6ac69}
+#modal .modalbox:has(#match-resume) #match-resume[aria-disabled=true] {
+  color:#c5cdd3;background:#21313f;border-color:#60717c;cursor:default
+}
+#hud #keys[data-connection]:not([hidden]) {
+  display:block;background:#0a1827f7;border:1px solid #cda866;padding:4px 12px;
+  color:#ffda95;font:650 15px/1.2 var(--cond);text-align:center;white-space:normal;
+}
+#hud #keys[data-connection=restored]:not([hidden]) {color:#f5efdd;border-color:#7ba5ab}
+#hud #back-in-action #return-connection {
+  grid-column:1/-1;color:#c4e4e6;text-align:center;
+  font:650 15px/1.12 var(--cond);letter-spacing:normal;text-transform:none;
+}
+/* A frozen countdown gives a misleading return time. Use its existing
+   space for the warning until a fresh snapshot can supply the timer. */
+#hud #back-in-action #death:has(> #return-connection[data-connection=waiting]) #death-count {display:none}
+#hud #back-in-action #death > #return-connection[data-connection=waiting] {
+  grid-area:time;color:#ffda95;text-align:end;
+}
+@media(max-height:530px),(max-width:640px) {
+  /* Compact spectating hides the vitals that normally position captions.
+     Follow the recap when its routes disappear and return during a gap. */
+  #hud[data-perspective=ally] #death:not([hidden]) {anchor-name:--ally-recap}
+  #hud[data-perspective=ally]:has(#death:not([hidden])) .cue-stack {
+    position:fixed;inset:auto 50% 2px auto;transform:translateX(50%);
+    bottom:calc(anchor(--ally-recap top,0px) + 4px);
+    margin:0;max-inline-size:min(80vw,420px);width:max-content;
+  }
+  #hud[data-perspective=ally]:has(#death:not([hidden])) #caption-perspective:not([hidden]) {
+    position:static;max-inline-size:100%;
+  }
+}
+@media(max-width:1200px),(max-height:700px) {
+  html #hud:has(#keys[data-connection]:not([hidden])) {
+    grid-template-rows:minmax(0,1fr) auto auto minmax(30px,max-content)
+  }
+  html #hud:has(#keys[data-connection]:not([hidden])) .hud-bottom:not(.right) {bottom:32px}
+  html #hud #keys[data-connection]:not([hidden]) {
+    position:static;grid-area:4 / 1 / 5 / -1;place-self:center;transform:none;
+    max-width:100%;line-height:1.1;padding:2px 8px
+  }
+}
+@media(max-height:535px),(max-width:480px) {
+  #modal .field-pause-state {margin-bottom:8px;gap:6px}
+  #match-status {padding-left:8px}
+  #modal .field-pause-links {padding-block:6px}
+  #modal #pause-arena-look {line-height:1.22}
+  #match-return:not([hidden]) {display:inline}
+  #match-return:not([hidden])::before {content:" · "}
+}
+@media(forced-colors:active) {
+  #modal .modalbox:has(.field-pause) #match-resume[aria-disabled=true] {color:GrayText;border-color:GrayText}
+  #seat-recovery button:focus-visible {outline-color:Highlight}
+}
+
+/* The overhead image is the last complete draw during a brief repair. */
+html[data-field-still] #game {filter:saturate(.48) brightness(.78)}
+html[data-field-still] #hud #keys {display:block;visibility:visible;color:#ffe4a4;background:#101a21f5;border:1px solid #ad8747}
+html[data-field-still] :is(#crosshair,#local-tower-action,#lane-contact) {visibility:hidden}
+
+/* The player may still cancel the remembered road. Suppress the old
+   running instruction until a new picture confirms travel can resume. */
+#hud:has(#lane-follow[data-held]) #squad-call {display:none}
+#hud #lane-follow[data-held]:not([hidden]) {color:#ffdda0;border-color:#c6984f;background:#251e16}

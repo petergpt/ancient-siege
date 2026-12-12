@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none">
+  <!-- A nine-slice corner socket. Only the straight edges stretch. -->
+  <defs>
+    <linearGradient id="g"><stop stop-color="#966233"/><stop offset=".44" stop-color="#ffe7a9"/><stop offset="1" stop-color="#9a753e"/></linearGradient>
+    <g id="c">
+      <path d="M0 0h32v1H1v31H0Z" fill="#d2aa6a"/>
+      <path d="M5 32V18L18 5h14" stroke="#e3bf78"/>
+      <path d="M2 2h16l-6 3H5v7l-3 6Zm5 6 3-2 3 1-6 6-1-3Z" fill="url(#g)"/>
+      <path d="m24 5 4-2 4 2-4 2ZM5 24l-2 4 2 4 2-4Z" fill="#ffde90"/>
+    </g>
+  </defs>
+  <use href="#c"/><use href="#c" transform="translate(96) scale(-1 1)"/>
+  <use href="#c" transform="translate(0 96) scale(1 -1)"/><use href="#c" transform="translate(96 96) scale(-1)"/>
+  <path d="M32 .5h32m0 95H32M.5 32v32m95 0V32" stroke="#d2aa6a" opacity=".65"/>
+  <path d="M32 5h32m0 86H32M5 32v32m86 0V32" stroke="#cbab70" opacity=".45"/>
+</svg>

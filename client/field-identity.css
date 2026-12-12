@@ -1,0 +1,305 @@
+/* Field surfaces. Keep the existing owners of team colors, warning colors,
+   live regions, focus mode, input and the spectator and return layouts. */
+#hud {
+  --field-ink:var(--as-ink,#0b1318);
+  --field-text:var(--as-text,#f6f2e5);
+  --field-muted:var(--as-muted,#b1c0c1);
+  --field-gold:var(--as-gold,#e9be73);
+  --field-line:var(--as-line,#bad0cc30);
+  --field-base:color-mix(in srgb,var(--field-ink) 93%,transparent);
+  --field-raised:color-mix(in srgb,var(--as-panel,#111e24) 96%,transparent);
+  --field-icons:url('/assets/field-symbols.svg');
+}
+#hud :is(#map-action,#armory-key) {display:none}
+#hud[data-perspective=self] {
+  --glass:var(--field-base);
+  --hud-glass:var(--field-base);
+  --instrument-bg:var(--field-base);
+  --rim:var(--field-line);
+  --sand:var(--field-gold);
+  --muted-field:var(--field-muted);
+  --credit-ink:var(--field-gold);
+}
+#hud[data-perspective=self] .matchbar {
+  background:var(--field-base);box-shadow:0 1px 0 var(--field-line);
+}
+#hud[data-perspective=self] .matchbar .time {background:var(--field-ink);color:var(--field-text)}
+#hud[data-perspective=self] .matchbar small {letter-spacing:.09em}
+#hud[data-perspective=self] .matchbar :is(.rad,.dire) small {color:inherit}
+#hud[data-perspective=self] .matchbar .time small {color:var(--field-gold)}
+#hud[data-perspective=self] .matchbar .team-headline > span {font-size:12px}
+#hud[data-perspective=self] .matchbar .seat-rack {gap:1px}
+#hud[data-perspective=self] .seat-rack i.mine {outline-color:var(--field-gold)}
+#hud[data-perspective=self] .hud-top .objective-line:not([data-feel]) {color:var(--field-text);border-color:var(--field-gold)}
+#hud[data-perspective=self] #opening-status[data-phase=go] #opening-clock {color:var(--field-text)}
+#hud[data-perspective=self] #opening-push:not(:empty) {width:fit-content;border-color:var(--field-gold)}
+#hud[data-perspective=self] .map-hud #mini {
+  border:1px solid var(--field-line);
+  box-shadow:0 0 0 2px var(--field-base),0 2px 8px #050c1040;
+}
+#hud[data-perspective=self] .map-label {background:var(--field-base);letter-spacing:.04em}
+#hud[data-perspective=self] .map-label kbd {border-color:#a9bfbc7a;color:var(--field-text)}
+#hud[data-perspective=self] #lane-follow:not([hidden]):not([data-active]) {background:var(--field-raised)}
+#hud[data-perspective=self] #keys:not([data-connection]) {
+  background:var(--field-base);color:var(--field-muted);text-transform:none;letter-spacing:.015em;
+}
+#hud[data-perspective=self] #keys:not([data-connection]) kbd {
+  color:var(--field-text);border-color:#a9bfbc7a;text-transform:uppercase;
+}
+#hud[data-perspective=self] .hud-bottom:not(.right) #health-block {background:var(--field-base)}
+#hud[data-perspective=self] .hud-bottom.right .statblock {background:none}
+#hud[data-perspective=self] .hud-bottom.right #wallet:not([data-owner-award]) {background:var(--field-base)}
+#hud[data-perspective=self] :is(#op-name,#gun-name) {color:var(--field-muted);letter-spacing:.045em}
+#hud[data-perspective=self] :is(#hp,#ammo[data-ammo-state=loaded]) {color:var(--field-text)}
+#hud[data-perspective=self] #health-block[data-health-state=low] #hp {color:var(--d)}
+#hud[data-perspective=self] #tool-state {background:var(--field-raised);letter-spacing:.02em}
+#hud[data-perspective=self] #tool-label {text-transform:none}
+#hud[data-perspective=self] #ability-key {color:var(--field-text)}
+#hud[data-perspective=self] #ability-state {margin-left:.25em}
+#hud[data-perspective=self] #tool-state:not([data-wait],[data-pending]) #ability-state {color:var(--as-teal,#72d8be)}
+#hud[data-perspective=self] .hud-bottom.right :is(#gun-name,.stat-main) {
+  background:var(--field-base);border-inline-color:transparent;
+}
+#hud[data-perspective=self] .hud-bottom.right #gun-name {border-top-color:transparent}
+#hud[data-perspective=self] #weapon-slots [data-weapon-slot] {background:var(--field-base);color:var(--field-muted)}
+#hud[data-perspective=self] #weapon-slots [aria-current=true] {
+  color:var(--field-gold);border-bottom-color:var(--field-gold);background:var(--field-raised);
+}
+
+/* The full side label is also announced on the team group. Only the ordinary
+   lane count fits in a symbol. Openings and base warnings keep their words. */
+@media(min-width:901px) and (max-width:1080px) and (min-height:601px) {
+  #hud[data-perspective=self]:not([data-large-hud],[data-focus-hud]) .matchbar .seat-rack[data-towers] {
+    display:flex;width:0;min-width:0;
+    & > * {display:none}
+  }
+}
+@media(min-width:1101px) and (min-height:630px) {
+  #hud[data-perspective=self][data-large-hud]:not([data-focus-hud]) .matchbar .seat-rack[data-towers] {
+    display:flex;width:0;min-width:0;
+    & > * {display:none}
+  }
+}
+@media(min-width:901px) and (min-height:601px) {
+  #hud[data-perspective=self]:not([data-large-hud]) .matchbar .seat-rack i {
+    width:clamp(26px,2.45vw,42px);aspect-ratio:.94;
+  }
+  #hud[data-perspective=self] .matchbar .seat-rack[data-local-post]::after {display:none}
+  #hud[data-perspective=self]:not([data-large-hud]) .matchbar:has(.seat-rack:is([data-towers],[data-local-post])):not(:has(.seat-rack:not([data-towers],[data-local-post]))) {
+    margin-bottom:0;
+  }
+  #hud[data-perspective=self] .matchbar .seat-rack[data-towers]::before,
+  #hud[data-perspective=self] .matchbar .seat-rack[data-towers]::after {
+    content:'';position:absolute;inset:auto;bottom:0;box-sizing:border-box;
+    width:36px;text-align:center;color:var(--field-text);
+  }
+  #hud[data-perspective=self] .matchbar #rad-lineup[data-towers]::before,
+  #hud[data-perspective=self] .matchbar #rad-lineup[data-towers]::after {right:100%}
+  #hud[data-perspective=self] .matchbar #dire-lineup[data-towers]::before,
+  #hud[data-perspective=self] .matchbar #dire-lineup[data-towers]::after {left:100%}
+  #hud[data-perspective=self] .matchbar .seat-rack[data-towers]::after {
+    content:attr(data-towers);height:100%;padding:0 0 4px;background:var(--field-base);
+    display:flex;align-items:end;justify-content:center;font:700 14px/1 var(--cond);letter-spacing:.01em;
+  }
+  #hud[data-perspective=self] .matchbar .seat-rack[data-towers]::before {
+    top:4px;bottom:auto;width:18px;height:18px;z-index:1;
+    margin-inline:9px;background:var(--field-gold);
+    mask:var(--field-icons) 100% center / 700% 100% no-repeat;
+  }
+}
+
+/* Each control gets one visible home. Keep the existing compact shortcut strip
+   when there is no room for named controls beside the map and credits. */
+@media(min-width:901px) and (min-height:601px) {
+  #hud[data-perspective=self]:not([data-large-hud],[data-focus-hud]):not(:has(#back-in-action > #return-trip:not([hidden]))) {
+    & .map-label #map-action:not(:empty) {
+      display:inline;margin-left:auto;font:600 var(--map-action-size,13px)/1 var(--cond);color:var(--field-muted);
+      text-transform:none;letter-spacing:.01em;white-space:nowrap;
+    }
+    & .map-label #map-action:not(:empty) + kbd {margin-left:0}
+    & .map-label:has(#location:not([hidden])):has(#wave-clock:not([hidden])) {
+      flex-wrap:wrap;
+      & #location {flex-basis:100%;max-width:none}
+    }
+    & #keys:not([data-connection]) [data-hud-key=map] {display:none}
+    & #keys:not([data-connection]) {font:600 14px/1.4 var(--cond);padding:4px 8px}
+    & .hud-bottom.right .statblock:has(#armory-key:not([hidden])):not(:has(#wallet[data-owner-award])) {
+      & #armory-key {
+        display:block;grid-area:5 / 1;align-self:center;justify-self:center;z-index:1;
+        color:var(--field-muted);font:600 13px/1.15 var(--cond);overflow-wrap:anywhere;text-align:center;
+      }
+      & #armory-bind {
+        border:1px solid #a9bfbc7a;color:var(--field-text);padding:0 4px;font:700 12px/1.1 var(--cond);
+      }
+      & #wallet {padding-top:22px}
+    }
+    &:has(#armory-key:not([hidden])):not(:has(#wallet[data-owner-award])) #keys:not([data-connection]) [data-hud-key=buy] {display:none}
+    & .hud-bottom.right #wallet {align-self:stretch;height:auto}
+  }
+}
+@media(min-width:901px) and (max-width:1100px) and (min-height:601px) {
+  #hud[data-perspective=self]:not([data-large-hud],[data-focus-hud]) .map-label:has(#map-action:not(:empty)) {
+    gap:3px;letter-spacing:0;--map-action-size:12px;
+  }
+}
+@media(min-width:1101px) and (min-height:630px) {
+  /* Touch controls use a horizontal status row below the movement pad.
+     A full-width weapon strip would push the magazine off the right edge. */
+  :where(html:not([data-touch-play])) #hud[data-perspective=self]:not([data-large-hud]):not(:has(#back-in-action > #return-trip:not([hidden]))) {
+    & .hud-bottom:not(.right) {flex-direction:column;align-items:stretch;gap:1px;inline-size:228px}
+    & .hud-bottom:not(.right) #health-block {min-width:0;padding:7px 10px 7px 78px}
+    & #field-face {width:66px}
+    & > #voice-state {left:calc(var(--edge) + 234px * var(--hs));bottom:var(--edge);background:var(--field-base)}
+    & #health-block .health {height:6px;margin-top:2px}
+    & #health-block #hero-rank:not([hidden]) {margin-top:4px}
+    & #health-block:not([data-rally]) #hp-owner {
+      position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;
+    }
+    & #tool-state {
+      align-self:stretch;max-width:none;padding:6px 10px;border-top:0;
+      font:600 15px/1.1 var(--cond);text-transform:none;
+    }
+    & #tool-label {display:flex;align-items:center;gap:6px}
+    & #ability-key {order:-1;margin:0;font-size:13px}
+    & #ability-state {margin-left:auto}
+    & #tool-label::before {
+      content:'';flex:none;width:21px;height:21px;background:var(--tool-ink,var(--field-text));
+      mask:var(--field-icons) var(--symbol,0%) center / 700% 100% no-repeat;
+    }
+    & [data-ability=warden] {--symbol:16.6667%}
+    & [data-ability=medic] {--symbol:33.3333%}
+    & [data-ability=quartermaster] {--symbol:50%}
+    & [data-ability=trickster] {--symbol:66.6667%}
+    & [data-ability=beacon] {--symbol:83.3333%}
+    & #weapon-slots:not([hidden]) {width:100%;gap:1px}
+    & #weapon-slots [data-weapon-slot] {flex:1 1 auto;justify-content:center;padding:4px 6px}
+    & #weapon-slots kbd {font-size:13px}
+    & .hud-bottom.right {gap:1px}
+    & .hud-bottom.right #gun-name {font-size:13px}
+  }
+}
+@media(min-width:551px) and (max-width:780px) and (max-height:410px) {
+  #hud[data-large-hud][data-perspective=self]:has(.owner-hurt-mark) #voice-state {
+    inset-block-end:calc(15px + 67px * var(--hs));padding-block:2px;
+  }
+  #hud[data-large-hud][data-perspective=self]:has(#engagement-receipt:not([hidden])) {
+    & > #opening-push:not(:empty) {
+      max-inline-size:calc((27vw - var(--edge) - 6px) / var(--hs));padding:1px 4px;line-height:1.08;
+    }
+    & .cue-stack {max-inline-size:calc(29vw - var(--edge-right) - 5px)}
+    & .cue-caption {padding:2px 4px;letter-spacing:0;line-height:1.12}
+  }
+}
+
+/* Keep the symbols legible in high contrast even when backgrounds are remapped. */
+@media(forced-colors:active) {
+  #hud[data-perspective=self] .matchbar .seat-rack[data-towers]::before {forced-color-adjust:none;background:CanvasText}
+  #hud[data-perspective=self] #tool-label::before {forced-color-adjust:none;--tool-ink:CanvasText}
+}
+
+/* Keep speech in the same coordinate system as the ability. A label
+   anchored outside the transformed HUD can follow unscaled bounds. */
+#hud[data-perspective=self] #tool-state:has(> #voice-state) {position:relative}
+#hud[data-perspective=self] #tool-state > #voice-state:not([hidden]) {
+  left:0;bottom:calc(100% + 2px);width:max-content;
+  background:var(--field-base);color:var(--field-muted);
+  transform:scale(calc(1 / var(--hs)));transform-origin:left bottom;
+}
+@media(min-width:1101px) and (min-height:630px) {
+  #hud[data-perspective=self]:not([data-large-hud]) #tool-state > #voice-state:not([hidden]) {
+    left:calc(100% + 6px);bottom:0;
+  }
+}
+#hud[data-perspective=self]:has(#back-in-action > #return-trip:not([hidden])) #tool-state > #voice-state:not([hidden]) {
+  display:block;position:static;width:auto;transform:none;white-space:normal;
+}
+/* In short landscape a brief gain borrows the owner's name row.
+   Keep its intrinsic width so the ability and numeric progress stay put. */
+@media(min-width:551px) and (max-height:520px) {
+  #hud[data-large-hud][data-perspective=self] #health-block:has(#rank-notes:not([hidden]) .rank-gain:not(:empty)) {
+    & #op-name {height:0;overflow:hidden;visibility:hidden;margin:0}
+    & #rank-notes span:not(:empty) {padding-bottom:0}
+  }
+}
+/* On short displays use the space beside the square map for the
+   current order. Keep the lane action and movement hint below both. */
+@media(min-width:551px) and (max-height:410px) {
+  html #hud[data-large-hud][data-perspective=self]:has(#hero-rank:not([hidden])) .map-hud:has(#squad-call:not([hidden])) {
+    display:grid;grid-template-columns:var(--map-size) minmax(0,1fr);column-gap:3px;
+    & > * {grid-column:1/-1}
+    & #mini {grid-area:1/1}
+    & #lane-follow:not([hidden]),& #arena-look-hint {padding-block:0}
+    & #squad-call {
+      grid-area:1/2;flex-direction:column;justify-content:center;align-items:start;
+      gap:2px;padding:1px 3px;margin:0;line-height:1.05;
+    }
+    & #squad-call>div {max-width:100%}
+    & #order-bearing {margin:0 0 0 2px}
+  }
+}
+
+/* In the overhead view the player and nearby teammates are directly behind
+   the interaction prompt. Teach the routine fountain shortcut by the balance.
+   Only retire the centre prompt when its replacement actually has a slot. */
+@media(min-width:551px) {
+  html[data-overhead-camera] #hud[data-perspective=self]:has(#hud-hint[data-fountain-shop]:not([hidden])):has(#armory-key:not([hidden])):not(:has(#wallet[data-owner-award])) {
+    & #hud-hint,& #keys:not([data-connection]) [data-hud-key=buy] {display:none}
+    & .hud-bottom.right #armory-key {
+      display:block;grid-area:5/1;align-self:end;text-align:center;
+      padding:3px;color:var(--field-text);background:var(--field-base);
+      font:600 13px/1.15 var(--cond);overflow-wrap:anywhere;
+    }
+    & #armory-bind {border:1px solid #a9bfbc7a;padding:0 3px;color:var(--field-gold)}
+    & .hud-bottom.right #wallet {grid-row:6;align-self:stretch;height:auto;padding-block:2px}
+  }
+}
+
+/* Let treatment directions grow along the outside edge. The health readout
+   stays beside them even as the number of lines or the cry cooldown changes. */
+#rank-notes .rank-choice {display:none}
+@media(min-width:551px) and (max-width:1020px) and (max-height:580px) {
+  html[data-overhead-camera] #hud[data-large-hud][data-perspective=self]:has(#battle-cry:not([hidden])):not(:has(#back-in-action > #return-trip:not([hidden]))) {
+    & .hud-bottom:not(.right) {flex-direction:row-reverse;gap:2px}
+    & .hud-bottom:not(.right) #health-block {width:clamp(96px,17vw,118px);min-width:0}
+    & #op-name {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    & #tool-state {line-height:1.1;letter-spacing:0}
+    & #signature-line:not([hidden]) {line-height:1.08;margin-top:2px}
+    & #battle-cry {margin-top:3px;padding-top:2px}
+    & #tool-state > #voice-state:not([hidden]) {left:0;right:auto;transform-origin:left bottom}
+    /* A talent prompt can share the generic health label's space.
+       Keep actual squad and crest bonuses beside health when present. */
+    & #health-block:not([data-rally]):has(.rank-choice:not(:empty)) {
+      display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:4px;
+      & #rank-notes {display:contents}
+      & .rank-gain:not(:empty) {grid-area:1/1/2/-1}
+      & .stat-main {grid-area:2/1;gap:2px}
+      & #hp-owner,& .rank-detail:not(:empty) {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+      & .rank-choice {display:block;grid-area:2/2;color:var(--field-gold)}
+      & .stat-main::before {font-size:14px}
+      & :is(#hp-meter,#hero-rank,#aid-hud) {grid-column:1/-1}
+    }
+    @media(max-width:630px) {
+      & #health-block:not([data-rally]) #hp-owner {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+      & #hero-rank:not([hidden]) {column-gap:2px;grid-template-columns:auto minmax(4px,1fr) auto}
+      & #wallet:not([data-owner-award])::before {display:none}
+      & .hud-bottom.right:has(#ammo-reload[hidden]) #gun-name {grid-area:4/1/5/-1;justify-content:center}
+      & .hud-bottom.right #wallet {white-space:normal}
+    }
+  }
+}
+
+/* Reuse the cross's footprint so the return grant adds no HUD row. */
+#hud #health-block .stat-main:has(#return-armor:not([hidden]))::before {display:none}
+#hud #health-block #return-armor:not([hidden]) {
+  display:grid;place-items:center;flex:none;box-sizing:border-box;
+  width:25px;height:28px;padding-bottom:3px;
+  font:750 16px/1 var(--cond);font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+  color:#0a2430;background:linear-gradient(135deg,#d4f7ff 0 48%,#8ed5e7 49%);
+  clip-path:polygon(50% 0,96% 15%,92% 62%,78% 81%,50% 100%,22% 81%,8% 62%,4% 15%);
+}
+@media(max-height:580px),(max-width:880px) {
+  #hud #health-block #return-armor:not([hidden]) {width:20px;height:22px;font-size:13px;padding-bottom:2px}
+}
+@media(forced-colors:active) {
+  #hud #health-block #return-armor:not([hidden]) {forced-color-adjust:none;background:CanvasText;color:Canvas}
+}

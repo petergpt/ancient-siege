@@ -1,0 +1,19 @@
+node_modules/
+var/
+runtime/
+deliverables/
+sites/dist/
+sites/.build-*/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+*.pem
+*.key
+__pycache__/
+# Data built locally by scripts/prepare-world.mjs
+/game/registration.js
+/game/fortifications.js
+/client/vegetation-data.js
+/client/ground-paint-data.js

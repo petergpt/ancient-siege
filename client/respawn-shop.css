@@ -1,0 +1,46 @@
+#respawn-shop {
+  position: fixed;
+  z-index: 6;
+  bottom: 19%;
+  left: max(16px, 5vw);
+  width: min(330px, 87vw);
+  box-sizing: border-box;
+  padding: 14px;
+  background: rgb(22 28 29 / 88%);
+  border: 1px solid #a6a994;
+  color: #f4f0d9;
+  pointer-events: auto;
+}
+#respawn-shop[hidden], #respawn-shop [hidden], #respawn-shop-status:empty {display:none}
+#hud:has(#respawn-shop:not([hidden])) #affordable-cue,
+#hud:has(+ #modal:not([hidden]) #fountain-shop) #affordable-cue {display:none}
+#respawn-shop h2 {margin:0 0 8px; font-size:1.05em}
+.respawn-shop-ledger, #respawn-shop-offers {display:flex; gap:8px; justify-content:space-between;align-items:center; flex-wrap:wrap}
+#respawn-shop-offers {margin-top:10px}
+#respawn-shop button {min-height:36px;display:inline-flex;gap:6px;align-items:center}
+#respawn-shop .fountain-gun {width:48px;height:24px}
+#respawn-shop-status {margin:8px 0 0}
+#respawn-shop-loss {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:6px;
+  color:var(--counter-ink);
+  font:600 calc(13px * var(--u,1))/1.18 var(--cond,sans-serif);
+}
+#respawn-shop-loss .fountain-gun {width:40px;height:auto;aspect-ratio:35/13;flex:none}
+#respawn-shop-loss strong, #respawn-shop-replacement-price {display:block}
+#respawn-shop-replacement-price {color:var(--counter-soft)}
+@media (max-height:560px) {
+  #respawn-shop:has(#respawn-shop-loss:not([hidden])) {width:min(360px,calc(100vw - 32px))}
+  #respawn-shop:has(#respawn-shop-loss:not([hidden])) h2 {font-size:calc(20px * var(--u,1))}
+}
+
+#hud #respawn-shop {
+  --counter-rule:#aabed440;--counter-gold:#f2ce85;--counter-soft:#becddd;
+  color:#fff7e7;background:linear-gradient(120deg,#102235ef,#0a1220e6);
+  border:1px solid var(--counter-rule);border-left:3px solid var(--counter-gold);box-shadow:0 10px 35px #0005;
+}
+#hud #respawn-shop [data-respawn-buy] {background:linear-gradient(110deg,#25444f,#16323d);border-color:#78d8ca;color:#fffaea}
+#hud #respawn-shop [data-respawn-more],#hud #respawn-shop [data-respawn-keep] {border-color:var(--counter-rule);background:#b3cbec0c;color:#eaf0f5}
+#hud #respawn-shop button:hover:not(:disabled) {border-color:var(--counter-gold);background-color:#34445b}

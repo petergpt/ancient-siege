@@ -1,0 +1,40 @@
+/* Shared with the operator and quick-selection screens. Tile coordinates
+   come from portrait() or the corresponding role and faction in the result. */
+:root {--rampart-portraits:url('/assets/rampart-portraits.webp')}
+
+#hud .seat-rack i,
+#hud #squad-faces i,
+#map-orders .reply-roster i,
+.match-board .board-face,
+#hero-talents .talent-intro i,
+#field-aid [data-aid-target] i,
+#hud #death-face,
+.result-portrait {
+  background-image:var(--rampart-portraits),
+    radial-gradient(ellipse at 50% 52%,var(--portrait-light,#536875),#12202a 85%);
+  background-size:500% 200%,100% 100%;
+  background-repeat:no-repeat;
+}
+
+#hud #rad-lineup {--portrait-light:#307a7b}
+#hud #dire-lineup {--portrait-light:#a34939}
+#hud .matchbar .seat-rack i {
+  box-shadow:inset 0 0 0 1px #e3f2e916,inset 0 -5px 6px -3px #010a14b0;
+}
+.match-board .board-team {--portrait-light:color-mix(in srgb,var(--side) 46%,#0d1e28)}
+.result-contribution {--portrait-light:color-mix(in srgb,var(--team) 46%,#0d1e28)}
+
+/* The health panel grows when a rank or rally message is visible. Centre a
+   square crop in its narrow window so helmets keep their natural proportions. */
+#hud #health-block #field-face {
+  overflow:hidden;container-type:size;
+  background:radial-gradient(ellipse at 50% 55%,#456377,#101f2a 82%);
+  box-shadow:none;
+}
+#hud #health-block #field-face::before {
+  content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:clamp(100cqw,100cqh,150cqw);aspect-ratio:1;
+  background-image:var(--rampart-portraits);background-position:inherit;
+  background-size:500% 200%;background-repeat:no-repeat;
+  box-shadow:inset 0 -10px 10px -7px #081019cc;
+}

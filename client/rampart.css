@@ -1,0 +1,386 @@
+/* Rampart shares the native form with the opening screen and the match client.
+   The terrace and the formation use the same 1440 × 810 coordinate system. */
+#starter-shop .r-actor,#starter-shop .r-name,#starter-shop .r-tool {display:none}
+html[data-deployment-team=radiant] {--r-sky:url('/assets/rampart/sky-radiant.webp');--r-accent:#72efdb}
+html[data-deployment-team=dire] {--r-sky:url('/assets/rampart/sky-dire.webp');--r-accent:#ffb28d}
+#starter-shop[data-rampart][data-draft-step=hero] {
+  --foot:clamp(34px,5.65dvh,78px);
+  --stage:calc(100dvh - var(--foot));
+  --unit:min(1vw,1.78dvh);
+  --action:clamp(13px,calc(1.5 * var(--unit)),32px);
+  --small:clamp(12px,calc(1.13 * var(--unit)),26px);
+  --gilt:#ffdfa0;
+  --side-pad:3.55vw;
+  --launch:28.5vw;
+  --launch-floor:3.6%;
+  --launch-h:min(7.1vw,13dvh);
+  --r-plate:linear-gradient(90deg,transparent,#0a1929c9 25%,#0a1929d9 55%,#0a1929c9 75%,transparent);
+  --r-gild:linear-gradient(90deg,transparent,#ffd880 23%,#fff0b7 50%,#ffd880 77%,transparent);
+
+  &::before {background:linear-gradient(#05132190,#06152330 40%,#06111e88),var(--r-sky) center/cover,#18323e}
+  & > [data-chooser-page=home]:not([hidden]) {
+    display:block;position:absolute;inset:0 0 var(--foot);height:var(--stage);isolation:isolate;
+    background:linear-gradient(#05152485,transparent 23%,#fbcd8314 43%,#0b172974 69%),var(--r-sky) center/cover,#172936
+  }
+  & > [data-chooser-page=home]::before,& > [data-chooser-page=home]::after {
+    content:"";position:absolute;inset:0;pointer-events:none
+  }
+  & > [data-chooser-page=home]::before {
+    z-index:-1;background:radial-gradient(ellipse at 50% 25%,transparent 25%,#09111d46 78%,#060e19b0),
+      url('/assets/rampart/terrace.svg') center/100% 100% no-repeat
+  }
+  & > [data-chooser-page=home]::after {
+    z-index:0;background:linear-gradient(to top,#050e18 0%,#071323bd 10%,transparent 26%),
+      radial-gradient(ellipse at 50% 29%,transparent 54%,#04112068 106%)
+  }
+  & .court-cast,& .court-roster,& .draft-roster-head,& .court-order,
+  & .court-order .starter-content:not([hidden]),& .court-order .starter-actions,
+  & .court-order .deployment-home-nav {display:contents}
+  &[data-join-existing=true] .court-order .starter-content:not([hidden]) {display:none}
+  & .draft-roster-head>strong {
+    position:absolute;top:3.8%;right:var(--side-pad);font:800 min(1.86vw,3.6dvh)/1 var(--hero);
+    letter-spacing:.065em;color:#fff3d6;text-transform:uppercase;text-shadow:0 2px 8px #04121e;z-index:2
+  }
+  & .draft-roster-head small {
+    position:absolute;left:var(--side-pad);top:3.1%;font:600 var(--action)/1.2 var(--cond);
+    color:#ffe4b0;text-shadow:0 2px 5px #000
+  }
+  & .draft-roster-head button[data-draft-back] {
+    position:absolute;left:7.8%;top:1.15%;width:3.6vw;height:7%;padding:0;z-index:4;
+    font-size:calc(1.8 * var(--unit));color:#ffedcc
+  }
+  & .draft-roster-head button[data-draft-back]:hover {color:#fff;filter:drop-shadow(0 0 5px #ffd685)}
+  & .court-roster .draft-sides button {
+    position:absolute;z-index:3;top:0;left:.55%;width:min(6.95vw,13dvh);aspect-ratio:145/216;
+    margin:0;padding:0;align-items:center;justify-content:flex-start;flex-direction:column;
+    gap:0;border:0;color:#ffe3a1;text-shadow:0 2px 2px #0009;text-transform:uppercase;
+    font:700 min(1.19vw,2.23dvh)/1.1 var(--cond);letter-spacing:.08em;
+    filter:drop-shadow(3px 6px 8px #00182191);background:var(--banner) center/contain no-repeat
+  }
+  & .draft-sides button[data-team="0"] {--banner:url('/assets/rampart/radiant-pennant.svg')}
+  & .draft-sides button[data-team="1"] {--banner:url('/assets/rampart/dire-pennant.svg')}
+  & .draft-sides button svg {width:40%;margin:21% auto 5%}
+  & .court-roster .draft-sides button[aria-pressed=false] {
+    left:11.65%;width:min(3.75vw,7.2dvh);color:#fbdec0
+  }
+  & .draft-sides button[aria-pressed=false] svg {width:56%;margin-top:26%}
+  & .draft-sides button[aria-pressed=false] span {display:none}
+  & .draft-sides button:is(:hover,:focus-visible) {filter:brightness(1.3) drop-shadow(2px 6px 8px #4c22169e)}
+  & .draft-sides button[aria-pressed=true]::after {
+    content:"";width:.39em;height:.39em;margin-top:.28em;background:currentColor;transform:rotate(45deg)
+  }
+
+  /* Per-hero targets cover the figure as well as its call sign. */
+  & .court-roster .draft-lineup {display:block;position:absolute;inset:0;margin:0;width:auto;z-index:1;pointer-events:none}
+  & .court-roster .draft-lineup button[data-slot] {
+    display:block;position:absolute;isolation:auto;container-type:normal;overflow:visible;pointer-events:auto;
+    left:var(--x);bottom:calc(100% - var(--feet));width:var(--hit,15.2%);height:calc(var(--size) + 8.2%);
+    transform:translateX(-50%);margin:0;padding:0;min-height:0;min-width:0;
+    border:0;box-shadow:none;background:none;outline:none;color:#fffae9;
+    font:700 clamp(12px,calc(1.69 * var(--unit)),40px)/1 var(--cond);letter-spacing:.11em
+  }
+  & [data-slot="-2"],& [data-slot="2"] {--feet:64.69%;--size:42.22%;--hit:14.6%}
+  & [data-slot="-1"],& [data-slot="1"] {--feet:69.88%;--size:50.86%;--hit:16.5%}
+  & [data-slot="-2"] {--x:14.93%}
+  & [data-slot="-1"] {--x:30.97%}
+  & [data-slot="0"] {--x:50%;--feet:78.02%;--size:62.22%;--hit:21%;z-index:1}
+  & [data-slot="1"] {--x:69.03%}
+  & [data-slot="2"] {--x:85.07%}
+  & .court-roster .draft-lineup button[data-slot]::after,
+  & .court-roster .draft-lineup button[data-slot]>span,
+  & .court-roster .draft-lineup button:not([data-art-failed]) i,
+  & .draft-lineup [data-art-failed] img {display:none}
+  & .court-roster .draft-lineup [data-art-failed] i {inset:22% 0 5%;z-index:auto}
+  & .draft-lineup .r-actor {
+    position:absolute;display:block;pointer-events:none;user-select:none;left:50%;bottom:-2.2%;
+    width:auto;max-width:none;height:91.1%;transform:translateX(-50%) scaleX(var(--facing))
+  }
+  & .draft-lineup [data-slot="0"] .r-actor {height:93%}
+  & .draft-lineup :is([data-slot="-1"],[data-slot="1"]) .r-actor {height:90.66%}
+  & .draft-lineup :is([data-slot="-2"],[data-slot="2"]) .r-actor {height:88.17%}
+  & .draft-lineup .r-name {
+    display:grid;place-items:center;position:absolute;top:0;left:0;width:100%;height:calc(var(--stage)*.05);
+    background:var(--r-plate);text-shadow:1px 1px 3px #081516;font:inherit;text-transform:uppercase;letter-spacing:inherit
+  }
+  & .draft-lineup .r-name::after {
+    content:"";position:absolute;top:99%;width:calc(1.23 * var(--unit));height:calc(.72 * var(--unit));
+    background:currentColor;clip-path:polygon(0 0,100% 0,50% 100%)
+  }
+  & .draft-lineup [data-slot="0"] .r-name {
+    left:11%;width:78%;color:#342610;background:var(--r-gild);text-shadow:none;
+    filter:drop-shadow(0 2px 4px #30211462);transform:translateY(-10%)
+  }
+  & .draft-lineup [data-slot="0"] .r-name::after {background:#ffeca1}
+  & .draft-lineup [data-slot="0"] .r-name::before {
+    content:"";position:absolute;bottom:113%;height:60%;aspect-ratio:1.2;
+    background:url('/assets/siege-mark.svg') center/contain no-repeat
+  }
+  & .draft-lineup button:not([aria-pressed=true]):is(:hover,:focus-visible) .r-name {
+    background:linear-gradient(90deg,transparent,#16495aee 22%,#16495af2 78%,transparent);color:#adffef
+  }
+  & .draft-lineup button:focus-visible .r-name {outline:2px solid #fff1bd;outline-offset:1px}
+  & .draft-lineup button:not([aria-pressed=true]):is(:hover,:focus-visible) .r-actor {filter:brightness(1.13)}
+
+  /* Name, ability, loadout and primary action meet the terrace. */
+  & .court-cast .hero-home-heading {
+    position:absolute;left:var(--side-pad);bottom:3.1%;z-index:2;margin:0;width:auto;max-width:33%;
+    transform:none;letter-spacing:normal;text-shadow:1px 2px 7px #040a10
+  }
+  & .court-cast .deployment-operator-choice {gap:.38dvh;margin:0;padding:0;align-items:start;width:auto}
+  & .court-cast #hero-home-identity {gap:.55dvh;width:auto;align-items:start;flex-flow:column-reverse}
+  & .court-cast .hero-home-name {font:800 min(4.85vw,8.5dvh)/1 var(--hero);color:#fff5df;letter-spacing:.036em}
+  & .court-cast .r-tool {
+    display:flex;align-items:center;gap:.66em;color:var(--r-accent);text-transform:uppercase;
+    font:600 var(--action)/1.12 var(--cond);letter-spacing:.095em
+  }
+  & .court-cast .r-tool b {display:flex;align-items:center;gap:.46em;font:inherit}
+  & .court-cast .r-tool b+b {border-left:1px solid #fff6;padding-left:.66em}
+  & .r-tool b+b::before {
+    content:"";width:1.16em;aspect-ratio:1;flex-shrink:0;background:currentColor;
+    mask:url('/assets/field-symbols.svg') var(--r-emblem) 50% / 700% 100% no-repeat
+  }
+  & .court-cast #hero-home-ability,&:not([data-hero-assigned=true]) .court-cast [data-starter-role] {display:none}
+  &[data-hero-assigned=true] .court-cast [data-starter-role] {font-size:min(3.2vw,7vh);white-space:nowrap}
+  &[data-hero-assigned=true] .court-cast .r-tool b:first-child {display:none}
+  &[data-hero-assigned=true] .court-cast .r-tool b+b {border:0;padding:0}
+  & .court-cast .deployment-change {
+    font:500 var(--small)/1.08 var(--cond);color:#efd39a;gap:.28em;padding:0;letter-spacing:.05em
+  }
+  & .court-cast .deployment-change svg:first-child {display:none}
+  & .court-cast .deployment-change svg:last-child {width:1em;height:1em}
+  & .court-cast .deployment-operator-choice:hover .hero-home-name {color:#ffdd98}
+  & .court-order .starter-kit-choice {
+    display:flex;position:absolute;bottom:2.85%;left:50%;transform:translateX(-50%);
+    margin:0;padding:0;z-index:2;flex-direction:column;align-items:center;justify-content:center;gap:.38dvh;
+    border:0;width:29%;background:none;text-align:center;color:#ffe4b1
+  }
+  & .court-order .starter-kit-choice .fountain-gun {
+    display:block;width:min(12.3vw,22.4dvh);height:min(4.08vw,7.3dvh);transform:none;
+    background:var(--rampart-gun) center/contain no-repeat;filter:drop-shadow(0 2px 3px #020509)
+  }
+  & .court-order .starter-kit-choice :is(.kit-label,.court-icon) {display:none}
+  & .court-order .starter-kit-choice .fountain-gun:before {display:none}
+  & .court-order .starter-kit-choice [data-starter-title] {
+    font:600 var(--action)/1.12 var(--cond);color:inherit;letter-spacing:.1em;text-transform:uppercase
+  }
+  & .court-order [data-starter-title]::after,& .court-order [data-current-mode]::after {
+    content:"";display:inline-block;width:.4em;height:.4em;border:solid var(--gold);border-width:1.5px 1.5px 0 0;
+    transform:translateY(-.13em) rotate(45deg);margin-left:.55em;margin-right:.16em
+  }
+  & .court-order .starter-kit-choice .draft-price {font:500 var(--small)/1.15 var(--cond);color:#bfcdd1}
+  & .court-order .starter-kit-choice .draft-price small {display:inline}
+  & .court-order .starter-kit-choice .draft-price small::before {content:" · "}
+  & .court-order .starter-kit-choice:hover {color:#fff6da;filter:brightness(1.18)}
+  & .court-order .starter-actions button[data-starter-buy],&[data-join-existing=true] .court-order button[data-join-existing] {
+    display:flex;position:absolute;z-index:2;right:var(--side-pad);bottom:var(--launch-floor);width:var(--launch);
+    height:var(--launch-h);min-height:0;padding:0 3.8vw;border:0;box-shadow:none;align-items:center;justify-content:center;
+    background:url('/assets/rampart/battle.svg') center/100% 100% no-repeat;filter:drop-shadow(0 5px 9px #04080dda);
+    font:800 min(1.51vw,2.78dvh)/1.04 var(--hero);color:#30200e;letter-spacing:.045em;
+    text-align:center;text-transform:uppercase;text-shadow:0 1px 1px #ffffc7aa
+  }
+  &[data-join-existing=true] .court-order button[data-join-existing] {font-size:min(1.28vw,2.3dvh);padding-inline:6vw}
+  & .court-order .starter-actions button[data-starter-buy] svg {display:none}
+  & .court-order button:is([data-starter-buy],[data-join-existing]):is(:hover,:focus-visible) {
+    filter:drop-shadow(0 0 14px #ffca6868) brightness(1.15)
+  }
+  & .court-order .deployment-home-nav>button[data-choose=mode] {
+    position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;gap:.5em;
+    right:var(--side-pad);bottom:calc(var(--launch-floor) + var(--launch-h) + .1dvh);
+    padding:.22em 0;width:var(--launch);height:auto;border:0;color:#fff1cf;text-shadow:1px 2px 6px #09101b;
+    font:600 var(--action)/1.07 var(--cond);text-transform:uppercase;letter-spacing:.09em
+  }
+  & .court-order [data-choose=mode] b {font:inherit}
+  & .court-order [data-choose=mode] .court-icon {display:block;width:1em;color:#ffdf99}
+  & .court-order [data-choose=mode]>span {display:none}
+}
+
+/* Only the live roster moves the utility actions to the foot of the scene.
+   The submenus continue to use the full game header. */
+#starter-shop[data-rampart][data-draft-step=hero]:has(>[data-chooser-page=home]:not([hidden])) {
+  background:#07121c;overflow:clip;
+  & .starter-head.rack-width {
+    display:flex;position:absolute;inset:auto 0 0;z-index:0;width:100%;height:var(--foot);padding:0;
+    border:0;border-top:1px solid #caa76742;background:linear-gradient(90deg,#0b1b25,#08121a 65%,#121923)
+  }
+  & .starter-head .starter-brand {display:none}
+  & .starter-head .draft-objective {
+    position:absolute;bottom:calc(100% + var(--launch-h) + 10.6dvh);right:var(--side-pad);
+    align-items:center;gap:1em;padding:1em 1.25em;max-width:35vw;pointer-events:none;
+    background:#09131df7;border-block:1px solid #d3ac6380;color:#d5dedf;opacity:0;text-align:left
+  }
+  &:has([data-choose=mode]:is(:hover,:focus-visible)) .starter-head {z-index:6;pointer-events:none}
+  &:has([data-choose=mode]:is(:hover,:focus-visible)) .draft-objective {opacity:1}
+  & .starter-head .starter-nav {
+    position:absolute;right:1.9vw;bottom:0;display:flex;gap:.15vw;height:100%;z-index:1;pointer-events:auto
+  }
+  & .starter-head .starter-nav button {
+    width:max(30px,3.1vw);height:100%;min-height:0;padding:0;justify-content:center;
+    color:#e8d7b8;font-size:clamp(13px,1.3vw,31px)
+  }
+  & .starter-head .starter-nav button:hover {color:#fff}
+  & .starter-head .starter-nav button span {display:none}
+  & .court-order :is([data-choose=view],[data-choose=friends],.opening-road,button[data-starter-free]) {
+    display:flex;align-items:center;justify-content:center;position:absolute;z-index:3;bottom:calc(-1 * var(--foot));
+    height:var(--foot);width:auto;margin:0;padding:0 .85vw;gap:.65em;border:0;letter-spacing:.02em;color:#d1dce0;
+    font:600 clamp(13px,1.2vw,29px)/1.1 var(--cond);text-decoration:none;white-space:nowrap
+  }
+  & .court-order .deployment-home-nav :is(button[data-choose=view],button[data-choose=friends])>span {display:none}
+  & .court-order .deployment-home-nav :is(button[data-choose=view],button[data-choose=friends]) b,
+  & .court-order .opening-road :is(.run-choice,summary,summary b) {font:inherit;letter-spacing:inherit}
+  & .court-order .deployment-home-nav :is(button[data-choose=view],button[data-choose=friends],summary) .court-icon {display:block;width:1.18em;height:1.18em}
+  & .court-order [data-choose=view] {left:2.7vw}
+  & .court-order [data-choose=friends] {left:16.25vw}
+  & .court-order .opening-road:not(:has(.draft-plan[hidden])) {left:32%;gap:1.4vw}
+  & .court-order .opening-road:has(.draft-plan[hidden]) {display:none}
+  & .court-order .opening-road :is(.run-choice,summary) {
+    display:flex;align-items:center;height:var(--foot);gap:.44em;padding:0;border:0
+  }
+  & .court-order .opening-road summary span {display:none}
+  & .court-order .opening-road summary b::after {
+    content:"";display:inline-block;width:.43em;height:.43em;border:solid var(--gold);border-width:1.5px 1.5px 0 0;
+    transform:rotate(-45deg);margin-left:.62em
+  }
+  & .court-order .opening-road summary:hover,& .court-order .deployment-home-nav>button:hover {background:none;color:#ffe099}
+  & .court-order .starter-actions button[data-starter-free] {
+    right:12vw;font-family:var(--cond);color:#ebd5ac;letter-spacing:.035em
+  }
+  & .court-order .starter-actions button[data-starter-free]:hover {color:#fff4dd}
+  & .court-order .lane-list {z-index:5;bottom:calc(100% + 6px);left:50%;right:auto;transform:translateX(-50%);white-space:normal}
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  #starter-shop[data-rampart][data-draft-step=hero]:not([data-quiet-motion]) {
+    & .draft-lineup [data-slot="0"] .r-actor {animation:r-arrive .32s cubic-bezier(.23,.84,.29,1)}
+    & .draft-lineup .r-name,& .draft-lineup .r-actor,& .draft-sides button,& .starter-actions [data-starter-buy] {transition:filter .2s,color .2s}
+    & .starter-actions [data-starter-buy]:active {transform:translateY(2px)}
+  }
+}
+@keyframes r-arrive {
+  from {opacity:.72;translate:0 2%;scale:.975}
+  to {opacity:1;translate:0;scale:1}
+}
+
+@media (max-width:940px),(max-height:540px) {
+  #starter-shop[data-rampart][data-draft-step=hero] {
+    --launch:30vw;--side-pad:2.6vw;--launch-floor:3%;--small:clamp(11px,1.62vw,15px);
+    & .court-cast .r-tool {letter-spacing:.04em;gap:.38em;font-size:clamp(11px,1.66vw,16px)}
+    & .court-cast .r-tool b+b {padding-left:.38em}
+    & .court-order .starter-kit-choice {gap:.25vh}
+    & .court-order .starter-kit-choice .draft-price {font-size:var(--small)}
+    & .court-order .starter-kit-choice [data-starter-title],& .court-order .deployment-home-nav>button[data-choose=mode] {
+      letter-spacing:.055em;font-size:clamp(12px,1.72vw,17px)
+    }
+    & .court-cast .deployment-operator-choice {gap:.25dvh}
+    & .court-order .starter-kit-choice .fountain-gun {height:min(4.2vw,6dvh)}
+    & .draft-roster-head>strong {font-size:clamp(12px,1.9vw,18px)}
+    & .court-roster .draft-sides button {font-size:1.31vw}
+  }
+}
+@media (max-width:790px) {
+  #starter-shop[data-rampart][data-draft-step=hero]:has(>[data-chooser-page=home]:not([hidden])) {
+    & .court-order [data-choose=view] {left:1%}
+    & .court-order [data-choose=friends] {left:19.75%}
+    & .court-order .opening-road:not(:has(.draft-plan[hidden])) {left:34.6%}
+    & .court-order .starter-actions button[data-starter-free] {right:14.65%}
+    & .court-order .lane-list {left:0;transform:translateX(-30%)}
+    & .court-order .opening-road .run-choice {font-size:12px}
+    & .court-order #run-at-horn {width:13px;height:13px}
+  }
+}
+@media (max-aspect-ratio: 3/2) and (min-aspect-ratio: 6/5) {
+  #starter-shop[data-rampart][data-draft-step=hero] {
+    & .draft-lineup .r-actor {scale:.89;transform-origin:0 100%}
+    & .draft-lineup .r-name {translate:0 2.8dvh}
+  }
+}
+@media (max-aspect-ratio: 6/5),(max-width:535px) {
+  #starter-shop[data-rampart][data-draft-step=hero] {
+    --foot:clamp(74px,9dvh,98px);--launch:54vw;--launch-h:min(13.5vw,9.6dvh);--launch-floor:2.3%;
+    --action:clamp(14px,2.6vw,23px);--small:clamp(12px,2.2vw,18px);
+    & > [data-chooser-page=home] {background-position:50% 0;background-size:auto 71%;background-repeat:no-repeat}
+    & > [data-chooser-page=home]::before {
+      bottom:32%;background-size:100% 100%,auto 100%;background-position:center
+    }
+    & > [data-chooser-page=home]::after {
+      background:var(--portrait-hero,none) center 11% / auto 49% no-repeat,
+      linear-gradient(to top,#060f19 0%,#0d1c29 35%,#08182000 48%)
+    }
+    & .court-roster .draft-lineup {
+      display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1vw;inset:56% 3.5% auto;
+      width:93%;height:14%
+    }
+    & .court-roster .draft-lineup button[data-slot] {
+      position:relative;height:100%;width:100%;inset:auto;overflow:hidden;transform:none;
+      background:linear-gradient(0deg,#07101b,#365364);border-bottom:2px solid #7d917f;letter-spacing:.04em
+    }
+    & .court-roster .draft-lineup button[aria-pressed=true] {border-color:#ffd77b;background:linear-gradient(#ab793a,#7d6654)}
+    & .court-roster .draft-lineup button[data-slot] .r-actor {position:absolute;height:230%;bottom:auto;top:2%;scale:1}
+    & .court-roster .draft-lineup button[data-slot] .r-name {
+      display:flex;align-items:end;justify-content:center;inset:auto 0 0;width:100%;height:50%;
+      font-size:clamp(11px,2.95vw,20px);padding-bottom:6%;color:#fff;background:linear-gradient(transparent,#09101ff2 69%);
+      text-shadow:0 2px 2px #06101f;transform:none;translate:none
+    }
+    & .court-roster .draft-lineup button[aria-pressed=true] .r-name {color:#ffe09c}
+    & .draft-lineup .r-name::after,& .draft-lineup [data-slot="0"] .r-name::before {display:none}
+    & .court-cast .hero-home-heading {left:0;right:0;top:71.5%;bottom:auto;margin:auto;max-width:100%;width:max-content}
+    & .court-cast .deployment-operator-choice,& .court-cast #hero-home-identity {align-items:center;gap:.38dvh}
+    & .court-cast .hero-home-name {font-size:min(7.3vw,5.1dvh)}
+    & .court-cast .r-tool {font-size:min(3.2vw,2.25dvh)}
+    & .court-roster .draft-sides button {width:min(16vw,12vh);left:9%;font-size:min(2.55vw,2dvh)}
+    & .court-roster .draft-sides button[aria-pressed=false] {left:25.5%;width:min(9vw,6.6vh)}
+    & .draft-roster-head button[data-draft-back] {left:1%;width:8%;font-size:4.1vw}
+    & .draft-roster-head>strong {font-size:min(3.45vw,2.25dvh)}
+    & .draft-roster-head small {font-size:var(--small);width:40%}
+    & .court-order .starter-kit-choice {left:22%;bottom:var(--launch-floor);width:41%;gap:.3dvh}
+    & .court-order .starter-kit-choice .fountain-gun {width:27vw;height:min(8vw,5.5dvh)}
+    & .court-order .starter-kit-choice [data-starter-title],& .court-order .deployment-home-nav>button[data-choose=mode] {font-size:min(3.25vw,2.14dvh)}
+    & .court-order .starter-kit-choice .draft-price {font-size:clamp(10px,2.68vw,16px);line-height:1.1}
+    & .court-order .starter-actions button[data-starter-buy] {font-size:min(2.93vw,2.35dvh);padding:0 8vw}
+    &[data-join-existing=true] .court-order button[data-join-existing] {font-size:min(2.46vw,1.95dvh);padding-inline:11vw}
+    &:has(>[data-chooser-page=home]:not([hidden])) {
+      & .court-order :is([data-choose=view],[data-choose=friends],.opening-road,button[data-starter-free]),
+      & .court-order .opening-road :is(.run-choice,summary),& .starter-head .starter-nav {height:calc(var(--foot)/2);font-size:var(--small)}
+      & .court-order .deployment-home-nav>button[data-choose=view] {left:3vw;bottom:calc(-.5 * var(--foot))}
+      & .court-order .deployment-home-nav>button[data-choose=friends] {left:3vw}
+      & .court-order .starter-actions button[data-starter-free] {right:23vw}
+      & .court-order .opening-road:not(:has(.draft-plan[hidden])) {bottom:calc(-.5 * var(--foot));left:auto;right:3vw;gap:5vw}
+      & .court-order .opening-road .lane-list {right:0;left:auto;transform:none}
+      & .starter-head .starter-nav button {width:max(30px,7vw)}
+      & .starter-head .draft-objective {max-width:80vw}
+    }
+  }
+}
+@media (forced-colors:active) {
+  #starter-shop[data-rampart][data-draft-step=hero] .draft-lineup button:is(:focus-visible,[aria-pressed=true]) {outline:2px solid Highlight}
+  #starter-shop[data-rampart][data-draft-step=hero] .court-order .starter-actions button[data-starter-buy] {background:ButtonFace;border:1px solid ButtonText;color:ButtonText}
+}
+
+/* A few sparks crossing the sun. They stop when the scene is covered or
+   the player disables motion, and never animate the figures themselves. */
+@media (prefers-reduced-motion:no-preference) and (min-width:800px) {
+  #starter-shop[data-rampart][data-draft-step=hero]:not([data-quiet-motion]) .draft-lineup::before,
+  #starter-shop[data-rampart][data-draft-step=hero]:not([data-quiet-motion]) .draft-lineup::after {
+    content:"";pointer-events:none;position:absolute;left:8%;top:58%;width:2px;height:2px;
+    background:#ffedaa;border-radius:50%;box-shadow:5vw -11vh #fed592,24vw -3vh #f9d892,31vw 13vh #e3ae69,
+      37vw -26vh #fff6af,45vw -35vh #ffdc94,51vw 9vh #ffd256,57vw -12vh #ffc966,73vw 4vh #ffec9b,84vw -22vh #e9ad63;
+    animation:r-sparks 11s linear infinite
+  }
+  #starter-shop[data-rampart][data-draft-step=hero] .draft-lineup::after {
+    left:4%;top:60%;animation-delay:-6s;animation-duration:8s
+  }
+}
+@keyframes r-sparks {
+  0% {opacity:0;transform:translate(0,3vh)}
+  26% {opacity:.83}
+  75% {opacity:.5}
+  100% {opacity:0;transform:translate(3.3vw,-13vh)}
+}
+
+@media(max-width:740px) and (min-aspect-ratio:6/5) and (min-width:536px){
+  #starter-shop[data-rampart][data-draft-step=hero]:has(>[data-chooser-page=home]:not([hidden])) {
+    & .court-order .deployment-home-nav :is(button[data-choose=view],button[data-choose=friends]) .court-icon {display:none}
+    & .court-order .deployment-home-nav button[data-choose=friends] {left:18%}
+    & .court-order .deployment-home-nav .opening-road:not(:has(.draft-plan[hidden])) {left:35.8%}
+    & .court-order :is([data-choose=view],[data-choose=friends],.opening-road,button[data-starter-free]) {font-size:clamp(11px,2vw,13px)}
+  }
+}

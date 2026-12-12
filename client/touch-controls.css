@@ -1,0 +1,348 @@
+/* The field can use both thumbs. Menu gestures stay native. */
+html[data-touch-play] {
+  --pad-edge:clamp(10px,1.5vw,20px);
+  --pad-left:max(var(--pad-edge),env(safe-area-inset-left));
+  --pad-right:max(var(--pad-edge),env(safe-area-inset-right));
+  --pad-mini:clamp(75px,24vh,156px);
+}
+@media (any-pointer:coarse) {
+  html[data-overhead-camera] #game {touch-action:none}
+}
+html[data-touch-play] #game,
+html[data-touch-play] #hud :is([data-weapon-slot],.cry-choice),
+#touch-controls button {
+  -webkit-touch-callout:none;touch-action:none;user-select:none;-webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+#touch-controls {
+  position:fixed;inset:0;pointer-events:none;z-index:3;
+  --side:clamp(46px,9vh,58px);
+  --fire:clamp(74px,15vh,96px);
+  --pad-base:max(env(safe-area-inset-bottom),clamp(76px,19vh,135px));
+  --inset:calc(var(--pad-right,12px) + clamp(5px,1.6vw,28px));
+  --ring:1px solid #dbdfd295;
+}
+#touch-controls[hidden],#touch-controls[data-overhead] [data-touch=fire],
+#touch-controls:not([data-overhead]) :is([data-touch=walk],.touch-guide),
+#touch-controls[data-fallen] .touch-combat,#touch-controls[data-duel] :is(.touch-travel,[data-touch=map],[data-touch=interact]) {display:none}
+#touch-controls button {
+  pointer-events:auto;position:absolute;display:grid;place-content:center;justify-items:center;
+  padding:0;min-width:0;min-height:0;box-sizing:border-box;aspect-ratio:1;width:var(--side);height:auto;
+  border:var(--ring);border-radius:50%;background:#061725a8;color:#f8f5e7;
+  font:700 12px/1.03 var(--cond);letter-spacing:.01em;text-shadow:0 1px 3px #000;
+  box-shadow:0 1px 5px #020e1673,inset 0 0 0 3px #09203545;
+}
+#touch-controls button[hidden] {display:none}
+#touch-controls button > * {pointer-events:none}
+#touch-controls svg {width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#touch-controls [data-touch=pause] {
+  right:var(--pad-right,12px);top:var(--pad-edge,12px);width:44px;
+  background:#071725db;border:1px solid #d9bb80a6;border-radius:4px;color:#ffe0a7;
+}
+#touch-controls [data-touch=pause] svg {width:21px;stroke-width:4;stroke-linecap:butt}
+#touch-controls [data-touch=map] {
+  left:var(--pad-left);top:var(--pad-edge);width:var(--pad-mini);
+  background:none;border:0;border-radius:0;box-shadow:none;place-content:end;
+}
+#touch-controls [data-touch=map] svg {width:22px;height:22px;padding:4px;color:#ffdd98;background:#071520c9}
+/* The victim view hides the minimap. Keep a visible button in its place. */
+html:has(#hud[data-perspective=victim]) #touch-controls[data-fallen] [data-touch=map] {
+  width:46px;place-content:center;background:#071725d9;border:var(--ring);border-radius:4px
+}
+html:has(#hud[data-perspective=victim]) #touch-controls[data-fallen] .touch-travel {
+  top:var(--pad-edge);left:calc(var(--pad-left) + 51px)
+}
+#touch-controls .touch-travel {
+  position:absolute;left:calc(var(--pad-left) + var(--pad-mini) + 8px);top:var(--pad-edge);
+  display:flex;gap:4px;
+}
+#touch-controls .touch-travel button {
+  position:relative;gap:3px;width:clamp(50px,10vh,62px);
+  color:#f6dfb0;background:#071725d9;border-color:#e0c18e80;border-radius:4px;
+}
+/* Leave a clear channel between the map and the centered score. On
+   tablets the third action (Recall) can appear after leaving the base. */
+@media (min-width:551px) and (max-width:760px) {
+  html[data-touch-play] {--pad-mini:clamp(68px,min(24vh,50vw - var(--pad-left) - 202px),156px)}
+  /* Two 44px buttons, a 3px gap and a little clearance for the order
+     strip when the map is shorter than the two rows of actions. */
+  html[data-touch-play]:has(#touch-controls [data-touch=recall]:not([hidden])) #hud .map-hud #mini {
+    margin-bottom:calc(max(0px,94px - var(--pad-mini)) / var(--hs));
+  }
+}
+@media (min-width:761px) and (max-width:1080px) and (min-height:521px) {
+  #touch-controls .touch-travel {display:grid;grid-template-columns:auto auto}
+  #touch-controls .touch-travel button {width:50px}
+}
+@media (min-width:1081px) and (min-height:601px) {
+  #touch-controls .touch-travel {flex-direction:column}
+  #touch-controls .touch-travel button {width:calc((var(--pad-mini) - 8px) / 3)}
+}
+#touch-controls button[data-caption]::after {content:attr(data-caption)}
+#touch-controls .touch-items {
+  position:absolute;display:flex;gap:5px;
+  bottom:calc(var(--pad-base) + 7px);left:calc(var(--pad-left) + clamp(100px,21vh,145px) + 44px);
+}
+#touch-controls .touch-items button {
+  position:relative;width:auto;min-width:48px;min-height:44px;padding:0 7px;aspect-ratio:auto;border-radius:4px;
+  background:#081926d9;border-color:#aac7babb;color:#b3f2da;
+}
+#touch-controls .touch-travel svg {width:20px;height:20px}
+#touch-controls [data-touch=move] {
+  left:calc(var(--pad-left) + clamp(10px,2.1vw,38px));bottom:calc(var(--pad-base) + 19px);
+  width:clamp(100px,21vh,145px);background:#07162352;box-shadow:0 0 0 2px #0b19273b,inset 0 0 20px #0818266b;
+}
+#touch-controls [data-touch=move] i {
+  width:clamp(40px,8.4vh,58px);aspect-ratio:1;border-radius:50%;border:1px solid #f2e3bbc4;
+  background:#e6d9b95e;box-shadow:0 1px 5px #06152281;
+  transform:translate(var(--stick-x,0),var(--stick-y,0));
+}
+#touch-controls [data-touch=move][data-held] i {background:#efdb9f9e;border-color:#fff1ba}
+#touch-controls [data-touch=fire] {
+  bottom:calc(var(--pad-base) + 12px);right:var(--inset);
+  width:var(--fire);color:#ffdfa5;border:2px solid #f4cd88d9;
+  background:#36261294;box-shadow:inset 0 0 0 4px #38220e69,0 1px 7px #02101eb8;
+}
+#touch-controls [data-touch=fire] svg {width:calc(var(--fire)*.46);height:calc(var(--fire)*.46);stroke-width:1.55}
+#touch-controls [data-touch=walk] {
+  bottom:calc(var(--pad-base) + 16px);right:calc(var(--inset) + 5px);
+  width:calc(var(--fire) - 10px);gap:2px;font-size:14px;
+  background:#112729d6;color:#ffe0a0;border-color:#efce8c;
+}
+#touch-controls .touch-guide {
+  position:absolute;bottom:calc(var(--pad-base) + 12px);left:50%;transform:translateX(-50%);
+  padding:5px 9px;white-space:nowrap;pointer-events:none;
+  color:#fff5d9;background:#081a23db;border-bottom:1px solid #dabb78a8;
+  font:600 clamp(12px,1.7vw,15px)/1.15 var(--cond);
+}
+#touch-controls .touch-guide[data-armed] {background:#133b35;color:#c3ffef;border-color:#8ae6c9}
+#touch-controls .touch-guide[data-tried]:not([data-armed]) {display:none}
+html[data-touch-play] #hud #arena-look-hint {display:none}
+#hud #touch-overview {display:none}
+html[data-touch-play] #hud .matchbar {position:relative}
+html[data-touch-play] #hud #touch-overview {
+  position:absolute;inset:0;display:block;margin:0;border:0;padding:0;min-height:0;
+  touch-action:manipulation;pointer-events:auto;background:none;box-shadow:none
+}
+html[data-touch-play] #hud #touch-overview:active {background:#ffdc9026}
+@media (max-width:800px) {
+  /* Let longer game names such as Carrera de torres wrap above the
+     clock instead of extending the score target into the touch pads. */
+  html[data-touch-play] #hud .matchbar :is(.rad,.dire,.time) {padding-inline:4px}
+  html[data-touch-play] #hud .matchbar #phase {
+    max-inline-size:68px;letter-spacing:.04em;white-space:normal;text-wrap:balance
+  }
+}
+html[data-touch-play][data-overhead-active] #arena-cursor {
+  width:39px;height:39px;border-color:#ffdb8e;background:none;
+}
+html[data-touch-play][data-overhead-camera] #hud[data-perspective=self] .map-hud {
+  left:var(--pad-left);top:var(--pad-edge)
+}
+html[data-touch-play][data-overhead-camera] #hud[data-perspective=self] .map-hud #mini {
+  width:calc(var(--pad-mini) / var(--hs));height:calc(var(--pad-mini) / var(--hs))
+}
+#touch-controls [data-touch=reload] {bottom:var(--pad-base);right:calc(var(--inset) + var(--fire) + 9px)}
+#touch-controls [data-touch=tool] {
+  bottom:calc(var(--pad-base) + var(--side) + 8px);right:calc(var(--inset) + var(--fire) + 10px);
+  color:#b5ffdf;background:#0c372fcc;border-color:#7ae4c4bc;font-size:24px;
+}
+#touch-controls [data-touch=scope] {bottom:calc(var(--pad-base) + var(--fire) + 24px);right:calc(var(--inset) + 14px)}
+#touch-controls [data-touch=interact] {
+  bottom:calc(var(--pad-base) + 2 * var(--side) + 17px);right:calc(var(--inset) + var(--fire) + 3px);
+  color:#ffe2a4;font-size:14px;text-transform:uppercase;
+}
+#touch-controls button:is([data-held],[aria-pressed=true]):not([data-touch=move]) {
+  color:#122131;background:#ffe0a3;border-color:#ffedc2;text-shadow:none;
+}
+#touch-controls .touch-travel [data-touch=followLane][aria-pressed=true] {background:#143e36eb;color:#afffe1;border-color:#7ddec1}
+html[data-touch-play] #hud :is(#keys:not([data-connection]),#lane-follow,#map-key,#armory-key,#weapon-slots kbd,.cry-choice kbd) {display:none}
+html[data-touch-play] #hud #death :is(#death-equipment-key,#recovery-action kbd) {display:none}
+html[data-touch-play] #hud #return-trip kbd {display:none}
+html[data-touch-play] #hud #back-in-action #death :is(#death-controls,#death-recovery) button:not([hidden]) {
+  min-height:40px;padding-inline:11px;touch-action:manipulation
+}
+html[data-touch-play] #hud .map-hud {top:var(--pad-edge);left:var(--pad-left)}
+html[data-touch-play] #hud .map-hud #mini {width:calc(var(--pad-mini) / var(--hs));height:calc(var(--pad-mini) / var(--hs))}
+html[data-touch-play] #hud .killfeed {right:calc(var(--pad-right) + 52px)}
+/* Keep the thumb pads and the existing status strips on separate rows. */
+html[data-touch-play] #hud .hud-bottom:not(.right) {
+  position:fixed;bottom:max(8px,env(safe-area-inset-bottom))!important;left:var(--pad-left);
+}
+html[data-touch-play] #hud .hud-bottom.right {
+  position:fixed;right:var(--pad-right);bottom:max(8px,env(safe-area-inset-bottom));
+  display:flex;flex-direction:row;align-items:flex-end;justify-content:flex-end;gap:5px;width:max-content;max-width:47vw;
+}
+html[data-touch-play] #hud .hud-bottom.right .statblock {
+  flex:none;inline-size:clamp(165px,22vw,218px);min-inline-size:0;max-inline-size:none;
+}
+html[data-touch-play] #hud .hud-bottom.right #weapon-slots {flex:none}
+html[data-touch-play] #hud .hud-bottom.right #armory-key {display:none!important}
+html[data-touch-play] #hud[data-duel] .hud-bottom.right .statblock {inline-size:104px;grid-template-columns:0 1fr}
+html[data-touch-play] #hud #utility-state {
+  position:absolute;right:0;bottom:calc(100% + 4px);padding:4px 6px;max-width:100%;
+}
+html[data-touch-play]:has(#touch-controls[data-items-only]) #hud #utility-state {display:none}
+html[data-touch-play] #hud #weapon-slots [data-weapon-slot] {pointer-events:auto;justify-content:center;min-width:42px;min-height:42px;padding:4px}
+html[data-touch-play] #hud #weapon-slots [data-slot-picture] {width:30px;height:17px}
+html[data-touch-play] #hud #battle-cry .cry-choice {
+  display:flex;align-items:center;justify-content:center;pointer-events:auto;min-height:34px;padding-inline:5px;
+  border:1px solid #dae8ff3b;background:#132937;
+}
+html[data-touch-play] #hud :is([data-weapon-slot],.cry-choice)[data-held] {background:#73562e}
+html[data-touch-play] #hud #battle-cry .cry-strip {display:flex;align-items:center;gap:3px}
+html[data-touch-play] #hud #tool-state:has(#battle-cry:not([hidden])) {width:175px;max-width:215px;flex-shrink:0}
+html[data-touch-play] #hud #battle-cry :is(.cry-count,.cry-choice) {flex:none;white-space:nowrap}
+html[data-touch-play] #hud .cue-stack {position:fixed;bottom:9px;right:50%;transform:translateX(50%);align-items:center;grid-column:1/-1;grid-row:1/-1;max-width:23vw}
+@media (max-height:520px) {
+  html[data-touch-play] #hud #op-name {display:none}
+  html[data-touch-play] #hud #tool-state {padding:4px}
+  html[data-touch-play] #hud :is(.map-label,#squad-call) {max-width:calc((var(--pad-mini) + 109px) / var(--hs))}
+  html[data-touch-play] #hud #squad-names {display:none}
+  html[data-touch-play] #hud .hud-bottom.right {zoom:1}
+  html[data-touch-play] #hud .hud-bottom.right #weapon-slots:not([hidden]) {width:auto;flex-wrap:nowrap}
+  html[data-touch-play] #hud .hud-bottom.right #wallet {height:37px}
+}
+@media (max-width:760px) {
+  html[data-touch-play] #hud #tool-state:has(#battle-cry:not([hidden])) {width:141px}
+  #touch-controls .touch-travel {gap:3px;display:grid;grid-template-columns:auto auto}
+  #touch-controls .touch-travel button {width:44px}
+  #touch-controls [data-touch=recall] {grid-area:2/1}
+
+  html[data-touch-play] #hud #weapon-slots [data-weapon-slot] {min-width:35px;min-height:38px;padding:2px}
+  html[data-touch-play] #hud #weapon-slots [data-slot-picture] {width:24px}
+  html[data-touch-play] #hud .cue-stack {right:calc(var(--pad-right) + 6px);transform:none;bottom:auto;top:58px;max-width:28vw}
+  html[data-touch-play] #hud #battle-cry .cry-count {display:none}
+}
+@media (max-height:360px) {
+  #touch-controls {--pad-base:66px;--side:43px;--fire:68px}
+  #touch-controls [data-touch=move] {width:92px}
+  html[data-touch-play] #hud #squad-call {display:none}
+}
+@media (max-width:600px) {
+  html[data-touch-play] #hud #health-block #hp-owner {display:none}
+  html[data-touch-play] #hud #health-block .stat-main {gap:2px}
+}
+
+/* On narrow touch screens keep Practice on the opening screen, with the
+   same three paths as landscape. Preserve each mode's timing and rules. */
+@media (pointer:coarse) and (max-width:609px) {
+  #starter-shop[data-draft-step=side] .draft-formats:has(.practice-shortcut:not([hidden])) {
+    width:min(94vw,435px);grid-template-columns:1.14fr 1fr .92fr;
+  }
+  #starter-shop[data-draft-step=side] .draft-formats button:not([hidden]) {
+    display:grid;grid-template-columns:1fr;justify-items:center;align-content:center;
+    padding:7px 3px;text-align:center;gap:2px;font-size:clamp(13px,3.9vw,16px);min-height:48px;
+  }
+  #starter-shop[data-draft-step=side] .draft-formats .court-icon {display:none}
+  #starter-shop[data-draft-step=side] .draft-formats .practice-shortcut {border-left-color:#d0a9674f}
+  #starter-shop #deployment-practice .bot-level button {min-height:42px}
+}
+/* A touch player cannot hover the XP label to discover the talent picker. */
+@media (pointer:coarse) {
+  #modal .modal-head #return-close-key {display:none}
+  #modal #open-talents[data-preview] b {display:none}
+  #modal #open-talents[data-preview]::after {content:'Talents';color:var(--as-teal)}
+  #modal #open-talents[data-preview][lang=es]::after {content:'Talentos'}
+  #modal #open-talents,#modal #open-aid {min-height:35px}
+}
+@media (pointer:coarse) and (max-width:430px) {
+  #modal #open-talents[data-preview] span {display:none}
+  #modal #open-talents[data-preview]::after {content:'Talents ›'}
+  #modal #open-talents[data-preview][lang=es]::after {content:'Talentos ›'}
+}
+
+/* Portrait keeps the center clear by placing travel below the map and
+   giving each thumb its own stack of status and equipment controls. */
+@media (max-width:550px) and (orientation:portrait) {
+  html[data-touch-play] {--pad-mini:clamp(68px,22vw,105px);--pad-edge:8px}
+  #touch-controls {
+    --side:clamp(43px,12vw,52px);--fire:clamp(68px,19vw,86px);
+    --pad-base:max(140px,18dvh);--inset:calc(var(--pad-right,8px) + 5px);
+  }
+  /* Reserve space for the wave clock, a wrapped lane order and the
+     sprint timer above Shop, including at narrow phone widths. */
+  #touch-controls .touch-travel {
+    top:calc(var(--pad-mini) + 98px);left:var(--pad-left);
+    display:grid;grid-template-columns:auto auto;gap:2px;
+  }
+  #touch-controls .touch-travel button {width:clamp(40px,11vw,46px)}
+  #touch-controls .touch-guide {
+    left:calc(var(--pad-left) + 51px);top:calc(var(--pad-mini) + 151px);bottom:auto;
+    transform:none;max-width:35vw;white-space:normal;text-wrap:balance;text-align:center;font-size:14px;
+  }
+  /* Keep the boss schedule on the tactical map and in the accessibility
+     tree. The narrow field has room for the wave clock and squad order. */
+  html[data-touch-play][data-overhead-camera] #hud #mini-roshan {
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+  }
+  #touch-controls [data-touch=move] {width:clamp(96px,28vw,126px);left:calc(var(--pad-left) + 7px)}
+  #touch-controls [data-touch=move] i {width:clamp(38px,11vw,50px)}
+  #touch-controls .touch-items {
+    left:var(--pad-left);bottom:calc(var(--pad-base) + clamp(96px,28vw,126px) + 24px);
+    display:grid;grid-template-columns:repeat(2,auto);
+  }
+  html[data-touch-play] #hud .map-hud {width:calc(142px / var(--hs))}
+  html[data-touch-play] #hud .map-hud .map-label {
+    width:100%;max-width:calc(var(--pad-mini) / var(--hs));padding:4px 3px;justify-content:center
+  }
+  /* The desktop Orders shortcut is hidden here. Collapse its empty strip
+     when the squad call replaces the location and neither clock is shown. */
+  html[data-touch-play] #hud .map-label:has(#location[hidden]):has(#bell-clock[hidden]):has(#wave-clock[hidden]),
+  html[data-touch-play] #hud[data-focus-hud] .map-label:has(#location[hidden]):has(#bell-clock[hidden]) {display:none}
+  html[data-touch-play] #hud .map-hud :is(#squad-names,#map-action),
+  html[data-touch-play] #hud:not([data-focus-hud]) #location:has(~ #wave-clock:not([hidden])) {display:none}
+  html[data-touch-play] #hud .map-hud #squad-call:not([hidden]) {
+    max-width:calc(var(--pad-mini) / var(--hs));text-wrap:balance;gap:3px;padding:4px 3px
+  }
+  html[data-touch-play] #hud .map-hud #squad-call #squad-plan::before {content:none}
+  html[data-touch-play] #hud #order-bearing {width:12px}
+  html[data-touch-play] #hud[data-perspective] .hud-top {left:50%;max-width:50vw;width:max-content}
+  html[data-touch-play] #hud .hud-top #return-route-note[data-danger]:not([hidden]) {
+    font-size:14px;padding:4px 6px
+  }
+  html[data-touch-play] #hud[data-duel] .matchbar :is(.rad,.time,.dire) {min-width:clamp(60px,17vw,76px)}
+  html[data-touch-play] #hud .killfeed {
+    right:var(--pad-right);top:calc(var(--pad-edge) + 54px);max-width:calc(var(--pad-mini) / var(--hs))
+  }
+  html[data-touch-play] #hud #feed .feedline {padding-inline:5px}
+  html[data-touch-play] #hud #feed .feedline:not(:last-child) {display:none}
+  html[data-touch-play] #hud #opening-push:not(:empty) {max-width:34vw}
+  html[data-touch-play] #hud .cue-stack {top:clamp(209px,28dvh,246px);max-width:45vw;right:var(--pad-right)}
+  html[data-touch-play] #hud .hud-bottom:not(.right) {
+    flex-direction:column-reverse;align-items:flex-start;max-inline-size:45vw;gap:4px;transform:none;
+  }
+  html[data-touch-play] #hud #op-name {display:none}
+  html[data-touch-play] #hud #health-block {inline-size:min(140px,43vw);min-width:0}
+  /* The portrait wallet starts immediately to the right of health. Put
+     transient damage in the empty corner of its own card. */
+  html[data-touch-play] #hud[data-perspective=self] #health-block[data-health-owner=self][data-owner-hurt=true] .owner-hurt-mark:not([hidden]) {
+    inset-inline-start:auto;inset-inline-end:5px;inset-block-start:8px;
+    min-inline-size:0;padding:3px 4px;gap:3px;font-size:14px
+  }
+  html[data-touch-play] #hud #tool-state:not([hidden]) {
+    display:block;width:min(140px,43vw);max-width:100%;align-self:flex-start;padding:4px;
+  }
+  html[data-touch-play] #hud #battle-cry {margin-top:3px;padding-top:2px}
+  html[data-touch-play] #hud #battle-cry .cry-choice {flex:1;min-height:35px;padding:1px}
+  html[data-touch-play] #hud .hud-bottom.right {
+    flex-direction:column;align-items:flex-end;max-width:49vw;gap:4px;zoom:1;
+  }
+  html[data-touch-play] #hud .hud-bottom.right #weapon-slots:not([hidden]) {
+    display:flex;width:auto;flex-wrap:nowrap;gap:3px;
+  }
+  html[data-touch-play] #hud .hud-bottom.right #weapon-slots [data-weapon-slot] {
+    display:inline-flex;min-width:43px;min-height:41px;align-items:center;
+  }
+  html[data-touch-play] #hud .hud-bottom.right .statblock {inline-size:min(48vw,184px)}
+  html[data-touch-play] #hud[data-duel] .hud-bottom.right .statblock {inline-size:133px}
+  html[data-touch-play] #hud .hud-bottom.right #gun-name {letter-spacing:0}
+}
+@media (max-width:354px) and (orientation:portrait) {
+  html[data-touch-play] #hud .matchbar {scale:.92;transform-origin:center top}
+}
+@media (max-width:375px) and (orientation:portrait) {
+  #touch-controls .touch-travel {grid-template-columns:auto}
+  #touch-controls .touch-travel button {width:42px;white-space:nowrap;font-size:11px;gap:1px}
+  #touch-controls [data-touch=recall] {grid-area:auto}
+}

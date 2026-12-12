@@ -1,0 +1,812 @@
+import {nextShotAccuracy} from './accuracy.js';
+import {measureSmoke, smokeOccludes} from './smoke.js';
+export {smokeOccludes} from './smoke.js';
+import {NEUTRAL_PROFILES} from './neutrals.js';
+import {CHIME,chimeEndpoints,clearChimePlacement} from './chime.js';
+import {FOUNTAINS, SOCKETS, heightAt, moveCapsule, canStand, rayCover} from "./map.js";
+// Shared, versioned competitive chassis. Distances are metres and times are match seconds.
+const chassis = [
+  ['pistol','Service pistol',0,24,72,360,15,60,1.7,18,'sidearm'],
+  ['heavy','Heavy pistol',500,40,100,225,7,35,2.2,16,'sidearm'],
+  ['smg','Compact SMG',1250,20,54,800,28,112,2,14,'primary'],
+  ['scatter','Scattergun',1450,13,17,90,6,30,2.6,7,'primary'],
+  ['carbine','Carbine',1850,26,78,600,25,100,2.1,24,'primary'],
+  ['rifle','Service rifle',2400,34,100,400,24,96,2.4,26,'primary'],
+  ['support','Support rifle',3000,25,75,540,48,144,3.7,30,'primary'],
+  ['marksman','Marksman rifle',3950,79,150,85,5,25,2.9,55,'primary']
+];
+
+export const WEAPONS = Object.freeze(Object.fromEntries(chassis.map(
+  ([id,name,price,torso,head,rpm,mag,reserve,reload,range,slot]) =>
+    [id,Object.freeze({id,name,price,torso,head,rpm,mag,reserve,reload,range,slot})]
+)));
+export const AEGIS_ARMORY_LOCK = 'Aegis reform. Equipment orders reopen at your fountain or on your next ordinary death.';
+export const UTILITIES = Object.freeze({
+  smoke:{name:'Veil smoke',price:300}, flare:{name:'Flare',price:200}, orb:{name:'Concussion orb',price:350}
+});
+export const ROLE_TOOLS = Object.freeze({
+  scout:{name:'Observer eye',cooldown:45,duration:8}, warden:{name:'Trip chime',cooldown:50,duration:25},
+  quartermaster:{name:'Ammo satchel',cooldown:45,duration:12}, medic:{name:'Field dressing',cooldown:45,duration:2},
+  trickster:{name:'Echo emitter',cooldown:40,duration:4}
+});
+
+export function shotDamage(id, distance, region = 'torso', retained = 1) {
+  const w = WEAPONS[id];
+  const full = region === 'head' ? w.head : region === 'limb' ? Math.floor(w.torso * .75) : w.torso;
+  const falloff = Math.min(1,Math.max(0,distance / w.range - 1));
+  return Math.floor(full * (1 - falloff * (id === 'scatter' ? .65 : .30)) * retained + 1e-9);
+}
+export function respawnDelay(time) {
+  if (time >= 1680) return 24;
+  if (time >= 1080) return 19;
+  return time >= 480 ? 14 : 9;
+}
+
+const clamp = (v,a,b) => Math.max(a, Math.min(b,v));
+const flatDist = (a,b) => Math.hypot(a.x-b.x,a.z-b.z);
+const makeGun = id => ({id,mag:WEAPONS[id].mag,reserve:WEAPONS[id].reserve,groundTime:20});
+
+export function initPlayerCombat(p) {
+  Object.assign(p, {
+    hp:100,maxHp:100,credits:3000,sidearm:makeGun('pistol'),primary:null,slot:'sidearm',utility:[],
+    kills:0,deaths:0,assists:0,respawnAt:0,loanEligible:false,toolReadyAt:-999,drawUntil:-999,reloadUntil:0,
+    nextFire:-999,lastFired:-999,lastEquipped:-999,lastDamaged:-999,lastOperatorDamage:-999,
+    vx:0,vz:0,vy:0,lift:0,speed:0,crouched:false,scoped:false,grounded:true,
+    shotSerial:0,burst:0,queuedBuy:[],damageFrom:{},lastRefund:null,protectionUntil:-999
+  });
+  return p;
+}
+
+function changeCredits(s,p,amount,reason) {
+  const before=p.credits;
+  p.credits=clamp(before+amount,0,6000);
+  if (p.credits!==before) s.emit('credits',{actor:p.id,delta:p.credits-before,reason,balance:p.credits});
+}
+export function rewardAll(s,team,amount,reason) {
+  for(const p of s.players) if(p.team===team) changeCredits(s,p,amount,reason);
+}
+export function shareCredits(s,players,amount,reason) {
+  if(!players.length) return;
+  const share=Math.floor(amount/players.length);
+  const ordered=[...players].sort((a,b)=>a.credits-b.credits || s.players.indexOf(a)-s.players.indexOf(b));
+  for(const [i,p] of ordered.entries()) changeCredits(s,p,share+Number(i<amount%players.length),reason);
+}
+
+function validateBasket(p,items) {
+  if(!Array.isArray(items)||!items.length||items.length>4) return {error:'Select 1–4 items'};
+  const slots=new Set(), utility=[...p.utility]; let cost=0;
+  for(const id of items) {
+    if(!Object.hasOwn(WEAPONS,id)&&!Object.hasOwn(UTILITIES,id)) return {error:'Unknown equipment'};
+    const w=WEAPONS[id];
+    if(w) {
+      if(slots.has(w.slot)) return {error:'Only one gun per slot'};
+      if(p[w.slot]?.id===id && !p[w.slot].loan) return {error:'Already equipped'};
+      slots.add(w.slot);
+    } else {
+      if(utility.includes(id)||utility.length>=2) return {error:'Carry two distinct consumables'};
+      utility.push(id);
+    }
+    cost+=(w||UTILITIES[id]).price;
+  }
+  if(cost>p.credits) return {error:'Insufficient credits'};
+  return {cost};
+}
+// Preserve the last armory decision for its owner across snapshot gaps and reconnects.
+function armoryEvent(s,p,type,details,ownerOnly=false) {
+  p.armoryReceipt={revision:(p.armoryReceipt?.revision??0)+1,type,...details};
+  if(!ownerOnly)s.emit(type,{actor:p.id,...details});
+}
+function armoryRefusal(s,p,message) {
+  armoryEvent(s,p,'notice',{action:'armory',message});
+  return false;
+}
+const admissionRefusals=Object.freeze({
+  full:'Armory busy · command queue full. Try again.',
+  expired:'Armory request expired before processing. Try again.',
+  paused:'Armory unavailable while the match is paused or waiting for players.',
+  interrupted:'Armory request cancelled when the seat disconnected. Try again.'
+});
+// Host-admission decisions are private, deterministic replay records, independent
+// of the economic decisions made by buy/refund on the simulation tick.
+export function refuseArmoryInput(s,id,seq,reason){
+  const p=s.players.find(player=>player.id===id);
+  const message=admissionRefusals[reason];
+  if(!p || typeof message!=='string' || !Number.isSafeInteger(seq) || seq<0)return false;
+  armoryEvent(s,p,'notice',{action:'armory',inputSeq:seq,reason,message});
+  return true;
+}
+function closeRefund(p,reason) {
+  if(p.lastRefund?.before)p.lastRefund={closed:reason};
+}
+function applyBasket(s,p,items) {
+  const range=s.options?.mode==='range';
+  const checked=validateBasket(range?{...p,credits:6000}:p,items);
+  const cost=range?0:checked.cost,error=checked.error;
+  if(error) return armoryRefusal(s,p,error);
+  // A replacement discards a bound loan. Reversing that purchase restores
+  // the refundable basket without recreating the discarded weapon.
+  const replacesLoan=p.primary?.loan && items.some(id=>WEAPONS[id]?.slot==='primary');
+  const before={primary:replacesLoan?null:p.primary,sidearm:p.sidearm,utility:[...p.utility],slot:replacesLoan?'sidearm':p.slot};
+  for(const id of items) {
+    const w=WEAPONS[id];
+    if(w) {
+      p[w.slot]=makeGun(id);
+      equip(s,p,w.slot);
+    } else p.utility.push(id);
+  }
+  changeCredits(s,p,-cost,'purchase');
+  p.lastRefund={before,cost,at:s.time,items:[...items]};
+  armoryEvent(s,p,'purchase',{items:[...items],cost,balance:p.credits});
+  return true;
+}
+function reject(s,p,message) {
+  s.emit('notice',{actor:p.id,message});
+  return false;
+}
+
+export const ROLES=Object.freeze(Object.keys(ROLE_TOOLS));
+export const eyeHeight=p=>p.crouched?1.06:1.62;
+const eye=p=>({x:p.x,y:p.y+eyeHeight(p),z:p.z});
+const forward=p=>({x:Math.sin(p.yaw)*Math.cos(p.pitch),y:Math.sin(p.pitch),z:-Math.cos(p.yaw)*Math.cos(p.pitch)});
+const advance=(o,d,t)=>({x:o.x+d.x*t,y:o.y+d.y*t,z:o.z+d.z*t});
+const facing=(o,b)=>{const dx=b.x-o.x,dy=b.y-o.y,dz=b.z-o.z,n=Math.hypot(dx,dy,dz)||1; return {x:dx/n,y:dy/n,z:dz/n};};
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z);
+const dot=(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z;
+const inFountain=(p,team=p.team)=>flatDist(p,FOUNTAINS[team])<=7;
+const gun=p=>p[p.slot];
+const hasActiveReload=p=>p.reloadUntil!==0;
+const NO_TIME=-100000;
+const semi=new Set(['pistol','heavy','scatter','marksman']);
+const piercing=new Set(['rifle','carbine','support','marksman']);
+
+function volumeDistance(o,d,c,r) {
+  const delta={x:c.x-o.x,y:c.y-o.y,z:c.z-o.z};
+  const t=dot(delta,d),discriminant=r*r-dot(delta,delta)+t*t;
+  if(discriminant<0) return Infinity;
+  const h=Math.sqrt(discriminant);
+  return t+h<0? Infinity : Math.max(0,t-h);
+}
+export function sightClear(s,a,b) {
+  const length=dist(a,b);
+  return (!length||!rayCover(a,facing(a,b),Math.max(0,length-.02),s.structures))&&!smokeOccludes(s,a,b);
+}
+function fx(s,kind,point,team,duration,extra={}) {
+  const e={id:'fx'+(++s.combatSerial),kind,...point,team,starts:s.time,ends:s.time+duration,...extra};
+  s.effects.push(e);
+  return e;
+}
+function equip(s,p,slot) {
+  if(!p[slot]) return false;
+  p.slot=slot; p.weapon=p[slot].id; p.reloadUntil=0; p.lastEquipped=s.time;
+  p.lastWeaponDraw=s.time;p.hasteUntil=NO_TIME;p.scoped=false;
+  p.drawUntil=s.time+(slot==='sidearm'?.25:.55);p.burst=0;
+  s.emit('equip',{actor:p.id,weapon:p.weapon,x:p.x,y:p.y,z:p.z});
+  return true;
+}
+function dropPoint(s,p) {
+  for(const radius of [0,.5,1,1.5,2,2.5,3]) {
+    for(let i=0;i<(radius?12:1);i++) {
+      const x=p.x+radius*Math.cos(i*Math.PI/6),z=p.z+radius*Math.sin(i*Math.PI/6);
+      if(canStand(x,z,.36,s.structures,p.team) && flatDist({x,z},FOUNTAINS[1-p.team])>7)return {x,z};
+    }
+  }
+  return null;
+}
+function dropPrimary(s,p) {
+  const held=p.primary;
+  if(!held) return;
+  if(!held.loan && held.groundTime>0) {
+    const pos=dropPoint(s,p);
+    if(pos)
+      fx(s,'drop',{...pos,y:heightAt(pos.x,pos.z)+.15},-1,held.groundTime,{gun:held,weapon:held.id});
+  }
+  p.primary=null; closeRefund(p,'Refund unavailable after dropping equipment');
+  if(p.slot==='primary') equip(s,p,'sidearm');
+}
+function takeDrop(s,p,item) {
+  if(item.ends<=s.time) return;
+  dropPrimary(s,p);
+  p.primary={...item.gun,groundTime:Math.max(0,item.ends-s.time)};
+  item.ends=s.time; closeRefund(p,'Refund unavailable after exchanging equipment');
+  equip(s,p,'primary');
+  s.emit('pickup',{actor:p.id,item:p.weapon,x:item.x,z:item.z});
+}
+function fountainSpawn(s,p,spot=FOUNTAINS[p.team]) {
+  const index=s.players.indexOf(p)%5, dir=spot===FOUNTAINS[p.team]?1:0;
+  const x=spot.x+dir*(index%3-1)*1.1,z=spot.z+dir*(Math.floor(index/3)-.5)*1.1;
+  Object.assign(p,{x,y:heightAt(x,z),z,lift:0,vy:0,vx:0,vz:0,grounded:true,respawnAt:0,hp:100,slot:'sidearm',weapon:'pistol',primary:null,sidearm:makeGun('pistol'),utility:[],damageFrom:{},protectionUntil:dir?s.time+2:NO_TIME,drawUntil:s.time,toolChannel:null,lastRefund:null,fieldChannel:null,siegeChannel:null,respawnPad:null,crouched:false});
+  const items=p.queuedBuy; p.queuedBuy=[];
+  if(items.length) applyBasket(s,p,items);
+  settleSpawnLoan(s,p,!!dir);
+  p._nextRegen=s.time+1;
+  s.emit('respawn',{actor:p.id,x:p.x,y:p.y,z:p.z,destination:p.reinforcement?.destination??'fountain'});
+}
+export function initCombat(s) {
+  s.effects??=[];s.combatSerial=0;s.combatPulse=0;s.combatPadSafety=Object.create(null);
+  s.combatHistory=[];
+  for(const [i,p] of s.players.entries()) {
+    initPlayerCombat(p);
+    p.role=ROLES.includes(p.role)?p.role:ROLES[i%5];
+    p.weapon='pistol';p.lastWeaponDraw=NO_TIME;p.flashUntil=NO_TIME;
+    p.x??=FOUNTAINS[p.team].x;p.z??=FOUNTAINS[p.team].z;p.y=heightAt(p.x,p.z);
+    p._nextRegen=s.time+1;p._lastSeq=-1;p._nextStep=0;p._nextFireAt=NO_TIME;
+    p._jumpHeld=false;p._fireHeld=false;p._lastFirePress=-1;p.input??={};
+  }
+}
+export function damagePlayer(s,p,amount,source) {
+  if(p.hp<=0||s.phase!=='live'||!Number.isFinite(amount)||amount<=0) return false;
+  if((source?.team===p.team&&source!==p)||p.protectionUntil>s.time) return false;
+  const enemy=source?.kind==='player' && source!==p;
+  const taken=Math.min(p.hp,Math.max(1,Math.floor(amount)));
+  p.hp-=taken;p.lastDamaged=s.time;p.regenUntil=NO_TIME;
+  if(enemy){
+    p.lastOperatorDamage=s.time;p.lastOperatorAttacker=source.id;p.damageFrom[source.id]=s.time;
+  }
+  if(p.hp>0) return true;
+  p.deaths++;p.respawnAt=s.time+respawnDelay(s.time);
+  p.respawnPad='fountain';p._forwardReservation=null;p.loanElection=null;
+  p.reinforcement={requested:'fountain',destination:'fountain',status:'selected',respawnAt:p.respawnAt};
+  p.reloadUntil=0;p.toolChannel=null;p.fieldChannel=null;p.siegeChannel=null;
+  p.scoped=false;p.utility=[];p.loanEligible=false;p.lastRefund=null;
+  const attackers=Object.entries(p.damageFrom).filter(([,t])=>s.time-t<=6).sort((a,b)=>b[1]-a[1]);
+  const latest=p.damageFrom[p.lastOperatorAttacker]>=s.time-6?p.lastOperatorAttacker:attackers[0]?.[0];
+  const killer=enemy?source:s.players.find(a=>a.id===latest);
+  if(killer) {
+    killer.kills++;changeCredits(s,killer,120,'elimination');
+    const assists=s.players.filter(a=>a!==killer && attackers.some(([id])=>a.id===id));
+    for(const a of assists)a.assists++;
+    shareCredits(s,assists,60,'assist');
+  }
+  p.deathCause=source?.name||source?.type||source?.kind||'Battlefield';
+  dropPrimary(s,p);p.sidearm=makeGun('pistol');p.slot='sidearm';p.weapon='pistol';
+  s.emit('elimination',{actor:killer?.id,source:source?.id,target:p.id,cause:p.deathCause,x:p.x,y:p.y,z:p.z});
+  return true;
+}
+function buy(s,p,basket) {
+  const items=Array.isArray(basket)?basket:[basket];
+  if(p.hp<=0) {
+    if(p.reforming || p.reviveAt>s.time){
+      armoryEvent(s,p,'notice',{action:'armory',reason:'aegis',message:AEGIS_ARMORY_LOCK},true);
+      return false;
+    }
+    if(items.length>4||items.some(id=>typeof id!=='string'||(!Object.hasOwn(WEAPONS,id)&&!Object.hasOwn(UTILITIES,id)))) return armoryRefusal(s,p,'Unknown equipment');
+    p.queuedBuy=[...items];armoryEvent(s,p,'queued',{items});
+    return true;
+  }
+  if(!inFountain(p)&&s.options?.mode!=='range') return armoryRefusal(s,p,'Return to your fountain to buy');
+  return applyBasket(s,p,items);
+}
+function refund(s,p) {
+  const r=p.lastRefund;
+  if(p.hp<=0)return armoryRefusal(s,p,'Refund unavailable while awaiting reinforcement');
+  if(!r)return armoryRefusal(s,p,'No recent purchase to refund');
+  if(r.closed)return armoryRefusal(s,p,r.closed);
+  if(!inFountain(p))closeRefund(p,'Refund unavailable after leaving the fountain');
+  else if(s.time-r.at>10)closeRefund(p,'Refund expired · the 10-second window has closed');
+  if(p.lastRefund.closed)return armoryRefusal(s,p,p.lastRefund.closed);
+  const previousBalance=p.credits;
+  Object.assign(p,r.before);p.weapon=gun(p).id;p.reloadUntil=0;
+  closeRefund(p,'Purchase already refunded');
+  changeCredits(s,p,r.cost,'refund');
+  armoryEvent(s,p,'refund',{items:r.items,cost:r.cost,delta:p.credits-previousBalance,balance:p.credits});
+}
+function move(s,p,input,dt) {
+  const oldLift=p.lift;
+  p.crouched=!!input.crouch;
+  p.yaw=Number.isFinite(input.yaw)?input.yaw:p.yaw||0;
+  p.pitch=clamp(Number.isFinite(input.pitch)?input.pitch:p.pitch||0,-1.54,1.54);
+  p.scoped=!!input.scope && p.weapon==='marksman' && !hasActiveReload(p);
+  const mx=clamp(Number(input.mx)||0,-1,1),mz=clamp(Number(input.mz)||0,-1,1);
+  const mag=Math.max(1,Math.hypot(mx,mz)), speed=(p.crouched?1.5:input.walk?2.2:4.8)*(p.hasteUntil>s.time?1.12:1);
+  const dx=(mx*Math.cos(p.yaw)+mz*Math.sin(p.yaw))*speed/mag,dz=(mx*Math.sin(p.yaw)-mz*Math.cos(p.yaw))*speed/mag;
+  const dv=Math.hypot(dx-p.vx,dz-p.vz);
+  const acceleration=4.8/(mx||mz? .18:.12);
+  const alpha=dv?Math.min(1,acceleration*dt/dv):1;
+  p.vx+=(dx-p.vx)*alpha;p.vz+=(dz-p.vz)*alpha;
+  if(input.jump && !p._jumpHeld && p.grounded && !p.crouched){p.vy=4.5;p.grounded=false;}
+  p._jumpHeld=!!input.jump;
+  if(!p.grounded) {p.vy-=12*dt;p.lift=Math.max(0,p.lift+p.vy*dt);if(p.lift<=0){p.grounded=true;p.vy=0;}}
+  if(oldLift>0 && p.grounded) s.emit('land',{actor:p.id,x:p.x,y:p.y,z:p.z});
+  const pos=moveCapsule(p.x,p.z,p.vx*dt,p.vz*dt,.34,s.structures,p.team);
+  if(s.phase==='assembly'&&flatDist(pos,FOUNTAINS[p.team])>6.9||flatDist(pos,FOUNTAINS[1-p.team])<7) {p.vx=0;p.vz=0;}
+  else {p.x=pos.x;p.z=pos.z;}
+  p.y=heightAt(p.x,p.z)+p.lift;p.speed=Math.hypot(p.vx,p.vz);
+  if(!inFountain(p)){p.protectionUntil=NO_TIME;closeRefund(p,'Refund unavailable after leaving the fountain');p.loanEligible=false;}
+  if(p.speed>2.3 && p.grounded && s.time>=p._nextStep){
+    p._nextStep=s.time+.42;s.emit('step',{actor:p.id,x:p.x,y:p.y,z:p.z});
+  }
+}
+
+function cylinderHit(o,d,x,y,z,r,h) {
+  const a=d.x*d.x+d.z*d.z,ox=o.x-x,oz=o.z-z,b=ox*d.x+oz*d.z,c=ox*ox+oz*oz-r*r;
+  let near=0,far=Infinity;
+  if(a>1e-10) {
+    const disc=b*b-a*c;
+    if(disc<0)return Infinity;
+    const dr=Math.sqrt(disc);near=Math.max(near,(-b-dr)/a);far=(-b+dr)/a;
+  }else if(c>0)return Infinity;
+  if(Math.abs(d.y)<1e-8) {if(o.y<y||o.y>y+h)return Infinity;}
+  else {
+    const t0=(y-o.y)/d.y,t1=(y+h-o.y)/d.y;
+    near=Math.max(near,Math.min(t0,t1));far=Math.min(far,Math.max(t0,t1));
+  }
+  return far<near?Infinity:near;
+}
+const targetTypes=new Set(['boss','neutral','decoy','creep','player','dummy']);
+const shootableFx=new Set(['eye','chime','satchel','echo']);
+const tormentorVolume={radius:1.4,height:2.3};
+function hitCandidate(o,d,t,pose) {
+  const x=pose.x,z=pose.z,y=pose.y??heightAt(x,z);
+  let r=.37,h=1.35;
+  if(t.kind==='player'||t.kind==='decoy'||t.kind==='dummy'){
+    const crouched=pose.crouched;
+    const head=volumeDistance(o,d,{x,y:y+(crouched?1.08:1.65),z},.19);
+    const torsoBase=crouched?.36:.72;
+    const body=cylinderHit(o,d,x,y+torsoBase,z,.275,crouched?.6:.76);
+    const legs=cylinderHit(o,d,x,y,z,.25,torsoBase);
+    const distance=Math.min(head,body,legs);
+    return {target:t,distance,region:distance===head?'head':distance===legs?'limb':'torso'};
+  }
+  if(t.kind==='boss'){r=t.type==='roshan'?1.9:tormentorVolume.radius;h=t.type==='roshan'?4:tormentorVolume.height;}
+  if(t.kind==='neutral'){
+    const bounds=NEUTRAL_PROFILES[t.type];
+    r=bounds?.radius??.8;h=bounds?.height??1.5;
+  }
+  if(t.kind==='creep'&&t.type==='siege'){r=.63;h=1.85;}
+  if(t.kind==='chime'){
+    const post=(x,z)=>Math.min(
+      cylinderHit(o,d,x,y,z,CHIME.shaftRadius,CHIME.shaftHeight),
+      volumeDistance(o,d,{x,y:y+CHIME.lampY,z},CHIME.lampRadius)
+    );
+    return {target:t,distance:Math.min(post(t.ax,t.az),post(t.bx,t.bz)),region:'post'};
+  }
+  if(shootableFx.has(t.kind)){r=t.kind==='satchel'?.35:.18;h=.4;}
+  return {target:t,distance:cylinderHit(o,d,x,y,z,r,h),region:'torso'};
+}
+// An exposed edge of a hit volume can be under the reticle while its center is behind cover.
+export function aimedHitSurfaceVisible(s,p,target) {
+  const origin=eye(p),direction=forward(p),hit=hitCandidate(origin,direction,target,target);
+  return Number.isFinite(hit.distance) && sightClear(s,origin,advance(origin,direction,hit.distance));
+}
+export function visibleTormentorSurface(s,p,b) {
+  if(aimedHitSurfaceVisible(s,p,b))return true;
+  const origin=eye(p),dx=p.x-b.x,dz=p.z-b.z,d=Math.hypot(dx,dz)||1;
+  const y=b.y+tormentorVolume.height-.05,r=tormentorVolume.radius*.84;
+  // Upper cap, near rim and the two shoulders are points inside the hittable cylinder.
+  // A visible sliver remains drawn when the reticle moves off it.
+  if(sightClear(s,origin,{x:b.x,y,z:b.z}))return true;
+  const frontX=dx/d*r,frontZ=dz/d*r;
+  return sightClear(s,origin,{x:b.x+frontX,y,z:b.z+frontZ})||
+    sightClear(s,origin,{x:b.x+frontZ,y,z:b.z-frontX})||
+    sightClear(s,origin,{x:b.x-frontZ,y,z:b.z+frontX});
+}
+function latestPose(s,t,rewind) {
+  if(rewind>=s.time||!s.combatHistory.length) return t;
+  const frames=s.combatHistory;
+  let j=frames.length-1;
+  while(j>0 && frames[j].time>rewind) j--;
+  const earlier=frames[j].poses[t.id],next=frames[j+1]?.poses[t.id]??t;
+  if(!earlier||earlier.hp<=0||flatDist(earlier,next)>3) return t;
+  const dt=(frames[j+1]?.time??s.time)-frames[j].time;
+  const f=dt>0?clamp((rewind-frames[j].time)/dt,0,1):0;
+  return {...earlier,x:earlier.x+(next.x-earlier.x)*f,y:earlier.y+(next.y-earlier.y)*f,z:earlier.z+(next.z-earlier.z)*f};
+}
+function trace(s,p,o,d,rewind) {
+  const w=p.weapon;let max=225,retained=1,firstWood=null;
+  let cover=rayCover(o,d,max,s.structures);
+  if(cover?.material==='wood'&&cover.distance>.55) {
+    firstWood=cover.distance;
+    cover=rayCover(o,d,max,s.structures,cover.id);
+  }
+  if(cover)max=cover.distance;
+  const hits=[];
+  function consider(t){
+    if(t===p ||t.team===p.team||!((t.hp??1)>0))return;
+    if(t.kind==='chime'&&t.ends<=s.time)return;
+    if(!targetTypes.has(t.kind) && !shootableFx.has(t.kind))return;
+    const sample=t.kind==='player'?latestPose(s,t,rewind):t;
+    const h=hitCandidate(o,d,t,sample);
+    if(h.distance<max)hits.push(h);
+  }
+  for(const group of [s.players,s.creeps,s.field,s.effects]) for(const t of group) consider(t);
+  hits.sort((a,b)=>a.distance-b.distance);
+  let last=max,lastHit=false,penetrated=false;
+  for(const {target,distance,region} of hits) {
+    if(firstWood!==null && firstWood<distance){
+      s.emit('impact',{actor:p.id,...advance(o,d,firstWood),material:'wood'});
+      if(penetrated){last=firstWood;lastHit=true;break;}
+      retained=.5;penetrated=true;firstWood=null;
+    }
+    if(shootableFx.has(target.kind)){target.ends=s.time;last=distance;lastHit=true;break;}
+    const amount=shotDamage(w,distance,region,retained);
+    const dealt=s.damage(target,amount,p);
+    if(dealt && !smokeOccludes(s,o,advance(o,d,distance))){
+      s.emit('hit',{actor:p.id,target:target.id,region,amount:dealt});
+    }
+    if(!penetrated&&target.kind==='creep'&&piercing.has(w)){
+      retained=.6;penetrated=true;continue;
+    }
+    last=distance;lastHit=true;break;
+  }
+  if(!lastHit){
+    if(firstWood!==null && firstWood<max) {
+      s.emit('impact',{actor:p.id,...advance(o,d,firstWood),material:'wood'});
+      if(penetrated) return advance(o,d,firstWood);
+      retained=.5;
+    }
+    if(cover){
+      s.emit('impact',{actor:p.id,...advance(o,d,max),material:cover.material});
+      const building=cover.buildingId && s.structures.find(v=>v.id===cover.buildingId);
+      if(building && building.team!==p.team) {
+        const dealt=s.damage(building,shotDamage(w,max,'torso',retained),p);
+        s.emit(dealt?'hit':'shield_hit',{actor:p.id,target:building.id,amount:dealt});
+      }
+    }
+  }
+  return advance(o,d,last);
+}
+const pelletPattern=[[0,0],[-.021,.016],[.019,.021],[-.014,-.023],[.025,-.019],[-.039,-.003],[.002,.036],[.038,.004]];
+function fire(s,p) {
+  const g=gun(p),w=WEAPONS[g.id];
+  if(p.drawUntil>s.time || hasActiveReload(p)||p.nextFire>s.time+1e-9||p.toolChannel?.kind==='medic') return;
+  if(g.mag<=0)return;
+  closeRefund(p,'Refund unavailable after firing');p.protectionUntil=NO_TIME;p.hasteUntil=NO_TIME;
+  const gap=s.time-p.lastFired;
+  const {burst,spread,yaw:recoilYaw,pitch:recoilPitch}=nextShotAccuracy(p,g.id,p.burst,s.time);
+  const angle=s.rng()*Math.PI*2,noise=Math.sqrt(s.rng())*spread;
+  const yaw=p.yaw+recoilYaw+Math.cos(angle)*noise,pitch=p.pitch+recoilPitch+Math.sin(angle)*noise;
+  const o=eye(p);
+  const muzzleDir=facing(o,{x:o.x+Math.sin(p.yaw)*.42+Math.cos(p.yaw)*.14,y:o.y-.16,z:o.z-Math.cos(p.yaw)*.42+Math.sin(p.yaw)*.14});
+  const muzzleBlock=rayCover(o,muzzleDir,.46,s.structures);
+  let end=muzzleBlock?advance(o,muzzleDir,muzzleBlock.distance):o;
+  const rewind=Number.isFinite(p.input.viewTime)?clamp(p.input.viewTime,s.time-.15,s.time):s.time;
+  if(!muzzleBlock) for(const [dx,dy] of (w.id==='scatter'?pelletPattern:[[0,0]])) {
+    const d=forward({yaw:yaw+dx,pitch:pitch+dy});
+    const e=trace(s,p,o,d,rewind);
+    if(dx===0)end=e;
+  }
+  g.mag--;p.shotSerial++;p.lastFired=s.time;p.lastWeaponDraw=s.time;p.burst=burst+1;p.recoil=pitch-p.pitch;p.spread=spread;
+  const interval=60/w.rpm;
+  p.nextFire=(!semi.has(w.id)&&gap<interval+.03?Math.max(s.time-.016,p.nextFire):s.time)+interval;
+  s.emit('shot',{actor:p.id,...o,toX:end.x,toY:end.y,toZ:end.z,weapon:w.id,serial:p.shotSerial});
+}
+function startReload(s,p) {
+  const g=gun(p),w=WEAPONS[g.id];
+  if(g.mag>=w.mag||g.reserve<=0||hasActiveReload(p)||p.drawUntil>s.time)return;
+  p.reloadUntil=s.time+w.reload;p.lastWeaponDraw=s.time;p.scoped=false;
+  s.emit('reload',{actor:p.id,weapon:w.id,x:p.x,y:p.y,z:p.z});
+}
+function finishReload(s,p) {
+  const g=gun(p),transfer=Math.min(WEAPONS[g.id].mag-g.mag,g.reserve);
+  g.mag+=transfer;g.reserve-=transfer;p.reloadUntil=0;p.burst=0;closeRefund(p,'Refund unavailable after using equipment');
+}
+function groundInReach(s,p,reach) {
+  const o=eye(p),v=forward(p);
+  const d=Math.min(reach,Math.max(.5,(rayCover(o,v,reach,s.structures)?.distance??reach)-.3));
+  const pos=moveCapsule(p.x,p.z,v.x*d,v.z*d,.19,s.structures);
+  return {...pos,y:heightAt(pos.x,pos.z)+.05};
+}
+function throwItem(s,p,selected) {
+  const kind=selected===true?p.utility[0]:selected;
+  const i=p.utility.indexOf(kind);
+  if(i<0||!UTILITIES[kind])return;
+  const d=forward(p),o=eye(p),fuse={smoke:.8,flare:.9,orb:1.2}[kind];
+  p.utility.splice(i,1);closeRefund(p,'Refund unavailable after using '+UTILITIES[kind].name);p.lastWeaponDraw=s.time;p.reloadUntil=0;p.drawUntil=s.time+.42;
+  fx(s,kind,o,p.team,kind==='smoke'?fuse+12:fuse+.05,{
+    owner:p.id,yaw:p.yaw,vx:12*d.x,vy:3.5+10*d.y,vz:12*d.z,burstAt:s.time+fuse,burst:false,radius:.12
+  });
+  s.emit('throw',{actor:p.id,item:kind,...o});
+}
+function tossStep(s,e,dt) {
+  if(e.resting)return;
+  const dx=e.vx*dt,dy=e.vy*dt,dz=e.vz*dt,n=Math.hypot(dx,dy,dz);
+  if(n<.001)return;
+  const d={x:dx/n,y:dy/n,z:dz/n},collision=rayCover(e,d,n,s.structures);
+  const pos=advance(e,d,collision?Math.max(0,collision.distance-.03):n);
+  Object.assign(e,pos);e.vy-=10*dt;
+  if(collision||e.y<heightAt(e.x,e.z)+.12){e.y=Math.max(e.y,heightAt(e.x,e.z)+.12);e.resting=true;}
+}
+function detonate(s,e) {
+  const owner=s.players.find(p=>p.id===e.owner);
+  e.burst=true;e.resting=true;
+  s.emit('burst',{actor:e.owner,item:e.kind,x:e.x,y:e.y,z:e.z});
+  if(e.kind==='smoke'){
+    e.y=Math.max(e.y,heightAt(e.x,e.z)+1.25);
+    e.radius=0;e.limits=measureSmoke(e,s.structures);
+    return;
+  }
+  for(const p of s.players) {
+    if(p.hp<=0 || p.team===e.team && p!==owner) continue;
+    const dest=eye(p),d=dist(e,dest),r=e.kind==='flare'?16:3;
+    if(d>=r || rayCover(e,facing(e,dest),Math.max(0,d-.03),s.structures))continue;
+    if(e.kind==='flare'){
+      const look=dot(forward(p),facing(dest,e)),fade=clamp((look+.5)/1.5,0,1);
+      p.flashUntil=Math.max(p.flashUntil,s.time+1.3*fade*(1-d/(2*r)));
+    } else s.damage(p,Math.ceil(40*(1-d/r)),owner);
+  }
+}
+const toolFx={scout:'eye',warden:'chime',quartermaster:'satchel',trickster:'echo'};
+function activateTool(s,p) {
+  if(s.time<p.toolReadyAt)return;
+  const role=p.role,r=ROLE_TOOLS[role],o=eye(p);
+  if(role==='medic') {
+    if(s.time-p.lastOperatorDamage<4)return;
+    const d=forward(p),eligible=s.players.filter(t=>t!==p&&t.team===p.team&&t.hp>0&&t.hp<100&&dist(t,p)<=3&&s.time-t.lastOperatorDamage>=4&&dot(d,facing(o,eye(t)))>.85&&sightClear(s,o,eye(t)));
+    const t=eligible.sort((a,b)=>a.hp-b.hp)[0]??p;
+    if(t.hp>=100)return;
+    p.toolChannel={kind:'medic',target:t.id,at:s.time,until:s.time+2};p.dressingUntil=s.time+2;
+  }else{
+    const point=groundInReach(s,p,role==='quartermaster'?1.1:role==='warden'?2.5:8);
+    const ends=role==='warden'?chimeEndpoints(point.x,point.z,p.yaw):null;
+    if(ends&&!clearChimePlacement(point,ends,s.structures)){
+      reject(s,p,'Trip chime blocked. Aim across clear ground with room for both posts.');
+      return;
+    }
+    fx(s,toolFx[role],point,p.team,r.duration,{owner:p.id,role,yaw:p.yaw,hp:1,next:s.time+.12,_used:[],_visits:{},...ends});
+  }
+  p.toolReadyAt=s.time+r.cooldown;p.lastWeaponDraw=s.time;closeRefund(p,'Refund unavailable after using a role tool');p.reloadUntil=0;p.drawUntil=s.time+.5;
+  s.emit('tool',{actor:p.id,role,...o});
+}
+function tickTool(s,p) {
+  const c=p.toolChannel;
+  if(c?.kind!=='medic') return;
+  const t=s.players.find(t=>t.id===c.target);
+  const valid=t?.hp>0 && p.hp>0 && p.lastOperatorDamage<c.at && t.lastOperatorDamage<c.at && dist(p,t)<=3 && sightClear(s,eye(p),eye(t)) && !p.input.fire && p.connected!==false;
+  if(valid&&s.time<c.until) return;
+  if(valid) {
+    const before=t.hp;
+    t.hp=Math.min(100,t.hp+30);
+    s.emit('dressing',{actor:p.id,target:t.id,amount:t.hp-before});
+  }
+  p.toolChannel=null;p.dressingUntil=0;
+}
+function tickEquipment(s,dt) {
+  for(const e of s.effects) {
+    if(e.ends<s.time)continue;
+    if(UTILITIES[e.kind]){
+      if(!e.burst) {
+        tossStep(s,e,dt);
+        if(s.time+1e-8>=e.burstAt)detonate(s,e);
+      }else if(e.kind==='smoke')e.radius=4*clamp((s.time-e.burstAt)/.7,0,1);
+      continue;
+    }
+    if(e.kind==='satchel') {
+      for(const p of s.players) {
+        if(p.hp<=0||p.team!==e.team||!p.input?.interact||flatDist(e,p)>1.6||!p.primary||e._used.includes(p.id)){delete e._visits[p.id];continue;}
+        e._visits[p.id]??=s.time;
+        if(s.time-e._visits[p.id]>=.75 && p.primary.reserve<WEAPONS[p.primary.id].reserve) {
+          const before=p.primary.reserve;
+          p.primary.reserve=Math.min(WEAPONS[p.primary.id].reserve,before+WEAPONS[p.primary.id].mag);
+          e._used.push(p.id);
+          s.emit('resupply',{actor:p.id,supplier:e.owner,weapon:p.primary.id,amount:p.primary.reserve-before,x:p.x,z:p.z});
+        }
+      }
+    }
+    if(e.kind==='eye'&&e.next<=s.time) {
+      e.next=s.time+.2;const o={x:e.x,y:e.y+.28,z:e.z},d=forward({yaw:e.yaw,pitch:0});
+      const target=s.players.find(p=>p.hp>0&&p.team!==e.team&&flatDist(p,e)<=18&&dot(d,facing(o,eye(p)))>.55&&sightClear(s,o,eye(p)));
+      if(target){
+        s.sightings[e.team][target.id]={id:target.id,x:target.x,z:target.z,t:s.time,ends:s.time+1};
+        s.emit('ping',{actor:e.owner,team:e.team,x:target.x,z:target.z,label:'Scout eye'});e.next=s.time+2;
+      }
+    }
+    if(e.kind==='chime') {
+      if(e.ends<=s.time)continue;
+      const c=Math.cos(e.yaw),v=Math.sin(e.yaw);
+      for(const p of s.players) {
+        if(p.hp<=0||p.team===e.team)continue;
+        const dx=p.x-e.x,dz=p.z-e.z,across=dx*c+dz*v,side=dx*v-dz*c;
+        const prev=e._visits[p.id];e._visits[p.id]=side;
+        if(Math.abs(across)<=CHIME.halfLength+.22 && Math.abs(side)<1 && prev!=null && (side*prev<=0||Math.abs(side)<.2&&Math.abs(prev)>=.2)){
+          s.emit('ping',{actor:e.owner,team:e.team,x:p.x,z:p.z,label:'Trip chime'});
+          s.emit('chime',{x:e.x,y:e.y,z:e.z});e.ends=s.time;break;
+        }
+      }
+    }
+    if(e.kind==='echo' && s.time>=Math.max(e.starts+1,e.next)) {
+      e.next=s.time+.42;
+      const t=clamp((s.time-e.starts-1)/3,0,1)*6;
+      s.emit('step',{x:e.x+Math.sin(e.yaw)*t,y:e.y,z:e.z-Math.cos(e.yaw)*t});
+    }
+  }
+  s.effects=s.effects.filter(e=>e.ends===undefined||e.ends>s.time);
+}
+const forwardLanes=['top','mid','bottom'];
+const arrivalLead=1.5;
+const padOffsets=[0,1.2,-1.2,2.4,-2.4];
+const nearPad=(point,pad,radius)=>(point.x-pad.x)**2+(point.z-pad.z)**2<=radius**2;
+function occupiesPad(s,p,spot){
+  if(s.players.some(other=>other!==p && ((other.hp>0 && nearPad(other,spot,.8)) ||
+    (other.hp<=0 && other._forwardReservation && nearPad(other._forwardReservation,spot,.8)))))return true;
+  return s.creeps.some(c=>c.hp>0 && nearPad(c,spot,c.type==='siege'?1.1:.8)) ||
+    (s.field??[]).some(f=>(f.kind==='neutral'||f.kind==='boss') && f.hp>0 && nearPad(f,spot,f.kind==='boss'?2:.8));
+}
+function legalPadCapsule(s,p,spot){
+  if(!canStand(spot.x,spot.z,.36,s.structures,p.team)||occupiesPad(s,p,spot))return false;
+  const eyePoint={x:spot.x,y:heightAt(spot.x,spot.z)+1.6,z:spot.z};
+  return !s.players.some(other=>other.hp>0 && other.team!==p.team && sightClear(s,eye(other),eyePoint));
+}
+function padAvailable(s,p,lane,reserved){
+  const t1=s.structures.find(b=>b.team===p.team&&b.lane===lane&&b.tier===1);
+  const t2=s.structures.find(b=>b.team===p.team&&b.lane===lane&&b.tier===2);
+  if(!(t1?.hp>0 && t2?.hp>0) || s.time<(s.combatPadSafety[t2.id]??-Infinity)+10)return null;
+  if(reserved)return legalPadCapsule(s,p,reserved)?reserved:null;
+  const f=FOUNTAINS[p.team],dx=f.x-t2.x,dz=f.z-t2.z,n=Math.hypot(dx,dz);
+  for(const offset of padOffsets){
+    const spot={x:t2.x+dx/n*3.6+dz/n*offset,z:t2.z+dz/n*3.6-dx/n*offset};
+    if(legalPadCapsule(s,p,spot))return spot;
+  }
+  return null;
+}
+function selectReinforcement(s,p,lane){
+  if(lane!=='fountain'&&!forwardLanes.includes(lane))return;
+  if(p.reforming || !(p.respawnAt>0))return;
+  const reservation=p._forwardReservation;
+  if(lane==='fountain')p._forwardReservation=null;
+  const late=s.time>p.respawnAt-arrivalLead;
+  const retained=lane!=='fountain'&&reservation;
+  p.respawnPad=late?(retained?.lane??'fountain'):lane;
+  p.reinforcement={requested:lane,destination:p.respawnPad,respawnAt:p.respawnAt,
+    status:late&&lane!==p.respawnPad?'late':retained?'warned':'selected',
+    ...(retained?{warnedAt:reservation.warnedAt}:{})};
+}
+function updatePadHistory(s){
+  // Every completed authority step contributes to the continuous exclusion
+  // interval, including a wave that crosses a boundary between HUD refreshes.
+  for(const tower of s.structures){
+    if(tower.tier!==2 || tower.hp<=0)continue;
+    const hostile=unit=>unit.team!==tower.team&&unit.hp>0&&nearPad(unit,tower,24);
+    if(s.players.some(hostile)||s.creeps.some(hostile))s.combatPadSafety[tower.id]=s.time;
+  }
+}
+export function tickReinforcements(s,dt){
+  if(s.phase==='ended')return;
+  updatePadHistory(s);
+  for(const p of s.players){
+    if(p.hp>0){
+      // Aegis can complete outside the personal reinforcement path.
+      if(p.reinforcement && !['arrived','fallback'].includes(p.reinforcement.status))p.reinforcement=null;
+      continue;
+    }
+    if(p.reforming || p.reviveAt>s.time || !Number.isFinite(p.respawnAt) || p.respawnAt<=0)continue;
+    if(s.tick%32===0)p.padStatus=Object.fromEntries(forwardLanes.map(lane=>[lane,!!padAvailable(s,p,lane)]));
+    const requested=p.respawnPad??'fountain',cutoff=p.respawnAt-arrivalLead;
+    p.reinforcement??={requested,destination:requested,status:'selected',respawnAt:p.respawnAt};
+    if(requested!=='fountain' && !p._forwardReservation && s.time<=cutoff && s.time+dt>cutoff){
+      const spot=padAvailable(s,p,requested);
+      if(spot){
+        p._forwardReservation={...spot,lane:requested,warnedAt:s.time,respawnAt:p.respawnAt};
+        p.reinforcement={...p.reinforcement,destination:requested,status:'warned',warnedAt:s.time};
+        s.emit('arrival',{...spot,y:heightAt(spot.x,spot.z),team:p.team,lane:requested,respawnAt:p.respawnAt});
+      }else p.reinforcement={...p.reinforcement,destination:'fountain',status:'unavailable'};
+    }
+    if(s.time<p.respawnAt)continue;
+    const reserved=p._forwardReservation;
+    const spot=reserved&&reserved.respawnAt===p.respawnAt&&s.time-reserved.warnedAt>=arrivalLead?
+      padAvailable(s,p,reserved.lane,reserved):null;
+    const info=p.reinforcement;
+    const failed=!spot&&info.requested!=='fountain';
+    const reason=reserved?'blocked':info.status==='late'?'late':'unavailable';
+    p.reinforcement={...info,destination:spot?reserved.lane:'fountain',status:failed?'fallback':'arrived',...(failed?{reason}:{})};
+    p._forwardReservation=null;
+    fountainSpawn(s,p,spot??undefined);
+  }
+  if(s.tick%2===0) {
+    s.combatHistory.push({time:s.time,poses:Object.fromEntries(s.players.map(p=>[p.id,{x:p.x,y:p.y,z:p.z,hp:p.hp,crouched:p.crouched}]))});
+    while(s.combatHistory.length>1&&s.combatHistory[1].time<s.time-.16)s.combatHistory.shift();
+  }
+}
+export function readLoanChoice(value){
+  if(!value || !Number.isSafeInteger(value.death) || value.death<1 || typeof value.request!=='boolean')return null;
+  return {death:value.death,request:value.request};
+}
+function electLoan(s,p,choice){
+  if(p.hp>0 || !p.respawnAt || p.reforming || p.reviveAt>s.time || choice.death!==p.deaths)return;
+  if(p.loanElection?.death===p.deaths && p.loanElection.requested===choice.request)return;
+  p.loanElection={death:p.deaths,requested:choice.request,status:choice.request?'pending':'declined'};
+}
+function grantLoan(s,p){
+  closeRefund(p,'Refund unavailable after exchanging equipment');
+  p.primary={...makeGun('smg'),loan:true,reserve:WEAPONS.smg.mag};p.loanEligible=false;p._nextRegen=s.time+1;
+  equip(s,p,'primary');s.emit('loan',{actor:p.id});
+}
+function settleSpawnLoan(s,p,atFountain){
+  const reason=p.primary?'primary':p.credits>=1250?'credits':null;
+  p.loanEligible=atFountain&&!reason;
+  const choice=p.loanElection;
+  if(!choice || choice.death!==p.deaths || choice.status!=='pending')return;
+  if(!reason)grantLoan(s,p);
+  p.loanElection={...choice,status:reason?'ineligible':'granted',balance:p.credits,...(reason?{reason}:{})};
+}
+function offerLoan(s,p){
+  if(!p.loanEligible || p.credits>=1250 || p.primary || p.hp<=0 || !inFountain(p))return;
+  grantLoan(s,p);
+  p.loanElection={death:p.deaths,requested:true,status:'granted',balance:p.credits,source:'fountain',at:s.time};
+}
+function emitManualPing(s,p,input) {
+  const raw=typeof input.ping==='string'?input.ping:'Contact';
+  const lane=['top','mid','bottom'].find(candidate=>raw.toLowerCase()===candidate+' lane');
+  let point,anchor;
+  if(lane){
+    point=s.structures.find(b=>b.team===p.team&&b.type==='tower'&&b.tier===1&&b.lane===lane);
+    if(!point)return null;
+    anchor=point.id;
+  }else if(s.phase==='assembly'){
+    if(raw==='Roshan')point=s.field.find(f=>f.kind==='site'&&f.type==='pit'&&f.side==='top');
+    if(raw==='Plant'||raw==='Defuse')point=s.sockets[raw==='Plant'?1-p.team:p.team];
+    anchor=point?.id;
+  }
+  if(!point){
+    const origin=eye(p),dir=forward({yaw:input.yaw??p.yaw,pitch:input.pitch??p.pitch});
+    point=advance(origin,dir,rayCover(origin,dir,135,s.structures)?.distance??40);
+  }
+  const fields={actor:p.id,team:p.team,inputSeq:input.seq,x:point.x,z:point.z,label:raw};
+  if(anchor)fields.anchor=anchor;
+  if(lane)fields.lane=lane;
+  const event=s.emit('ping',fields);
+  if(lane&&s.phase==='assembly')p._lanePlan={actor:p.id,team:p.team,lane,x:point.x,z:point.z,anchor};
+  return event;
+}
+// A stopped assembly can accept a participant's planning command without running a combat tick.
+export function stoppedPlanningPing(s,playerId,input) {
+  const p=s.players.find(v=>v.id===playerId);
+  if(s.phase!=='assembly'||!p?.connected||p.bot||!input?.ping||!Number.isSafeInteger(input.seq))return null;
+  return emitManualPing(s,p,input);
+}
+export function tickCombat(s,dt,finishReinforcements=true) {
+  if(s.phase==='ended')return;
+  const pulse=Math.floor(s.time/30);
+  while(s.combatPulse<pulse) {s.combatPulse++;for(const p of s.players)changeCredits(s,p,200,'income pulse');}
+  for(const p of s.players) {
+    let i=p.input||{};
+    if(p.connected===false) i={};
+    const once=Number.isSafeInteger(i.seq)&&i.seq!==p._lastSeq;
+    if(once)p._lastSeq=i.seq;
+    p.ack=i.seq??p.ack??0;
+    if(once&&i.buy)buy(s,p,i.buy);
+    if(p.hp<=0) {
+      if(once&&i.refund)refund(s,p);
+      if(once&&i.loanChoice)electLoan(s,p,i.loanChoice);
+      if(once&&i.deploy)selectReinforcement(s,p,i.deploy);
+      continue;
+    }
+    move(s,p,i,dt);
+    if(hasActiveReload(p)&&s.time>=p.reloadUntil)finishReload(s,p);
+    if(once&&i.refund)refund(s,p);
+    if(once&&i.loan)offerLoan(s,p);
+    if(once&&i.slot) {
+      const slot=({1:'primary',2:'sidearm',primary:'primary',sidearm:'sidearm'})[i.slot];
+      if(slot&&p.slot!==slot)equip(s,p,slot);
+    }
+    if(once&&i.drop && p.hp>0) {
+      if(p.primary?.loan)reject(s,p,'Loan SMGs remain bound until replacement or death');
+      else dropPrimary(s,p);
+    }
+    if(once&&i.ping&&p.connected!==false&&(p._nextPing??-999)<=s.time){
+      if(emitManualPing(s,p,i))p._nextPing=s.time+1;
+    }
+    if(s.phase==='live'&&p.connected!==false){
+      if(once&&i.tool)activateTool(s,p);
+      if(once&&i.throw)throwItem(s,p,i.throw);
+      if(once&&i.reload)startReload(s,p);
+      if(i.fire){
+        // A lease timeout releases the held input, but cannot create a second physical press.
+        const freshPress=i.firePress===undefined?!p._fireHeld:i.firePress>p._lastFirePress;
+        if(i.firePress!==undefined)p._lastFirePress=Math.max(p._lastFirePress,i.firePress);
+        if(!semi.has(p.weapon)||freshPress)fire(s,p);
+      }
+      if(i.interact&&!p._interactHeld) {
+        const nearest=s.effects.filter(e=>e.kind==='drop'&&e.ends>s.time&&flatDist(e,p)<1.65&&sightClear(s,eye(p),{...e,y:e.y+.1})).sort((a,b)=>flatDist(a,p)-flatDist(b,p))[0];
+        if(nearest)takeDrop(s,p,nearest);
+      }
+      tickTool(s,p);
+    }
+    p._fireHeld=!!i.fire;p._interactHeld=!!i.interact;
+    if(inFountain(p)&&s.time>=p._nextRegen){
+      p.hp=Math.min(100,p.hp+25);p._nextRegen=s.time+1;
+      for(const g of [p.primary,p.sidearm])if(g){const w=WEAPONS[g.id];g.reserve=Math.min(w.reserve,g.reserve+w.mag);}
+    }
+  }
+  tickEquipment(s,dt);
+  if(finishReinforcements)tickReinforcements(s,dt);
+}

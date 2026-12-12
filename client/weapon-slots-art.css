@@ -1,0 +1,81 @@
+/* Platform owns row membership, accessible names, binds and equipment state. */
+#weapon-slots {
+  display:flex;align-items:end;justify-content:flex-end;flex-wrap:wrap;gap:3px;
+  width:fit-content;max-width:100%;margin-inline-start:auto;
+  color:#eee8d8;pointer-events:none;
+}
+#weapon-slots[hidden] {display:none}
+#weapon-slots [data-weapon-slot] {
+  display:inline-flex;align-items:center;gap:4px;padding:2px 5px;
+  min-height:19px;box-sizing:border-box;border:1px solid #88877d78;
+  background:rgb(21 25 26 / 84%);color:#e5e3da;
+}
+#weapon-slots [data-equipped=true],#weapon-slots [aria-current=true] {
+  border-color:#e4bb71;box-shadow:inset 0 -2px #f9d991;color:#ffe2a2;
+}
+#weapon-slots kbd {font:650 calc(11px * var(--hs,1))/1 var(--cond,system-ui);padding:1px;background:transparent;border:0;color:inherit;white-space:nowrap}
+#weapon-slots [data-slot-picture] {
+  display:inline-block;flex:none;width:26px;height:14px;
+  background:currentColor;mask:var(--slot-shape) center/contain no-repeat;
+}
+#weapon-slots [data-slot-ammo] {
+  font:600 12px/1.12 var(--cond,system-ui);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+#weapon-slots [data-weapon=pistol] {--slot-shape:url('../assets/armory/pistol.svg')}
+#weapon-slots [data-weapon=heavy] {--slot-shape:url('../assets/armory/heavy.svg')}
+#weapon-slots [data-weapon=smg] {--slot-shape:url('../assets/armory/smg.svg')}
+#weapon-slots [data-weapon=scatter] {--slot-shape:url('../assets/armory/scatter.svg')}
+#weapon-slots [data-weapon=carbine] {--slot-shape:url('../assets/armory/carbine.svg')}
+#weapon-slots [data-weapon=rifle] {--slot-shape:url('../assets/armory/rifle.svg')}
+#weapon-slots [data-weapon=support] {--slot-shape:url('../assets/armory/support.svg')}
+#weapon-slots [data-weapon=marksman] {--slot-shape:url('../assets/armory/marksman.svg')}
+#weapon-slots [data-weapon=knife],#weapon-slots [data-weapon-slot=knife] {--slot-shape:url('../assets/armory/field-knife.svg')}
+#weapon-slots [data-available=false] {border-style:dashed;color:#b8b6ac}
+/* Keep a small dash at every HUD scale. Layout rules resize the picture box
+   for touch and compact views, so filling the whole box paints a blank tile. */
+#weapon-slots [data-available=false] [data-slot-picture] {
+  mask:none;background:linear-gradient(currentColor,currentColor) center / 48% 2px no-repeat;
+}
+/* The right rail already applies the player's HUD zoom. Long spoken bindings
+   get the whole line beside their weapon, with the full name on the list item. */
+@media (max-width:800px) {
+  #weapon-slots:not([hidden]) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    inline-size:max-content;
+    gap:1px;
+  }
+  #weapon-slots [data-weapon-slot] {
+    position:relative;
+    display:grid;
+    grid-template-columns:20px minmax(0,1fr);
+    column-gap:4px;
+    justify-items:start;
+    min-inline-size:0;
+    min-block-size:15px;
+    padding:1px 4px;
+  }
+  #weapon-slots [data-slot-picture] {width:20px;height:11px;justify-self:center}
+  #weapon-slots [data-weapon-slot]:has([data-slot-ammo]:not([hidden])) {
+    grid-template-columns:20px minmax(0,1fr) auto;
+  }
+  #weapon-slots [data-slot-name] {
+    position:absolute;
+    inline-size:1px;block-size:1px;
+    overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+  }
+  #weapon-slots [data-slot-keys] {
+    min-inline-size:0;
+    margin:0;padding:0;
+    font:600 12px/1.12 var(--cond,system-ui);
+    text-transform:none;letter-spacing:normal;
+    white-space:normal;overflow-wrap:anywhere;text-align:start;
+  }
+}
+@media(forced-colors:active){
+  #weapon-slots [data-weapon-slot] {border-color:CanvasText;background:Canvas;color:CanvasText}
+  #weapon-slots [data-equipped=true],#weapon-slots [aria-current=true] {border:2px solid Highlight}
+  #weapon-slots [data-slot-picture] {forced-color-adjust:none;background:CanvasText}
+}

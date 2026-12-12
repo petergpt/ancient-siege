@@ -1,0 +1,15 @@
+Ancient Siege radio
+
+The game ships optional English (109.64 seconds) and Spanish (121.37 seconds) mono recordings of 55 gameplay lines each. Players can select voice and subtitle languages independently. Ten synthetic operator voices cover both factions and all five tools. A dedicated announcer delivers 45 objective, defense and clock lines. The announcer names the Ancient when a charge arms, is disarmed or detonates, and names the southern or northern Tormentor chasm when it begins to open. Every operator has a recorded Aegis announcement for either faction. The game downloads and mixes the selected recording locally through Web Audio after the first audio gesture.
+
+scripts/build-radio.py contains the original script, speaker assignments, pacing, equalization and radio master. client/radio-cues.js and client/radio-cues-es.js index the clips. Spanish uses the Spanish phonemizer with a blended Spanish voice anchor for each speaker. Regenerate offline using kokoro-onnx 0.6.1, NumPy, soundfile and ONNX Runtime by running python scripts/build-radio.py DIRECTORY --language en or python scripts/build-radio.py DIRECTORY --language es. DIRECTORY must contain the two Kokoro v1.0 files listed below. The model and tool installation are not required to play.
+
+Kokoro-82M model card and Apache-2.0 license
+https://huggingface.co/hexgrad/Kokoro-82M
+Speaker preset catalog
+https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md
+ONNX conversion, v1.0 release
+https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0
+
+Model SHA256 6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb
+Preset file SHA256 bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d

@@ -1,0 +1,71 @@
+/* Four columns and two rows. Keep each tile's origin independent of the shop card. */
+.fountain-gun[data-weapon] {
+  display: inline-block;
+  width: min(100%, 210px);
+  aspect-ratio: 35 / 13;
+  vertical-align: middle;
+  color: inherit;
+  pointer-events: none;
+}
+.fountain-gun[data-weapon]::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: currentColor;
+  mask: var(--fountain-silhouette) center / contain no-repeat;
+}
+.fountain-gun[data-weapon="pistol"] {
+  --fountain-silhouette: url(/assets/armory/pistol.svg);
+  --fountain-cell: 0% 0%;
+}
+.fountain-gun[data-weapon="heavy"] {
+  --fountain-silhouette: url(/assets/armory/heavy.svg);
+  --fountain-cell: 33.333333% 0%;
+}
+.fountain-gun[data-weapon="smg"] {
+  --fountain-silhouette: url(/assets/armory/smg.svg);
+  --fountain-cell: 66.666667% 0%;
+}
+.fountain-gun[data-weapon="scatter"] {
+  --fountain-silhouette: url(/assets/armory/scatter.svg);
+  --fountain-cell: 100% 0%;
+}
+.fountain-gun[data-weapon="carbine"] {
+  --fountain-silhouette: url(/assets/armory/carbine.svg);
+  --fountain-cell: 0% 100%;
+}
+.fountain-gun[data-weapon="rifle"] {
+  --fountain-silhouette: url(/assets/armory/rifle.svg);
+  --fountain-cell: 33.333333% 100%;
+}
+.fountain-gun[data-weapon="support"] {
+  --fountain-silhouette: url(/assets/armory/support.svg);
+  --fountain-cell: 66.666667% 100%;
+}
+.fountain-gun[data-weapon="marksman"] {
+  --fountain-silhouette: url(/assets/armory/marksman.svg);
+  --fountain-cell: 100% 100%;
+}
+@supports (background-image: image-set(url("") type("image/webp"))) {
+  .fountain-gun[data-weapon]:not([data-fallback]) {
+    background-image: url(/assets/armory/fountain-weapons.webp);
+    background-size: 400% 200%;
+    background-position: var(--fountain-cell);
+    background-repeat: no-repeat;
+  }
+  .fountain-gun[data-weapon]:not([data-fallback])::before {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .fountain-gun[data-weapon]:not([data-fallback]) {
+    background-image: none;
+  }
+  .fountain-gun[data-weapon]::before,
+  .fountain-gun[data-weapon]:not([data-fallback])::before {
+    display: block;
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}

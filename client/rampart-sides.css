@@ -1,0 +1,239 @@
+/* The faction cards use the existing draft buttons, including the first paint
+   before the launcher is wired. The hero step has a separate camera and cast. */
+html[data-entry-default=solo] body:has(>#starter-shop[data-draft-step=side]:not([hidden]))>.operations-backdrop,
+html[data-entry-default=solo] #ui #lobby.has-starter:has(>#starter-shop[data-draft-step=side]:not([hidden])) {
+  background:#0c1721
+}
+/* Keep the download progress visible above the masthead, with the live byte
+   count available to assistive technology. Retry alerts use the full dialog. */
+html[data-entry-default=solo] #starter-shop[data-draft-step=side]:not([hidden]) ~ #startup[role=status] {
+  inset:0 0 auto;height:3px;overflow:hidden;
+  background:linear-gradient(to right,#ffdb87 var(--loaded,4%),#91724b63 0);
+}
+html[data-entry-default=solo] #starter-shop[data-draft-step=side]:not([hidden]) ~ #startup[role=status] p {
+  position:absolute;clip-path:inset(50%);white-space:nowrap
+}
+#starter-shop[data-draft-step=side] .court-cast {
+  --quick:clamp(54px,min(6.9vw,10.3dvh),132px);
+  --quick-pad:clamp(10px,2.05dvh,34px);
+  --rs-roster:calc(var(--quick) + 2 * var(--quick-pad));
+  background:linear-gradient(180deg,#071322,#0b1923 70%,#0a161f);
+}
+#starter-shop[data-draft-step=side] .draft-sides {
+  bottom:var(--rs-roster);
+  background:#182730;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  border-bottom:1px solid #e2b76e70;
+}
+#starter-shop[data-draft-step=side] .draft-sides [data-team="0"] {
+  --rs-sky:url('/assets/rampart/sky-radiant.webp');
+  --rs-figure:url('/assets/rampart/radiant-scout-sm.webp');
+  --rs-pennant:url('/assets/rampart/radiant-pennant.svg');
+  --rs-side:#87efdc;
+  --rs-ridge:17%;--rs-yaw:-1;
+}
+#starter-shop[data-draft-step=side] .draft-sides [data-team="1"] {
+  --rs-sky:url('/assets/rampart/sky-dire.webp');
+  --rs-figure:url('/assets/rampart/dire-warden-sm.webp');
+  --rs-pennant:url('/assets/rampart/dire-pennant.svg');
+  --rs-side:#ffad87;
+  --rs-ridge:84%;--rs-yaw:1;
+}
+#starter-shop[data-draft-step=side] .draft-sides button {
+  container-type:size;--rs-pan:15cqw;--rs-crown:2.1cqh;--rs-zoom:160cqh;
+  display:flex;align-items:center;justify-content:flex-end;flex-direction:column;
+  padding:0;--rs-inset:clamp(16px,3.55dvh,70px);min-width:0;min-height:0;
+  background:var(--rs-sky) var(--rs-ridge) 30% / auto 127% no-repeat,#0b1822;
+  font:800 clamp(28px,min(4.15vw,7.7dvh),115px)/1.04 var(--hero);
+  letter-spacing:.065em;color:#fff0cf;
+}
+#starter-shop[data-draft-step=side] .draft-sides button::before {
+  inset:0;transform:scaleX(var(--rs-yaw));
+  background:var(--rs-figure) calc(50% + var(--rs-pan)) var(--rs-crown) / auto var(--rs-zoom) no-repeat;
+  filter:drop-shadow(0 1.2dvh 1.65dvh #020a1259);
+}
+#starter-shop[data-draft-step=side] .draft-sides button::after {
+  background:linear-gradient(0deg,#06121b 0%,#071521ed 9%,#06132191 24%,transparent 46%,transparent 84%,#08122246 100%),
+    linear-gradient(90deg,#04121b40,transparent 20%,transparent 71%,#06121b7c);
+}
+#starter-shop[data-draft-step=side] .draft-sides button svg {
+  position:absolute;left:3.25vw;top:0;box-sizing:border-box;
+  width:min(7.2vw,12.5dvh);height:min(10.73vw,18.62dvh);
+  padding:min(1.9vw,3.3dvh) min(1.65vw,2.86dvh) min(4.92vw,8.53dvh);
+  background:var(--rs-pennant) center top / contain no-repeat;
+  color:#ffe5a6;filter:drop-shadow(0 6px 7px #02091359)
+}
+#starter-shop[data-draft-step=side] .draft-sides [data-team="1"] svg {left:auto;right:3.25vw}
+#starter-shop[data-draft-step=side] .draft-sides button span {
+  display:block;white-space:nowrap;text-align:center;margin-bottom:var(--rs-inset);
+  text-shadow:0 .04em .14em #010812,0 .02em .6em #050d18;
+}
+#starter-shop[data-draft-step=side] .draft-sides button span::before,
+#starter-shop[data-draft-step=side] .draft-sides button span::after {
+  position:absolute;content:'';pointer-events:none;
+}
+#starter-shop[data-draft-step=side] .draft-sides button[data-team] span::after {
+  inset:calc(100% + .11em) auto auto 50%;transform:translateX(-50%);height:1px;
+  width:6.3em;max-width:42vw;
+  background:linear-gradient(90deg,transparent,var(--rs-side) 34%,transparent 48% 52%,var(--rs-side) 66%,transparent);
+  opacity:.5;
+}
+#starter-shop[data-draft-step=side] .draft-sides button[data-team] span::before {
+  top:calc(100% + .11em);left:50%;width:.12em;height:.12em;border:1px solid var(--rs-side);
+  transform:translate(-50%,-50%) rotate(45deg);background:#10212b;
+}
+#starter-shop[data-draft-step=side] .draft-sides button[aria-pressed=true] span::before {
+  background:var(--rs-side);box-shadow:0 0 .19em var(--rs-side)
+}
+#starter-shop[data-draft-step=side] .draft-sides button:is([aria-pressed=true],:hover,:focus-visible) span::after {opacity:1}
+#starter-shop[data-draft-step=side] .draft-sides button:is(:focus-visible,:hover) {color:var(--rs-side)}
+#starter-shop[data-draft-step=side] .draft-sides button:is(:focus-visible,:hover)::before {
+  filter:drop-shadow(0 1.2dvh 1.65dvh #020a1259) brightness(1.11) saturate(1.04)
+}
+#starter-shop[data-draft-step=side] .draft-sides::after {
+  top:0;bottom:0;z-index:1;
+  background:linear-gradient(180deg,#edc7752b,#edd9a8b3 54%,#a0895759 89%,transparent)
+}
+#starter-shop[data-draft-step=side] .draft-sides::before {
+  content:'';position:absolute;left:50%;top:58%;z-index:2;pointer-events:none;
+  background:linear-gradient(135deg,#fff6c8 0 47%,#d39d50 50%);
+  border:clamp(2px,.35dvh,6px) solid #17252c;
+  box-shadow:0 0 0 1px #f7dca4,0 0 0 .31em #09131ac2;
+  width:clamp(10px,1.4dvh,26px);aspect-ratio:1;
+  transform:translate(-50%,-50%) rotate(45deg)
+}
+/* The crest, selected format, and the two tall standards carry the same brass edging. */
+#starter-shop[data-draft-step=side] .draft-intro {
+  gap:clamp(10px,2dvh,26px);top:clamp(12px,2.75dvh,45px);z-index:3
+}
+#starter-shop[data-draft-step=side] .draft-formats {
+  border:1px solid #d0a9679c;box-shadow:0 3px 22px #0e162060;
+  background:linear-gradient(155deg,#172b34,#0b1822 72%);
+}
+#starter-shop[data-draft-step=side] .draft-formats button {
+  position:relative;gap:.12em .7em;padding:.53em 1.28em;
+  font-size:clamp(17px,min(1.5vw,2.8dvh),35px);
+  color:#d0dfe2;border:1px solid transparent;
+}
+#starter-shop[data-draft-step=side] .draft-formats button[aria-pressed=true] {
+  color:#251c13;border:1px solid #fce0a3;
+  background:linear-gradient(112deg,#ae7736,#f9d78e 46%,#d8a857 95%);
+  box-shadow:inset 0 0 0 2px #5f431d66;
+}
+#starter-shop[data-draft-step=side] .draft-formats button[aria-pressed=true] span {color:#4a3516}
+#starter-shop[data-draft-step=side] .draft-formats button:is(:hover,:focus-visible) {filter:brightness(1.15)}
+#starter-shop[data-draft-step=side] .draft-intro h2 {
+  background:linear-gradient(90deg,transparent,#071520e6 26%,#071520f5 50%,#071520e6 74%,transparent);
+  padding:.65em 1.8em;color:#fff2d1;letter-spacing:.2em;
+  font:700 clamp(14px,min(1.4vw,2.6dvh),30px)/1.15 var(--cond);
+}
+#starter-shop[data-draft-step=side] .court-roster .draft-lineup {
+  gap:clamp(6px,.65vw,14px);width:min(calc(5.55 * var(--quick)),55vw)
+}
+#starter-shop[data-draft-step=side] .court-roster .draft-lineup button {
+  border:1px solid #94afb84d;background:linear-gradient(157deg,#314853,#15252e 81%);
+  box-shadow:inset 0 0 0 2px #07141c45;
+}
+#starter-shop[data-draft-step=side] .court-roster .draft-lineup button i::before {
+  background-image:var(--rampart-portraits);height:min(92%,99cqw);top:0;
+}
+#starter-shop[data-draft-step=side] .court-roster .draft-lineup button span {
+  padding:25% 1px 6%;background:linear-gradient(transparent,#06131af0 58%);
+}
+#starter-shop[data-draft-step=side] .court-roster .draft-lineup button[aria-pressed=true] {
+  background:radial-gradient(ellipse at 50% 20%,rgb(var(--side-rgb)/.62),#0d1e2a);
+  border-color:#f7ce80;box-shadow:0 0 0 1px #ffda8e,0 0 12px #f6d08220;
+}
+#starter-shop[data-draft-step=side] .court-roster .draft-lineup button:hover {border-color:#ffeaad}
+#starter-shop[data-draft-step=side] .court-cast .hero-home-name {color:#ffeac1}
+#starter-shop[data-draft-step=side] .court-roster .draft-lineup [aria-pressed=true]::after {
+  width:7px;height:7px;top:5px;left:6px
+}
+/* Preserve the one-click launch for returning players. Small panels use the
+   plain gold control so long localized captions can fill the whole button. */
+#starter-shop[data-draft-step=side] .court-order {
+  background:linear-gradient(119deg,#10202b,#091521 78%);
+  border-top:1px solid #c3995c59;box-shadow:none
+}
+#starter-shop[data-draft-step=side] .starter-head.rack-width {
+  background:linear-gradient(113deg,#08131c,#10212c 49%,#08151e)
+}
+#starter-shop[data-draft-step=side] .court-order .starter-actions {
+  container-type:inline-size;flex-grow:1.2;gap:0
+}
+@media(min-width:931px) and (min-height:601px) {
+  #starter-shop[data-draft-step=side] .court-order {
+    padding-block:clamp(9px,1.45dvh,28px) max(clamp(10px,1.6dvh,30px),env(safe-area-inset-bottom))
+  }
+}
+@container (min-width:169px) {
+  #starter-shop[data-draft-step=side] .court-order .starter-actions button[data-starter-buy] {
+    display:flex;align-items:center;justify-content:center;
+    padding:0 14% 1%;border:0;box-shadow:none;
+    background:url('/assets/rampart/battle.svg') center/100% 100% no-repeat;
+    min-height:clamp(40px,24cqi,102px);
+    text-shadow:0 1px 1px #ffffc766;color:#30200e;
+    font:750 clamp(14px,7.2cqi,30px)/1 var(--cond);letter-spacing:.04em
+  }
+  #starter-shop[data-draft-step=side] .court-order .starter-actions button[data-starter-buy] svg {display:none}
+  #starter-shop[data-draft-step=side] .court-order .starter-actions button[data-starter-buy]:is(:hover,:focus-visible) {
+    filter:drop-shadow(0 0 8px #ffd07059) brightness(1.12)
+  }
+}
+@container (min-width:264px) {
+  #starter-shop[data-draft-step=side] .court-order .starter-actions button[data-starter-buy] {
+    font:800 min(5.35cqi,24px)/1.04 var(--hero);letter-spacing:.035em
+  }
+}
+@media(min-width:1921px),(min-height:1161px),(min-resolution:1.5dppx) and (min-width:1000px) {
+  #starter-shop[data-draft-step=side] .draft-sides [data-team="0"] {--rs-figure:url('/assets/rampart/radiant-scout.webp')}
+  #starter-shop[data-draft-step=side] .draft-sides [data-team="1"] {--rs-figure:url('/assets/rampart/dire-warden.webp')}
+}
+@media(min-aspect-ratio:2/1){
+  #starter-shop[data-draft-step=side] .draft-sides button {background-size:cover}
+}
+@media(max-aspect-ratio:5/4) {
+  #starter-shop[data-draft-step=side] .draft-sides [data-team="0"] {--rs-ridge:34%}
+  #starter-shop[data-draft-step=side] .draft-sides [data-team="1"] {--rs-ridge:72%}
+  #starter-shop[data-draft-step=side] .draft-sides button {--rs-pan:8cqw;--rs-crown:12cqh;--rs-zoom:135cqh}
+}
+@media(max-height:580px) and (min-width:536px) {
+  #starter-shop[data-draft-step=side] .court-cast {--quick:clamp(46px,11dvh,64px);--quick-pad:1.5dvh}
+  #starter-shop[data-draft-step=side] .court-roster .draft-lineup {width:min(max(307px,calc(5.55 * var(--quick))),57vw)}
+  #starter-shop[data-draft-step=side] .court-roster .draft-lineup button span {font-size:clamp(10px,18cqw,13px)}
+  #starter-shop[data-draft-step=side] .draft-intro {top:1.7dvh;gap:1.2dvh}
+  #starter-shop[data-draft-step=side] .draft-formats button {font-size:15px;gap:1px 9px;padding:5px 15px}
+  #starter-shop[data-draft-step=side] .draft-intro h2 {font-size:13px;padding-block:.5em}
+  #starter-shop[data-draft-step=side] .draft-sides button {font-size:clamp(19px,5.8dvh,34px);--rs-inset:3.8dvh;--rs-pan:20cqw}
+}
+@media(max-height:405px) and (min-width:536px) {
+  #starter-shop[data-draft-step=side] .draft-sides::before {top:66%}
+  #starter-shop[data-draft-step=side] .draft-formats button {padding:4px 11px}
+  #starter-shop[data-draft-step=side] .draft-intro h2 {padding-block:.35em}
+  #starter-shop[data-draft-step=side] .draft-sides button svg {left:1.8vw}
+  #starter-shop[data-draft-step=side] .draft-sides [data-team="1"] svg {left:auto;right:1.8vw}
+}
+@media(max-width:535px) {
+  #starter-shop[data-draft-step=side] .court-cast {--quick:clamp(50px,8.6dvh,77px);--quick-pad:1.6dvh;--rs-roster:calc(var(--quick) + var(--quick-pad)*2 + 28px)}
+  #starter-shop[data-draft-step=side] .draft-intro {top:1.55dvh;gap:.8dvh}
+  #starter-shop[data-draft-step=side] .draft-formats button {font-size:16px;padding:7px 12px;gap:2px 7px}
+  #starter-shop[data-draft-step=side] .draft-intro h2 {font-size:13px;letter-spacing:.14em}
+  #starter-shop[data-draft-step=side] .draft-sides button svg {display:none}
+  #starter-shop[data-draft-step=side] .draft-sides button {font-size:6.65vw;--rs-inset:3.2dvh;--rs-crown:25cqh;--rs-zoom:117cqh}
+  #starter-shop[data-draft-step=side] .court-roster .draft-lineup {width:calc(100% - 2 * var(--edge))}
+}
+@media(max-width:360px) {
+  #starter-shop[data-draft-step=side] .draft-formats button {font-size:14px;padding:6px 8px;gap:1px 6px}
+  #starter-shop[data-draft-step=side] .draft-intro h2 {letter-spacing:.1em;gap:.55em;padding:.42em .8em}
+  #starter-shop[data-draft-step=side] .draft-sides button {--rs-crown:29cqh;--rs-zoom:109cqh}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #starter-shop[data-draft-step=side] .draft-sides button::before {transition:filter .18s,background-size .24s ease-out}
+  #starter-shop[data-draft-step=side] .draft-sides button:is(:focus-visible,:hover)::before {background-size:auto calc(var(--rs-zoom) * 1.03)}
+}
+@media(forced-colors:active) {
+  #starter-shop[data-draft-step=side] .draft-sides button span,
+  #starter-shop[data-draft-step=side] .draft-formats button {background:Canvas;color:CanvasText;text-shadow:none}
+  #starter-shop[data-draft-step=side] .draft-sides button[aria-pressed=true] span,
+  #starter-shop[data-draft-step=side] .draft-formats button[aria-pressed=true] {outline:3px solid Highlight}
+}

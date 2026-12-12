@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 32" fill="none">
+  <!-- One 32-unit cell each for credits, health, magazine, supplies and home. -->
+  <g fill="currentColor" fill-rule="evenodd">
+    <path d="m16 1 10 4.3L31 15l-3.8 10.4L17 31 6.3 27 1 17.8 4.2 7zm0 3L6.6 9l-2.4 8.3 4.2 7.4 8.4 3 8.1-4.5 3-8-4.1-7.5z"/>
+    <path d="m16.1 6.7 7.3 3.2 3 5.8-2.3 6.1-7.4 4.2-7.1-2.6-3.2-6.5 2.2-6.1zm-1.3 3.5-4.7 7.4 4.2 5 2.2-3.1-1.9-2.4 3.5-5.8zm5.5 2.4-3.6 6 2 2.1 4.3-7.4z"/>
+  </g>
+  <g transform="translate(32)" fill="currentColor" fill-rule="evenodd">
+    <path d="M16 29.3 5.5 19.5C-3.7 10.9 4.1-.8 12.6 3.8c1.3.7 2.4 1.7 3.4 2.9 1-1.2 2.1-2.2 3.4-2.9 8.5-4.6 16.3 7.1 7.1 15.7zM3.4 15.1h6.5l2.5-5.2 4.1 9.1 2.3-5.2 1.2 2.8h8l1.4-2.3h-7.9l-2.7-6.1-2.3 5.2-4-9-4.1 8.4H2.6z"/>
+  </g>
+  <g transform="translate(64)" fill="currentColor">
+    <path d="m5 9 2.5-6L10 9v14H5zm7.3-2 2.5-6 2.5 6v16h-5zm7.3 2 2.5-6 2.5 6v14h-5zM4 25h22v4H4z"/>
+  </g>
+  <g transform="translate(96)" fill="currentColor" fill-rule="evenodd">
+    <path d="m16 2 14 6.5v15L16 30 2 23.5v-15zm0 3.2L6.2 9.5l9.8 4.2 9.8-4.2zM5 12v9.6l9.5 4.2v-9.6zm12.5 4.2v9.6l9.5-4.2V12z"/>
+    <path d="m10.4 7 12.5 5.4v6.1l-3 1.4v-6.2L7.5 8.3z"/>
+  </g>
+  <g transform="translate(128)" fill="currentColor">
+    <path d="m16 1.5 4.1 7.1-2 5.9L16 18l-2.1-3.5-2-5.9zM2.3 11.7l6.4 1.6 4.8 7.3-2.8 1.3-5.8-5.4zm27.4 0-2.6 4.8-5.8 5.4-2.8-1.3 4.8-7.3zM7.8 23.2h16.4l2 3.2H5.8zM4.7 28h22.6l2 2.5H2.7z"/>
+  </g>
+</svg>
